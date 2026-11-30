@@ -1,415 +1,89 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090909">
-<title>WISSAM AL-OMARI AI</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070707">
+<meta name="description" content="WISSAM AL-OMARI AI — منصة الذكاء الاصطناعي والأمن السيبراني والإبداع.">
+<title>WISSAM AL-OMARI AI | Global Intelligence</title>
 <style>
-:root {
-  --gold:#d6ad58;
-  --gold2:#f3d58d;
-  --bg:#090909;
-  --panel:#121212;
-  --border:#29251d;
-  --muted:#999;
-}
-*{box-sizing:border-box}
-body{
- margin:0;background:var(--bg);color:#fff;
- font-family:Arial,Tahoma,sans-serif;
-}
-button,input{font:inherit}
-button{cursor:pointer}
-.layout{display:flex;min-height:100vh}
-.sidebar{
- width:250px;background:#0e0e0e;
- border-left:1px solid var(--border);
- padding:22px 15px;flex-shrink:0;
-}
-.brand{text-align:center;padding:12px 0 28px}
-.falcon{font-size:43px;color:var(--gold)}
-.brand h2{font-size:19px;color:var(--gold2);margin:8px 0}
-.brand small{color:var(--muted);letter-spacing:2px}
-.nav-title{font-size:11px;color:#777;margin:18px 10px 8px}
-.nav button{
- display:flex;width:100%;align-items:center;gap:12px;
- padding:12px;border:0;border-radius:9px;
- background:transparent;color:#bbb;text-align:right;
- margin-bottom:5px;font-size:13px;
-}
-.nav button:hover,.nav button.active{
- background:#211b10;color:var(--gold2);
-}
-.main{flex:1;min-width:0}
-.topbar{
- height:68px;border-bottom:1px solid var(--border);
- display:flex;align-items:center;justify-content:space-between;
- padding:0 25px;background:#0d0d0d;
-}
-.topbar button{
- background:transparent;border:1px solid var(--border);
- color:#ddd;border-radius:8px;padding:9px 12px;
-}
-.top-actions{display:flex;gap:9px;align-items:center}
-.owner-entry{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(110deg,#a77a2e,#f0d38c);color:#17110a;text-decoration:none;border-radius:8px;padding:10px 13px;font-size:12px;font-weight:bold;border:1px solid #e2c27d}
-.owner-entry:hover{filter:brightness(1.08)}
-
-.content{max-width:1250px;margin:auto;padding:28px}
-.welcome{
- border:1px solid #40331b;border-radius:17px;
- padding:35px 25px;text-align:center;
- background:radial-gradient(ellipse at top,#302310 0%,#17130d 35%,#101010 75%);
-}
-.welcome .falcon{font-size:55px}
-.welcome h1{font-size:clamp(23px,4vw,38px);color:var(--gold2);margin:12px 0}
-.welcome p{color:#aaa;font-size:14px;line-height:1.9}
-.search{
- max-width:550px;margin:23px auto 0;
- display:flex;gap:8px;
-}
-.search input{
- flex:1;min-width:0;background:#090909;
- border:1px solid #514126;border-radius:9px;
- padding:13px;color:white;outline:none;
-}
-.gold-btn{
- background:linear-gradient(110deg,#a77a2e,#f0d38c);
- border:0;color:#17110a;padding:12px 18px;
- border-radius:9px;font-weight:bold;
-}
-.section-head{
- display:flex;justify-content:space-between;
- align-items:center;margin:30px 0 15px;
-}
-.section-head h2{font-size:18px;color:var(--gold2)}
-.section-head span{font-size:12px;color:#888}
-.grid{
- display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
- gap:13px;
-}
-.card{
- background:var(--panel);border:1px solid var(--border);
- border-radius:12px;padding:18px;
- transition:.2s;cursor:pointer;
-}
-.card:hover{border-color:var(--gold);transform:translateY(-3px)}
-.card .symbol{font-size:27px;color:var(--gold)}
-.card h3{font-size:14px;margin:13px 0 7px}
-.card p{font-size:12px;color:#999;line-height:1.7;margin:0}
-.tools .card{min-height:130px}
-.status{
- margin-top:30px;padding:16px;
- background:#101010;border:1px solid var(--border);
- border-radius:12px;display:flex;justify-content:space-around;
- flex-wrap:wrap;gap:15px;
-}
-.status div{text-align:center}
-.status strong{display:block;color:var(--gold2);font-size:18px}
-.status small{color:#888}
-.footer{
- text-align:center;color:#777;font-size:11px;
- padding:30px 10px;line-height:2;
-}
-.mobile-menu{display:none}
-@media(max-width:900px){
- .sidebar{width:210px}
- .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:650px){
- .layout{display:block}
- .sidebar{
-  display:none;position:fixed;z-index:10;
-  top:0;bottom:0;right:0;width:260px;
- }
- .sidebar.open{display:block}
- .mobile-menu{display:inline-block}
- .topbar{padding:0 12px}
- .content{padding:17px 13px}
- .welcome{padding:27px 13px}
- .grid{gap:9px}
- .card{padding:13px}
- .card h3{font-size:12px}
- .card p{font-size:11px}
- .top-actions button{padding:8px}
-}
+:root{--gold:#d9ad55;--gold2:#f5dc9c;--gold3:#8b6428;--ink:#050505;--panel:#10100f;--muted:#b5aa95;--line:#60491f}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#2a1d0c 0,transparent 42%),#050505;color:#f8f3e8;font-family:Tahoma,Arial,sans-serif}
+button,a{font:inherit}a{color:inherit;text-decoration:none}button{cursor:pointer}
+.site-header{height:78px;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:0 clamp(14px,3vw,48px);background:linear-gradient(180deg,#11100df5,#080808f2);border-bottom:1px solid #8b672d;position:sticky;top:0;z-index:20;box-shadow:0 8px 35px #0009}
+.brand{display:flex;align-items:center;gap:12px;min-width:max-content}.brand-mark{width:48px;height:48px;border:1px solid var(--gold3);border-radius:50%;display:grid;place-items:center;color:var(--gold2);font-size:27px;background:radial-gradient(circle,#4a3518,#080808 72%);box-shadow:0 0 20px #d9ad5525}.brand-name{font: bold 18px Georgia,serif;letter-spacing:.4px;color:var(--gold2)}.brand-sub{font-size:10px;letter-spacing:1.6px;color:#a99a7c;margin-top:5px;direction:ltr;text-align:right}
+.nav{display:flex;align-items:center;gap:5px}.nav a,.nav button{border:1px solid transparent;background:transparent;color:#ddd5c5;padding:11px 12px;border-radius:10px;font-size:13px;white-space:nowrap}.nav a:hover,.nav button:hover,.nav .current{color:var(--gold2);border-color:#654d25;background:#241b0e}
+.account{border:1px solid var(--gold3);border-radius:24px;padding:10px 15px;color:var(--gold2);background:#100d08;white-space:nowrap}.menu-toggle{display:none;border:1px solid var(--gold3);background:#100d08;color:var(--gold2);border-radius:10px;padding:9px 12px;font-size:20px}
+main{max-width:1500px;margin:auto;padding:0 24px}.hero{min-height:490px;position:relative;isolation:isolate;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:22px;padding:45px clamp(10px,3vw,44px);overflow:hidden;border-bottom:1px solid #7b5c2b;background:radial-gradient(ellipse at 49% 48%,#34230f66,transparent 45%),linear-gradient(115deg,#070707,#0d0b08 55%,#070707)}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.25;background:repeating-linear-gradient(125deg,transparent 0 80px,#d7a84c16 81px 82px,transparent 83px 150px)}
+.hero-copy{position:relative;z-index:2}.eyebrow{color:var(--gold);font-size:12px;letter-spacing:2px;font-weight:bold}.hero h1{font:700 clamp(30px,4vw,54px)/1.2 Georgia,serif;color:var(--gold2);margin:15px 0;text-shadow:0 5px 28px #000}.hero h2{font-size:clamp(20px,2.4vw,29px);margin:0 0 13px;color:#fff0cf}.hero p{color:#c7b99f;line-height:2;font-size:15px;max-width:520px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}.primary,.secondary{padding:13px 22px;border-radius:11px;font-weight:bold}.primary{border:1px solid #f4d58a;color:#1a1206;background:linear-gradient(120deg,#a97929,#f5d98e 55%,#bd8a35);box-shadow:0 0 26px #d9ad5540}.secondary{border:1px solid var(--gold3);color:var(--gold2);background:#0b0906}
+.globe-scene{height:400px;display:grid;place-items:center;position:relative}.globe-map{pointer-events:none}.globe{width:min(34vw,355px);aspect-ratio:1;border-radius:50%;position:relative;background:radial-gradient(circle at 32% 27%,#f6d78c 0,#92703c 4%,#26313a 20%,#101820 54%,#020304 72%);box-shadow:inset -30px -12px 55px #000, inset 12px 8px 32px #f3d38a55,0 0 55px #d69f3e45,0 0 130px #a46e2633;overflow:visible}
+.globe-map{position:absolute;inset:2%;width:96%;height:96%;z-index:1;filter:drop-shadow(0 0 12px #d9ad5555)}.falcon{width:clamp(120px,17vw,225px);height:auto;left:-23%;bottom:0;overflow:visible}.globe:before{content:"";position:absolute;inset:9%;border-radius:50%;background:repeating-linear-gradient(0deg,transparent 0 24px,#e9c47735 25px 26px,transparent 27px 49px),repeating-linear-gradient(90deg,transparent 0 30px,#e9c47725 31px 32px,transparent 33px 60px);mask-image:radial-gradient(ellipse,#000 40%,transparent 72%);transform:rotate(-18deg)}
+.globe:after{content:"";position:absolute;inset:-9% -19%;border:2px solid #d9a84e9c;border-radius:50%;transform:rotate(-22deg);box-shadow:0 0 18px #d9a84e77}
+.orbit{position:absolute;inset:-17% -28%;border:1px solid #d9a84e77;border-radius:50%;transform:rotate(28deg)}.orbit.two{inset:-5% -35%;transform:rotate(-34deg);border-color:#f3d58b66}.falcon{position:absolute;left:-20%;bottom:-2%;font-size:clamp(100px,14vw,190px);filter:drop-shadow(0 0 22px #d6a54c88);z-index:3;transform:scaleX(-1)}
+.hero-glow{position:absolute;bottom:8%;width:65%;height:35px;background:#d99c34;filter:blur(45px);opacity:.17}
+.section-title{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:35px 0 17px}.section-title h2{margin:0;color:var(--gold2);font:700 23px Georgia,serif}.section-title p{margin:0;color:#8e826c;font-size:11px;letter-spacing:1.5px}
+.service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.service{min-height:166px;padding:22px 20px;border:1px solid #594522;border-radius:17px;background:linear-gradient(145deg,#1b1710,#0b0b0b 72%);box-shadow:inset 0 1px #fff1,0 13px 28px #0007;transition:.2s;position:relative;overflow:hidden}.service:after{content:"";position:absolute;width:120px;height:120px;left:-50px;bottom:-70px;border-radius:50%;background:#c08a3420;filter:blur(12px)}.service:hover{transform:translateY(-4px);border-color:#d6ad58;box-shadow:0 15px 34px #000b,0 0 22px #d6ad5820}.service-status{display:inline-block;margin-top:12px;padding:4px 9px;border:1px solid #594522;border-radius:20px;color:#d2b77d;font-size:10px;background:#100d08}.service-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:13px;border:1px solid #8b682f;background:#21180c;color:var(--gold2);font-size:23px;box-shadow:0 0 15px #d6ad5820}.service h3{margin:14px 0 7px;color:#f3d58d;font-size:16px}.service p{margin:0;color:#b2a68f;font-size:12px;line-height:1.8}
+.lower-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;margin-top:22px}.panel{border:1px solid #554221;border-radius:16px;padding:20px;background:linear-gradient(145deg,#17130d,#090909)}.panel h3{margin:0 0 14px;color:var(--gold2);font-size:17px}.news-item{padding:12px 0;border-top:1px solid #332817;color:#c4b79f;font-size:13px;line-height:1.7}.brand-panel{text-align:center;display:grid;place-items:center;min-height:190px;background:radial-gradient(ellipse,#38270f,#0b0a08 68%)}.brand-panel strong{font:700 26px Georgia,serif;color:var(--gold2)}.brand-panel p{color:#c5b38f;line-height:1.8;font-size:13px}
+.footer{margin:28px -24px 0;padding:23px 24px;border-top:1px solid #5c4521;color:#a99b81;text-align:center;font-size:12px;line-height:2;background:#080808}.footer strong{color:var(--gold2)}
+.mobile-drawer{display:none}
+@media(max-width:1050px){.nav{gap:0}.nav a,.nav button{padding:9px 7px;font-size:12px}.brand-name{font-size:15px}.hero{min-height:420px}.globe-scene{height:330px}}
+@media(max-width:780px){.falcon{width:125px;left:0;bottom:0}.site-header{height:70px;padding:0 13px}.menu-toggle{display:block}.nav{display:none}.account{padding:9px 11px;font-size:12px}.brand-mark{width:42px;height:42px}.brand-name{font-size:13px}.brand-sub{font-size:8px}main{padding:0 13px}.hero{grid-template-columns:1fr;gap:0;padding:24px 12px 30px;text-align:center}.hero-copy{order:1}.globe-scene{order:0;height:270px}.globe{width:min(55vw,245px)}.falcon{font-size:105px;left:2%;bottom:0}.hero p{margin:0 auto}.actions{justify-content:center}.service-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.service{padding:15px;min-height:160px}.service h3{font-size:14px}.service p{font-size:11px}.lower-grid{grid-template-columns:1fr}.section-title{margin-top:27px}.footer{margin-left:-13px;margin-right:-13px}}
+@media(max-width:390px){.brand-name{font-size:11px}.brand-sub{letter-spacing:.7px}.service-grid{gap:8px}.service{padding:12px}.service-icon{width:40px;height:40px}}
+.mobile-drawer{position:fixed;inset:0;z-index:40;background:#0009}.mobile-drawer.open{display:block}.drawer-card{position:absolute;top:0;bottom:0;right:0;width:min(310px,86vw);padding:22px;background:linear-gradient(180deg,#1b150b,#080808);border-left:1px solid var(--gold3);overflow:auto;box-shadow:-20px 0 50px #000}.drawer-head{display:flex;justify-content:space-between;align-items:center;color:var(--gold2);margin-bottom:20px}.drawer-card a,.drawer-card button{display:block;width:100%;padding:14px;text-align:right;border:0;border-bottom:1px solid #302514;background:transparent;color:#eee2c9}.drawer-card a:hover,.drawer-card button:hover{color:var(--gold2);background:#21190e}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
-
-<div class="layout">
-
-<aside class="sidebar" id="sidebar">
- <div class="brand">
-  <div class="falcon">♛</div>
-  <h2>WISSAM AL-OMARI</h2>
-  <small>ARTIFICIAL INTELLIGENCE</small>
- </div>
- <div class="nav">
-  <div class="nav-title">القائمة الرئيسية</div>
-  <button class="active" onclick="showSection('الرئيسية')">⌂ الرئيسية</button>
-  <button onclick="showSection('المحادثة الذكية')">✧ المحادثة الذكية</button>
-  <button onclick="showSection('المساعدون')">◈ المساعدون</button>
-  <button onclick="showSection('WISSAM AI COMMANDER')">♜ AI COMMANDER</button>
-  <div class="nav-title">المنصة</div>
-  <button onclick="showSection('WISSAM HACKING LAB')">⌘ الأمن السيبراني</button>
-  <button onclick="showSection('WISSAM SOCIAL')">◎ المجتمع</button>
-  <button onclick="showSection('WISSAM CHAMPIONS')">♛ الأبطال والإنجازات</button>
-  <button onclick="showSection('المشاريع')">▣ مشاريعي</button>
-  <button onclick="showSection('التعليم')">◇ التعليم والأكاديمية</button>
-  <button onclick="showSection('الإبداع')">✦ الإبداع والتصميم</button>
-  <div class="nav-title">حسابي</div>
-  <button onclick="showSection('الملف الشخصي')">◉ الملف الشخصي</button>
-  <button onclick="showSection('الإعدادات')">⚙ الإعدادات</button>
- </div>
-</aside>
-
-<main class="main">
- <header class="topbar">
-  <div>
-   <button class="mobile-menu" onclick="toggleMenu()">☰</button>
-   <span style="color:var(--gold2);font-size:13px">WISSAM AI</span>
-  </div>
-  <div class="top-actions">
-   <a href="owner-console-preview.html" class="owner-entry" aria-label="الدخول إلى مركز قيادة المالك">♛ مركز المالك</a>
-   <button onclick="showSection('الإشعارات')">♢</button>
-   <button onclick="showSection('الملف الشخصي')">حسابي ◉</button>
-  </div>
- </header>
-
- <div class="content">
-  <section class="welcome">
-   <div class="falcon">♛</div>
-   <h1 data-translate="welcome">مرحباً بك في WISSAM AL-OMARI AI</h1>
-   <p>
-    عالمك المتكامل للذكاء الاصطناعي والأمن السيبراني والإبداع.
-    <br>كل أدواتك الذكية في مكان واحد.
-   </p>
-   <div class="search">
-    <input id="searchInput" placeholder="ماذا تريد أن تنجز اليوم؟">
-    <button class="gold-btn" onclick="searchAI()">ابدأ</button>
+<header class="site-header">
+ <button class="menu-toggle" id="menuToggle" aria-label="فتح القائمة" aria-controls="mobileDrawer" aria-expanded="false" onclick="toggleDrawer()">☰</button>
+ <a class="brand" href="index.html" aria-label="WISSAM AL-OMARI AI الرئيسية"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 48" width="31" height="25"><path fill="currentColor" d="M2 27Q15 12 25 4l8 11Q43 2 61 1Q54 12 49 18q8-2 13 2-9 5-17 7-7 12-20 15l8 5Q18 47 9 37L2 27Z"/><path fill="#090807" d="M27 18q11-9 24-12-8 9-16 15l12-1q-9 8-19 9l-9 8 4-14Z"/></svg></span><span><div class="brand-name">WISSAM AL-OMARI AI</div><div class="brand-sub">CYBERSECURITY · AI · GLOBAL PLATFORM</div></span></a>
+ <nav class="nav" aria-label="التنقل الرئيسي">
+  <a class="current" href="index.html">⌂ الرئيسية</a><a href="chat.html">✧ المحادثة</a><a href="#services">المساعدون</a><a href="#services">المشاريع</a><a href="#services">مختبر الاختراق</a><a href="#community">المجتمع</a><a href="#more">المزيد</a>
+ </nav>
+ <button class="account" onclick="showNotice('إدارة الحسابات قيد التجهيز')">◉ حسابي⌄</button>
+</header>
+<div class="mobile-drawer" id="mobileDrawer" aria-hidden="true" onclick="if(event.target===this)toggleDrawer()"><div class="drawer-card"><div class="drawer-head"><strong>WISSAM AL-OMARI AI</strong><button onclick="toggleDrawer()" aria-label="إغلاق القائمة">✕</button></div><a href="index.html">الرئيسية</a><a href="chat.html">المحادثة الذكية</a><a href="#services" onclick="toggleDrawer()">المساعدون والمشاريع</a><a href="#services" onclick="toggleDrawer()">مختبر الاختراق</a><a href="#community" onclick="toggleDrawer()">المجتمع</a><a href="#more" onclick="toggleDrawer()">المزيد</a></div></div>
+<main>
+ <section class="hero">
+  <div class="hero-copy"><div class="eyebrow">منصة عالمية للذكاء والأمن الرقمي</div><h1>WISSAM AL-OMARI AI</h1><h2>عالم رقمي متكامل .. بين يديك</h2><p>ابتكار، معرفة، حماية، وإبداع. اكتشف أدوات الذكاء الاصطناعي والخدمات الرقمية في مساحة واحدة بهوية ملكية وتجربة سهلة.</p><div class="actions"><a class="primary" href="chat.html">ابدأ الآن　➜</a><a class="secondary" href="#services">اكتشف الخدمات　⌄</a></div></div>
+  <div class="globe-scene" aria-label="كرة أرضية رقمية وصقر ذهبي"><div class="hero-glow"></div><div class="globe" role="img" aria-label="كرة أرضية رقمية ذهبية">
+    <svg class="globe-map" viewBox="0 0 360 360" aria-hidden="true">
+      <defs><clipPath id="earthClip"><circle cx="180" cy="180" r="158"/></clipPath><linearGradient id="landGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f6dfa0"/><stop offset="1" stop-color="#98702f"/></linearGradient></defs>
+      <g clip-path="url(#earthClip)" fill="url(#landGold)" opacity=".82">
+        <path d="M62 96l22-18 28 5 17 19-8 20-22 8-7 24-18 5-9-24-20-12zM132 145l22-17 29 5 19 18-8 24-19 10-4 31-17 25-12-14-4-32-19-17zM192 72l26-15 37 8 14 19 29 8 11 22-18 17-25-5-17 19-27-7-12-21-27-4-13-19zM239 190l28-13 29 10 10 24-18 20-7 35-22 18-19-18 4-29-18-20zM94 215l21-8 17 17-9 25-20 7-15-18z"/>
+        <path d="M46 166l14-8 13 9-6 18-17 3zM286 142l18-6 13 13-8 16-20-3z" opacity=".7"/>
+      </g>
+      <g fill="none" stroke="#f2d28b" stroke-opacity=".35"><ellipse cx="180" cy="180" rx="74" ry="158"/><ellipse cx="180" cy="180" rx="126" ry="158"/><path d="M24 180h312M40 125q140 45 280 0M40 235q140-45 280 0"/></g>
+    </svg>
+    <div class="orbit"></div><div class="orbit two"></div>
    </div>
-  </section>
-
-  <div class="section-head">
-   <h2>مساعدوك الذكيون</h2>
-   <span>YOUR AI TEAM</span>
-  </div>
-  <section class="grid">
-   <div class="card" onclick="showSection('Wissam Cyber')">
-    <div class="symbol">⌘</div><h3>Wissam Cyber</h3>
-    <p>الأمن السيبراني والحماية الرقمية.</p>
-   </div>
-   <div class="card" onclick="showSection('Wissam Coder')">
-    <div class="symbol">⌨</div><h3>Wissam Coder</h3>
-    <p>البرمجة وصناعة التطبيقات.</p>
-   </div>
-   <div class="card" onclick="showSection('Wissam Creator')">
-    <div class="symbol">✎</div><h3>Wissam Creator</h3>
-    <p>الكتابة وصناعة المحتوى.</p>
-   </div>
-   <div class="card" onclick="showSection('Wissam Designer')">
-    <div class="symbol">✧</div><h3>Wissam Designer</h3>
-    <p>التصميم والأفكار البصرية.</p>
-   </div>
-   <div class="card" onclick="showSection('Wissam Teacher')">
-    <div class="symbol">◇</div><h3>Wissam Teacher</h3>
-    <p>التعليم والتدريب والتطوير.</p>
-   </div>
-   <div class="card" onclick="showSection('Wissam Researcher')">
-    <div class="symbol">⌕</div><h3>Wissam Researcher</h3>
-    <p>البحث والتحليل والمعلومات.</p>
-   </div>
-   <div class="card" onclick="showSection('Wissam Business')">
-    <div class="symbol">♜</div><h3>Wissam Business</h3>
-    <p>الأعمال والتخطيط والإدارة.</p>
-   </div>
-   <div class="card" onclick="showSection('WISSAM AI COMMANDER')">
-    <div class="symbol">♛</div><h3>AI Commander</h3>
-    <p>القائد الذكي لإدارة المهام.</p>
-   </div>
-  </section>
-
-  <div class="section-head">
-   <h2>عوالم WISSAM AI</h2>
-   <span>EXPLORE SERVICES</span>
-  </div>
-  <section class="grid tools">
-   <div class="card" onclick="showSection('WISSAM HACKING LAB')">
-    <div class="symbol">⌘</div><h3>WISSAM HACKING LAB</h3>
-    <p>مختبر الأمن السيبراني والتدريب الأخلاقي.</p>
-   </div>
-   <div class="card" onclick="showSection('WISSAM SOCIAL')">
-    <div class="symbol">◎</div><h3>WISSAM SOCIAL</h3>
-    <p>مجتمعك الرقمي وغرف التواصل.</p>
-   </div>
-   <div class="card" onclick="showSection('WISSAM CHAMPIONS')">
-    <div class="symbol">♛</div><h3>WISSAM CHAMPIONS</h3>
-    <p>البطولات والتصنيفات والجوائز.</p>
-   </div>
-   <div class="card" onclick="showSection('WISSAM AUTOPILOT AI')">
-    <div class="symbol">◈</div><h3>WISSAM AUTOPILOT</h3>
-    <p>المساعد التلقائي الذكي.</p>
-   </div>
-   <div class="card" onclick="showSection('مصنع التطبيقات')">
-    <div class="symbol">▣</div><h3>APP FACTORY</h3>
-    <p>إنشاء التطبيقات والبرامج.</p>
-   </div>
-   <div class="card" onclick="showSection('IMAGE LAB')">
-    <div class="symbol">▧</div><h3>IMAGE LAB</h3>
-    <p>إنشاء الصور والتصميمات.</p>
-   </div>
-   <div class="card" onclick="showSection('VIDEO PRO')">
-    <div class="symbol">▷</div><h3>VIDEO PRO</h3>
-    <p>إنتاج وتحرير الفيديو.</p>
-   </div>
-   <div class="card" onclick="showSection('WISSAM CLOUD')">
-    <div class="symbol">☁</div><h3>WISSAM CLOUD</h3>
-    <p>الملفات والمشاريع والتخزين.</p>
-   </div>
-  </section>
-
-  <div class="status">
-   <div><strong>7</strong><small>مساعدون متخصصون</small></div>
-   <div><strong>∞</strong><small>إمكانيات التطوير</small></div>
-   <div><strong>GLOBAL</strong><small>منصة عالمية</small></div>
-  </div>
-
-  <footer class="footer">
-   © 2026 WISSAM AL-OMARI AI — جميع الحقوق محفوظة.
-   <br>تأسيس وملكية: وسام العمري
-   <br><span style="color:#b18a45">نسخة الواجهة الأولية — قيد التطوير</span>
-  </footer>
- </div>
+   <svg class="falcon" viewBox="0 0 260 210" role="img" aria-label="صقر ذهبي">
+    <defs><linearGradient id="falconGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0b8"/><stop offset=".48" stop-color="#d9ad55"/><stop offset="1" stop-color="#80551d"/></linearGradient></defs>
+    <path fill="url(#falconGold)" d="M12 123Q54 90 85 48L112 78Q142 34 203 12Q190 48 174 69Q205 63 245 79Q214 91 187 101Q168 132 139 148L174 166Q136 178 101 158L68 193L73 151Q39 153 12 123Z"/>
+    <path fill="#080706" d="M113 91Q151 65 192 48Q170 79 143 99L179 96Q154 119 119 126L91 145L100 113Z"/>
+    <path fill="url(#falconGold)" d="M194 69L249 78L207 93Z"/>
+    <circle cx="181" cy="67" r="4" fill="#080706"/>
+    <path d="M76 151L48 199L92 174L112 195L111 157" fill="#b88635"/>
+   </svg></div>
+ </section>
+ <div class="section-title" id="services"><div><h2>عوالم WISSAM AI</h2><p>EXPLORE YOUR DIGITAL WORLD</p></div><p>خدماتك في مكان واحد</p></div>
+ <section class="service-grid">
+  <a class="service" href="chat.html"><div class="service-icon">✧</div><h3>المساعد الذكي</h3><p>محادثة ذكية لمساعدتك في الأسئلة والأفكار والمهام اليومية.</p></a>
+  <a class="service" href="#services" onclick="showNotice('WISSAM SHIELD قيد التطوير')"><div class="service-icon">⬡</div><h3>WISSAM SHIELD</h3><p>الأمان والحماية الرقمية والتوعية بالتهديدات.</p><span class="service-status">قريباً</span></a>
+  <a class="service" href="#services" onclick="showNotice('WISSAM HACKING LAB قيد التطوير')"><div class="service-icon">⌘</div><h3>WISSAM HACKING LAB</h3><p>مختبر تعلم الأمن السيبراني والاختبار الأخلاقي.</p><span class="service-status">قريباً</span></a>
+  <a class="service" href="#services" onclick="showNotice('أدوات المطورين قيد التطوير')"><div class="service-icon">‹/›</div><h3>أدوات المطورين</h3><p>مساعدة في البرمجة وبناء المواقع والتطبيقات.</p><span class="service-status">قريباً</span></a>
+  <a class="service" href="#community" onclick="showNotice('المجتمع قيد التطوير')"><div class="service-icon">♧</div><h3>المجتمع العالمي</h3><p>مساحة للتواصل والتعلم ومشاركة الأفكار.</p><span class="service-status">قريباً</span></a>
+  <a class="service" href="#services" onclick="showNotice('الاستوديو الإبداعي قيد التطوير')"><div class="service-icon">✦</div><h3>استوديو الإبداع</h3><p>مساحة لأفكار المحتوى والتصميم والمشاريع الإبداعية.</p><span class="service-status">قريباً</span></a>
+ </section>
+ <section class="lower-grid" id="more">
+  <div class="panel"><h3>آخر الأخبار والتحديثات　✦</h3><div class="news-item">مرحباً بك في WISSAM AL-OMARI AI — نعمل على بناء تجربة رقمية متكاملة.</div><div class="news-item">تابع تحديثات المنصة لمعرفة الخدمات الجديدة عند إطلاقها.</div></div>
+  <div class="panel brand-panel" id="community"><div><strong>WISSAM AL-OMARI AI</strong><p>ابتكار بلا حدود · معرفة للجميع · حماية رقمية</p><a class="secondary" href="chat.html">ابدأ محادثتك الذكية</a></div></div>
+ </section>
 </main>
-</div>
-
+<footer class="footer">© 2026 <strong>WISSAM AL-OMARI AI</strong> — جميع الحقوق محفوظة.<br>تأسيس وملكية: <strong>وسام العمري</strong> · نسخة تطوير غير منشورة</footer>
 <script>
-function toggleMenu(){
- document.getElementById('sidebar').classList.toggle('open');
-}
-function showSection(name){
- alert('قسم '+name+' قيد التطوير. سيتم ربطه في المراحل القادمة.');
-}
-function searchAI(){
- const value=document.getElementById('searchInput').value.trim();
- if(!value){
-  alert('اكتب ما تريد إنجازه أولاً.');
-  return;
- }
- alert('تم استلام طلبك: '+value+
- '\nالمحادثة الذكية سيتم ربطها بالذكاء الاصطناعي في المرحلة القادمة.');
-}
+function toggleDrawer(){const drawer=document.getElementById('mobileDrawer');const toggle=document.getElementById('menuToggle');const open=drawer.classList.toggle('open');drawer.setAttribute('aria-hidden',String(!open));toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'إغلاق القائمة':'فتح القائمة');document.body.style.overflow=open?'hidden':''}
+function showNotice(message){alert(message)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=document.getElementById('mobileDrawer');if(d.classList.contains('open'))toggleDrawer()}});
 </script>
-
-<style>
-#languageBox {
-  position: fixed;
-  top: 15px;
-  left: 15px;
-  z-index: 9999;
-}
-#languageBox select {
-  background: #111;
-  color: #d6b35b;
-  border: 1px solid #d6b35b;
-  border-radius: 8px;
-  padding: 9px;
-  font-size: 14px;
-}
-</style>
-
-<div id="languageBox">
-  <select id="languageSelect" aria-label="Choose language">
-    <option value="ar">العربية</option>
-    <option value="en">English</option>
-    <option value="fr">Français</option>
-  </select>
-</div>
-
-<script>
-const translations = {
-  ar: {
-    welcome: "مرحباً بك في وسام العمري AI",
-    search: "ابحث أو اكتب ما تريد...",
-    home: "الرئيسية",
-    chat: "المحادثة الذكية",
-    assistants: "المساعدون",
-    projects: "المشاريع",
-    settings: "الإعدادات"
-  },
-  en: {
-    welcome: "Welcome to WISSAM AL-OMARI AI",
-    search: "Search or type what you need...",
-    home: "Home",
-    chat: "AI Chat",
-    assistants: "Assistants",
-    projects: "Projects",
-    settings: "Settings"
-  },
-  fr: {
-    welcome: "Bienvenue sur WISSAM AL-OMARI AI",
-    search: "Recherchez ou écrivez votre demande...",
-    home: "Accueil",
-    chat: "Discussion IA",
-    assistants: "Assistants",
-    projects: "Projets",
-    settings: "Paramètres"
-  }
-};
-
-const languageSelect = document.getElementById("languageSelect");
-
-function changeLanguage(lang) {
-  const dict = translations[lang];
-  if (!dict) return;
-
-  document.documentElement.lang = lang;
-  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-
-  document.querySelectorAll("[data-translate]").forEach(element => {
-    const key = element.getAttribute("data-translate");
-    if (dict[key]) element.textContent = dict[key];
-  });
-
-  document.querySelectorAll("[data-translate-placeholder]").forEach(element => {
-    const key = element.getAttribute("data-translate-placeholder");
-    if (dict[key]) element.placeholder = dict[key];
-  });
-
-  localStorage.setItem("wissam-language", lang);
-}
-
-languageSelect.addEventListener("change", event => {
-  changeLanguage(event.target.value);
-});
-
-const savedLanguage = localStorage.getItem("wissam-language") || "ar";
-languageSelect.value = savedLanguage;
-changeLanguage(savedLanguage);
-</script>
-
-
-<script>
-/* Chat entry point: the live AI conversation is hosted on the dedicated chat page. */
-window.showSection = function(name) {
-  if (name === "المحادثة الذكية" || name.toLowerCase().includes("chat")) {
-    window.location.href = "chat.html";
-    return;
-  }
-  alert("قسم " + name + " قيد التطوير. سيتم ربطه في المراحل القادمة.");
-};
-window.searchAI = function() {
-  const field = document.getElementById("searchInput");
-  const value = field ? field.value.trim() : "";
-  if (!value) {
-    alert("اكتب ما تريد إنجازه أولاً.");
-    return;
-  }
-  window.location.href = "chat.html?q=" + encodeURIComponent(value);
-};
-</script>
-
-</body>
-</html>
+</body></html>
