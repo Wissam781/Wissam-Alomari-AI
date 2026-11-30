@@ -15,6 +15,7 @@ function nextIp() {
 function makePostContext(payload, options = {}) {
   const headers = new Headers(options.headers || {});
   if (!headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+  if (!headers.has("Origin")) headers.set("Origin", "https://wissam.example");
   if (!headers.has("CF-Connecting-IP")) headers.set("CF-Connecting-IP", options.ip || nextIp());
   const raw = typeof payload === "string" ? payload : JSON.stringify(payload);
   const request = new Request("https://wissam.example/api/chat", {
@@ -77,6 +78,18 @@ test("POST rejects a cross-origin browser request", async () => {
   assert.equal(response.status, 403);
 });
 
+test("POST rejects a missing Origin header", async () => {
+  const context = makePostContext(validPayload, { headers: { Origin: "" } });
+  const response = await onRequestPost(context);
+  assert.equal(response.status, 403);
+});
+
+test("POST rejects a malformed Origin header", async () => {
+  const context = makePostContext(validPayload, { headers: { Origin: "not-a-valid-origin" } });
+  const response = await onRequestPost(context);
+  assert.equal(response.status, 403);
+});
+
 test("POST requires application/json", async () => {
   const context = makePostContext("{}", { headers: { "Content-Type": "text/plain" } });
   const response = await onRequestPost(context);
@@ -101,6 +114,7 @@ test("POST enforces the streaming body limit even without Content-Length", async
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      "Origin": "https://wissam.example",
       "CF-Connecting-IP": nextIp()
     },
     body: raw
@@ -173,6 +187,9 @@ test("valid POST returns the mocked AI response", async () => {
   const context = makePostContext(validPayload, {
     run: async (model, input) => {
       receivedModel = model;
+      assert.equal(input.messages[0].role, "system");
+      assert.match(input.messages[0].content, /WISSAM AL-OMARI AI/);
+      assert.match(input.messages[0].content, /تصريح صريح/);
       assert.equal(input.messages.at(-1).content, "مرحباً");
       assert.equal(input.max_tokens, 600);
       return { response: "أهلاً بك" };
@@ -228,6 +245,7 @@ test("POST rejects malformed UTF-8 without invoking Workers AI", async () => {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      "Origin": "https://wissam.example",
       "CF-Connecting-IP": nextIp()
     },
     body: new Uint8Array([0xff, 0xfe, 0xfd])
