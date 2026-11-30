@@ -143,7 +143,7 @@ test("POST fails closed when the Cloudflare client IP header is missing", async 
 });
 
 test("POST returns 503 when the AI binding is not configured", async () => {
-  const context = makePostContext(validPayload, { env: {} });
+  const context = makePostContext(validPayload, { env: { CHAT_ENABLED: "true" } });
   const response = await onRequestPost(context);
   assert.equal(response.status, 503);
 });
