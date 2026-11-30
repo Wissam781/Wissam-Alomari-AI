@@ -45,13 +45,13 @@ h1{font-size:clamp(22px,4vw,30px);color:var(--gold2);margin:8px 0}
   <div class="falcon">♛</div>
   <h1>المحادثة الذكية</h1>
   <div class="subtitle">تحدث مع مساعد وسام العمري الذكي باللغة التي تفضلها.</div>
-  <div id="connection"><span class="dot"></span><span id="statusText">جارٍ فحص اتصال الذكاء الاصطناعي…</span></div>
+  <div id="connection"><span class="dot"></span><span id="statusText">جارٍ فحص إعدادات الخدمة…</span></div>
 </section>
 <main id="messages" class="chat" aria-live="polite">
   <div class="msg assistant"><div class="meta">WISSAM AI</div>مرحباً بك. اكتب رسالتك وسأحاول إيصالها إلى محرك الذكاء الاصطناعي.</div>
 </main>
 <form id="form" class="composer">
-  <textarea id="prompt" maxlength="4000" rows="2" placeholder="اكتب رسالتك هنا…" required></textarea>
+  <textarea id="prompt" maxlength="4000" rows="2" placeholder="اكتب رسالتك هنا…" aria-label="رسالتك إلى WISSAM AL-OMARI AI" required></textarea>
   <button id="send" type="submit">إرسال</button>
 </form>
 <div class="note">تظل مفاتيح الخدمة محفوظة في الخادم ولا توضع داخل المتصفح. لا ترسل كلمات مرور أو بيانات حساسة.</div>
@@ -63,6 +63,7 @@ const promptBox=document.getElementById("prompt");
 const sendButton=document.getElementById("send");
 const statusText=document.getElementById("statusText");
 const history=[];
+
 function addMessage(role,text){
  const item=document.createElement("div");
  item.className="msg "+(role==="user"?"user":"assistant");
@@ -73,26 +74,70 @@ function addMessage(role,text){
  body.textContent=text;
  item.append(label,body);messages.appendChild(item);messages.scrollTop=messages.scrollHeight;
 }
+
 async function sendMessage(text){
- addMessage("user",text);history.push({role:"user",content:text});
+ if(text.length>4000){
+  addMessage("assistant","الرسالة أطول من الحد المسموح (4,000 حرف).");
+  return;
+ }
+ addMessage("user",text);
+ history.push({role:"user",content:text});
  sendButton.disabled=true;sendButton.textContent="…";
  try{
-  const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history.slice(-12)})});
+  const response=await fetch("/api/chat",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({messages:history.slice(-12)})
+  });
   const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(data.error||"تعذر الاتصال بالخادم.");
+  if(!response.ok){
+   const retry=response.headers.get("Retry-After");
+   const message=data.error||"تعذر إكمال الطلب.";
+   throw new Error(response.status===429&&retry?message+" حاول بعد "+retry+" ثانية.":message);
+  }
   const answer=typeof data.reply==="string"?data.reply:"لم يصل رد مفهوم من الخادم.";
-  addMessage("assistant",answer);history.push({role:"assistant",content:answer});
-  statusText.textContent="تم استلام رد من الخادم";
+  addMessage("assistant",answer);
+  history.push({role:"assistant",content:answer});
+  statusText.textContent="تم استلام رد من محرك الذكاء الاصطناعي";
  }catch(error){
-  const message=error.message==="Failed to fetch"?"خدمة الذكاء الاصطناعي غير متصلة بهذا الموقع بعد. يلزم نشر واجهة الخادم على Cloudflare Pages وتفعيل AI binding.":error.message;
+  if(history.length&&history[history.length-1].role==="user")history.pop();
+  const message=error.message==="Failed to fetch"
+   ?"تعذر الوصول إلى واجهة المحادثة؛ تحقق من اتصال الشبكة ونشر Cloudflare Pages Functions."
+   :error.message;
   addMessage("assistant",message);
-  statusText.textContent="الخادم غير متصل حالياً";
- }finally{sendButton.disabled=false;sendButton.textContent="إرسال";promptBox.focus();}
+  statusText.textContent="تعذر إكمال الطلب حالياً";
+ }finally{
+  sendButton.disabled=false;sendButton.textContent="إرسال";promptBox.focus();
+ }
 }
-form.addEventListener("submit",event=>{event.preventDefault();const value=promptBox.value.trim();if(!value)return;promptBox.value="";sendMessage(value);});
+
+async function checkConnection(){
+ try{
+  const response=await fetch("/api/chat",{method:"GET",headers:{"Accept":"application/json"},cache:"no-store"});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error("تعذر فحص واجهة المحادثة.");
+  statusText.textContent=data.aiBindingConfigured
+   ?"تم العثور على AI binding؛ أرسل رسالة لاختبار الرد الفعلي"
+   :"واجهة الخادم موجودة، لكن AI binding غير مفعّل بعد";
+ }catch{
+  statusText.textContent="واجهة Cloudflare Pages Functions غير متاحة حالياً";
+ }
+}
+
+form.addEventListener("submit",event=>{
+ event.preventDefault();
+ const value=promptBox.value.trim();
+ if(!value)return;
+ promptBox.value="";
+ sendMessage(value);
+});
+
+checkConnection();
 const initial=new URLSearchParams(location.search).get("q");
-if(initial){promptBox.value=initial;sendMessage(initial);}
-fetch("/api/chat",{method:"OPTIONS"}).then(response=>{statusText.textContent=response.ok?"مسار المحادثة متاح؛ جاهز للاختبار":"بانتظار تفعيل خادم الذكاء الاصطناعي";}).catch(()=>{statusText.textContent="بانتظار تفعيل خادم الذكاء الاصطناعي";});
+if(initial){
+ promptBox.value=initial;
+ sendMessage(initial);
+}
 </script>
 </body>
 </html>
