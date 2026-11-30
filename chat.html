@@ -82,6 +82,8 @@ header{background:linear-gradient(105deg,#17120bdf,#080808ef);border-color:#8563
     <button type="button" data-action="report">الإبلاغ عن مشكلة</button>
     <button type="button" data-action="privacy">الخصوصية وأمان المحادثة</button>
     <button type="button" data-action="about">عن مساعد WISSAM AI</button>
+    <button type="button" data-action="copy-chat">نسخ نص المحادثة</button>
+    <button type="button" data-action="clear-chat">مسح المحادثة من هذا الجهاز</button>
    </div>
   </div>
 </header>
@@ -143,7 +145,7 @@ function openInfoDialog(title,description,withForm=false){
  const actions=document.createElement("div");actions.className="dialog-actions";
  const close=document.createElement("button");close.textContent="إغلاق";close.onclick=()=>backdrop.remove();actions.appendChild(close);
  if(withForm){const copy=document.createElement("button");copy.className="primary";copy.textContent="نسخ الرسالة";copy.onclick=()=>{if(!field.value.trim()){field.focus();return;}navigator.clipboard?.writeText(field.value).then(()=>{copy.textContent="تم النسخ";}).catch(()=>{field.select();});};actions.appendChild(copy);}
- dialog.appendChild(actions);backdrop.appendChild(dialog);backdrop.addEventListener("click",e=>{if(e.target===backdrop)backdrop.remove();});document.body.appendChild(backdrop);
+ dialog.appendChild(actions);backdrop.appendChild(dialog);document.body.appendChild(backdrop);(field||close).focus();backdrop.addEventListener("click",e=>{if(e.target===backdrop)backdrop.remove();});document.body.appendChild(backdrop);
 }
 chatMenu.addEventListener("click",event=>{
  const action=event.target.closest("button")?.dataset.action;if(!action)return;chatMenu.hidden=true;
@@ -151,6 +153,9 @@ chatMenu.addEventListener("click",event=>{
  if(action==="report")openInfoDialog("الإبلاغ عن مشكلة","صف المشكلة دون مشاركة كلمات مرور أو بيانات حساسة. نموذج البلاغ ظاهر حالياً كواجهة أولية، وسيتم ربط حفظ البلاغات بلوحة المالك لاحقاً.",true);
  if(action==="privacy")openInfoDialog("الخصوصية وأمان المحادثة","لا ترسل كلمات المرور أو مفاتيح API أو معلومات الدفع. ستُضاف سياسة الخصوصية التفصيلية وآلية إدارة البيانات قبل فتح الخدمة للجمهور.");
  if(action==="about")openInfoDialog("عن مساعد WISSAM AL-OMARI AI","أنا المساعد الذكي الرسمي لمنصة WISSAM AL-OMARI AI. أساعد في الأسئلة والكتابة والتعلّم والبرمجة ضمن الخدمات المفعّلة. لا أنفذ إجراءات إدارية أو أدّعي صلاحيات غير متاحة.");
+ if(action==="copy-chat"){const transcript=[...messages.querySelectorAll(".msg")].map(node=>node.innerText).join("\\n\\n");if(navigator.clipboard?.writeText){navigator.clipboard.writeText(transcript).then(()=>openInfoDialog("تم نسخ المحادثة","أصبحت نسخة نصية من المحادثة جاهزة للصق." )).catch(()=>openInfoDialog("تعذر النسخ","تحقق من إذن الحافظة في المتصفح."));}else{openInfoDialog("النسخ غير متاح","المتصفح الحالي لا يتيح الوصول إلى الحافظة.");}}
+ if(action==="clear-chat"){if(confirm("هل تريد مسح المحادثة الظاهرة وسجلها المؤقت من هذه الصفحة؟")){history.length=0;messages.innerHTML='<div class="msg assistant"><div class="meta">WISSAM AL-OMARI AI · مساعد المنصة</div>تفضل، أنا مساعدك اليوم. كيف أستطيع مساعدتك؟</div>';statusText.textContent="بدأت محادثة جديدة";}}
+
 });
 function addMessage(role,text){
  const item=document.createElement("div");
