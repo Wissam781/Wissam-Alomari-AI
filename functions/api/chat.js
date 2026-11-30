@@ -13,9 +13,11 @@ const rateLimitBuckets = new Map();
 
 export async function onRequestGet({ env }) {
   const aiBindingConfigured = typeof env?.AI?.run === "function";
+  const chatEnabled = env?.CHAT_ENABLED === "true";
   return json({
     status: aiBindingConfigured ? "configured" : "needs_configuration",
-    aiBindingConfigured
+    aiBindingConfigured,
+    chatEnabled
   });
 }
 
