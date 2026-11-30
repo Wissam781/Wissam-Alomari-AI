@@ -92,7 +92,7 @@ async function sendMessage(text){
 form.addEventListener("submit",event=>{event.preventDefault();const value=promptBox.value.trim();if(!value)return;promptBox.value="";sendMessage(value);});
 const initial=new URLSearchParams(location.search).get("q");
 if(initial){promptBox.value=initial;sendMessage(initial);}
-fetch("/api/chat",{method:"OPTIONS"}).then(()=>{statusText.textContent="مسار المحادثة متاح؛ جاهز للاختبار";}).catch(()=>{statusText.textContent="بانتظار تفعيل خادم الذكاء الاصطناعي";});
+fetch("/api/chat",{method:"OPTIONS"}).then(response=>{statusText.textContent=response.ok?"مسار المحادثة متاح؛ جاهز للاختبار":"بانتظار تفعيل خادم الذكاء الاصطناعي";}).catch(()=>{statusText.textContent="بانتظار تفعيل خادم الذكاء الاصطناعي";});
 </script>
 </body>
 </html>
