@@ -1,29 +1,110 @@
 const MODEL = "@cf/meta/llama-3.1-8b-instruct";
+const MAX_REQUEST_BYTES = 72 * 1024;
+const MAX_MESSAGES = 12;
+const MAX_MESSAGE_CHARS = 4000;
+const MAX_TOTAL_CHARS = 16000;
+const RATE_LIMIT = 5;
+const RATE_WINDOW_MS = 60_000;
+const MAX_RATE_LIMIT_KEYS = 2000;
+
+// Best-effort, per-isolate guard only. A distributed edge deployment needs
+// an account-level WAF/rate-limit rule or a verified challenge before public use.
+const rateLimitBuckets = new Map();
+
+export async function onRequestGet({ env }) {
+  const aiBindingConfigured = typeof env?.AI?.run === "function";
+  return json({
+    status: aiBindingConfigured ? "configured" : "needs_configuration",
+    aiBindingConfigured
+  });
+}
 
 export async function onRequestPost({ request, env }) {
-  if (!env.AI || typeof env.AI.run !== "function") {
-    return json({ error: "خدمة الذكاء الاصطناعي غير مفعّلة على الخادم بعد. فعّل AI binding في إعدادات Cloudflare Pages." }, 503);
+  const origin = request.headers.get("Origin");
+  if (origin) {
+    try {
+      if (new URL(origin).origin !== new URL(request.url).origin) {
+        return json({ error: "مصدر الطلب غير مسموح." }, 403);
+      }
+    } catch {
+      return json({ error: "مصدر الطلب غير صالح." }, 403);
+    }
+  }
+
+  const contentType = request.headers.get("Content-Type") || "";
+  if (!/^application\/json(?:\s*;|$)/i.test(contentType.trim())) {
+    return json({ error: "يجب إرسال الطلب بصيغة JSON." }, 415);
+  }
+
+  const contentLength = request.headers.get("Content-Length");
+  if (contentLength !== null) {
+    const declaredLength = Number(contentLength);
+    if (!Number.isSafeInteger(declaredLength) || declaredLength < 0) {
+      return json({ error: "حجم الطلب غير صالح." }, 400);
+    }
+    if (declaredLength > MAX_REQUEST_BYTES) {
+      return json({ error: "حجم الطلب أكبر من الحد المسموح." }, 413);
+    }
+  }
+
+  let rawBody;
+  try {
+    rawBody = await readBodyWithinLimit(request);
+  } catch (error) {
+    if (error instanceof BodyTooLargeError) {
+      return json({ error: "حجم الطلب أكبر من الحد المسموح." }, 413);
+    }
+    return json({ error: "تعذر قراءة الطلب." }, 400);
   }
 
   let body;
   try {
-    body = await request.json();
+    body = JSON.parse(rawBody);
   } catch {
     return json({ error: "صيغة الطلب غير صحيحة." }, 400);
   }
 
-  if (!Array.isArray(body.messages) || body.messages.length === 0 || body.messages.length > 12) {
-    return json({ error: "أرسل من رسالة واحدة إلى 12 رسالة كحد أقصى." }, 400);
+  if (!body || !Array.isArray(body.messages) || body.messages.length === 0 || body.messages.length > MAX_MESSAGES) {
+    return json({ error: "أرسل من رسالة واحدة إلى " + MAX_MESSAGES + " رسالة كحد أقصى." }, 400);
   }
 
   const messages = [];
+  let totalChars = 0;
   for (const item of body.messages) {
     if (!item || !["user", "assistant"].includes(item.role) ||
         typeof item.content !== "string" || !item.content.trim() ||
-        item.content.length > 4000) {
-      return json({ error: "توجد رسالة غير صالحة أو تتجاوز الحد المسموح." }, 400);
+        item.content.length > MAX_MESSAGE_CHARS) {
+      return json({ error: "توجد رسالة غير صالحة أو تتجاوز حد 4,000 حرف." }, 400);
+    }
+    totalChars += item.content.length;
+    if (totalChars > MAX_TOTAL_CHARS) {
+      return json({ error: "إجمالي نص المحادثة يتجاوز الحد المسموح." }, 400);
     }
     messages.push({ role: item.role, content: item.content.trim() });
+  }
+
+  if (messages[messages.length - 1].role !== "user") {
+    return json({ error: "يجب أن تنتهي المحادثة برسالة من المستخدم." }, 400);
+  }
+
+  // Cloudflare supplies this header at the edge. Do not trust client-provided
+  // X-Forwarded-For as a substitute when it is missing.
+  const clientIp = request.headers.get("CF-Connecting-IP");
+  if (!clientIp || clientIp.length > 64) {
+    return json({ error: "تعذر التحقق من مصدر الاتصال." }, 503);
+  }
+
+  const rate = consumeRateLimit(clientIp);
+  if (!rate.allowed) {
+    return json(
+      { error: "تم تجاوز عدد الرسائل المسموح مؤقتاً. حاول بعد قليل." },
+      429,
+      { "Retry-After": String(rate.retryAfter) }
+    );
+  }
+
+  if (typeof env?.AI?.run !== "function") {
+    return json({ error: "خدمة الذكاء الاصطناعي غير مفعّلة على الخادم بعد. يلزم إعداد AI binding في Cloudflare Pages." }, 503);
   }
 
   try {
@@ -32,26 +113,95 @@ export async function onRequestPost({ request, env }) {
         { role: "system", content: "أنت WISSAM AL-OMARI AI، مساعد عربي ودود ودقيق. أجب بوضوح واحترام، وصرّح عندما لا تعرف." },
         ...messages
       ],
-      max_tokens: 900
+      max_tokens: 600
     });
-    const reply = result?.response || result?.output_text;
+    const reply = result?.response ?? result?.output_text;
     if (typeof reply !== "string" || !reply.trim()) {
       return json({ error: "لم يُرجع نموذج الذكاء الاصطناعي إجابة." }, 502);
     }
-    return json({ reply });
-  } catch (error) {
+    return json({ reply: reply.trim() });
+  } catch {
     return json({ error: "تعذر تشغيل نموذج الذكاء الاصطناعي حالياً." }, 502);
   }
 }
 
 export async function onRequestOptions() {
-  return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
-}
-
-function json(data, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+  return new Response(null, {
+    status: 204,
+    headers: {
+      "Allow": "GET, POST, OPTIONS",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff"
+    }
   });
 }
 
+async function readBodyWithinLimit(request) {
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_REQUEST_BYTES) {
+        await reader.cancel();
+        throw new BodyTooLargeError();
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+}
+
+function consumeRateLimit(key, now = Date.now()) {
+  const current = rateLimitBuckets.get(key);
+  if (current && now - current.startedAt < RATE_WINDOW_MS) {
+    if (current.count >= RATE_LIMIT) {
+      return {
+        allowed: false,
+        retryAfter: Math.max(1, Math.ceil((current.startedAt + RATE_WINDOW_MS - now) / 1000))
+      };
+    }
+    current.count += 1;
+    return { allowed: true, retryAfter: 0 };
+  }
+
+  if (rateLimitBuckets.size >= MAX_RATE_LIMIT_KEYS) {
+    for (const [bucketKey, bucket] of rateLimitBuckets) {
+      if (now - bucket.startedAt >= RATE_WINDOW_MS) rateLimitBuckets.delete(bucketKey);
+    }
+    if (rateLimitBuckets.size >= MAX_RATE_LIMIT_KEYS) {
+      return { allowed: false, retryAfter: 60 };
+    }
+  }
+
+  rateLimitBuckets.set(key, { startedAt: now, count: 1 });
+  return { allowed: true, retryAfter: 0 };
+}
+
+class BodyTooLargeError extends Error {}
+
+function json(data, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+      ...extraHeaders
+    }
+  });
+}
