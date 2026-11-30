@@ -30,14 +30,14 @@
 <main class="main">
  <header class="top">
   <div><h1 id="pageTitle">مركز قيادة المالك</h1><p>إدارة المنصة ومراقبة سلامتها من مكان واحد</p></div>
-  <span class="tag">معاينة تطوير — غير متصل بالخدمات الحية</span>
+  <span class="tag" id="liveConnectionTag">معاينة — جارٍ فحص اتصال الخادم</span>
  </header>
- <div class="notice"><b>تنبيه مهم:</b> هذه الواجهة نموذج تجريبي محفوظ على فرع التطوير فقط. مؤشرات الاتصال والبلاغات الحقيقية ستظهر بعد ربط المراقبة والخادم. لا تستخدم هذه الصفحة لإدارة أعضاء أو مدفوعات الآن.</div>
+ <div class="notice"><b>تنبيه مهم:</b> هذه لوحة معاينة للقراءة فقط. فحص الاتصال أدناه يقرأ حالة واجهة الصحة إن كانت منشورة، ولا توجد حالياً مصادقة مالك أو صلاحيات إدارية أو تنفيذ أوامر أو إدارة أعضاء ومدفوعات.</div>
 
  <section class="tab active" id="overview">
   <div class="grid">
-   <div class="metric"><small>حالة الموقع</small><strong>غير مربوط</strong><em>بانتظار مراقبة الخادم</em></div>
-   <div class="metric"><small>خدمات الذكاء الاصطناعي</small><strong>غير مربوط</strong><em>لم يتم التحقق من الاتصال</em></div>
+   <div class="metric"><small>حالة خادم المنصة</small><strong id="serverHealthValue">جارٍ الفحص</strong><em id="serverHealthDetail">يتم فحص /api/health</em></div>
+   <div class="metric"><small>حالة الذكاء الاصطناعي</small><strong id="aiHealthValue">جارٍ الفحص</strong><em id="aiHealthDetail">حالة التشغيل من إعداد الخادم</em></div>
    <div class="metric"><small>البلاغات الواردة</small><strong>—</strong><em>لا يوجد مصدر بلاغات متصل</em></div>
    <div class="metric"><small>آخر نسخة احتياطية</small><strong>—</strong><em>يلزم إعداد النسخ الاحتياطي</em></div>
   </div>
@@ -113,6 +113,30 @@ document.querySelectorAll(".nav button").forEach(button=>button.addEventListener
 document.querySelectorAll("[data-plan]").forEach(button=>button.addEventListener("click",()=>{const id=button.dataset.plan;const box=document.getElementById("plan-"+id);box.hidden=false;box.textContent=id==="quota"?"1) تحديد الخدمة والحصة من مصدر موثوق.\n2) تنبيه المالك قبل بلوغ الحد.\n3) تطبيق حد آمن أو إيقاف الميزة المتأثرة وفق سياسة معتمدة.\n4) عدم شراء رصيد أو ترقية الخطة دون موافقة المالك.":"1) حفظ نص الإشعار ومصدره وتاريخه.\n2) تحديد الخدمة المعنية فقط.\n3) تعطيل الميزة المتأثرة مؤقتاً إذا كان استمرارها يسبب ضرراً.\n4) تجهيز رد أو اعتراض صادق للمالك لمراجعته.\n5) متابعة النتيجة الرسمية دون التحايل على القيود.";button.textContent="تم عرض الخطة";}));
 document.getElementById("previewCommand").addEventListener("click",()=>{const value=document.getElementById("ownerCommand").value.trim();const out=document.getElementById("commandResult");if(!value){out.textContent="اكتب أمراً أولاً.";return;}out.textContent="تحليل أولي للطلب:\n"+value+"\n\nالخطوة التالية: بعد ربط المصادقة والخادم، سيتحقق النظام من صلاحيتك ويقرأ الحالة الحقيقية ثم يعرض الإجراء وتأثيره قبل التنفيذ.\n\nالحالة الحالية: معاينة فقط — لم يتم تنفيذ أي أمر ولم يتم الاتصال بخدمات المنصة.";});
 document.getElementById("clearCommand").addEventListener("click",()=>{document.getElementById("ownerCommand").value="";document.getElementById("commandResult").textContent="بانتظار كتابة أمر تجريبي…";});
+async function refreshLiveHealth(){
+ const serverValue=document.getElementById("serverHealthValue");
+ const serverDetail=document.getElementById("serverHealthDetail");
+ const aiValue=document.getElementById("aiHealthValue");
+ const aiDetail=document.getElementById("aiHealthDetail");
+ const tag=document.getElementById("liveConnectionTag");
+ try{
+  const response=await fetch("/api/health",{method:"GET",headers:{"Accept":"application/json"},cache:"no-store"});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||data.status!=="ok")throw new Error("Health endpoint unavailable");
+  serverValue.textContent="متصل";
+  serverDetail.textContent="تم الوصول إلى واجهة صحة الخادم بنجاح";
+  aiValue.textContent=data.ai_enabled===true?"مفعّل":"متوقف للحماية";
+  aiDetail.textContent=data.ai_enabled===true?"إعداد التشغيل مفعّل — لم يتم اختبار طلب مدفوع":"إعداد التشغيل مغلق؛ لا تُرسل طلبات مدفوعة";
+  tag.textContent="اتصال الخادم متاح — لوحة قراءة فقط";
+ }catch(error){
+  serverValue.textContent="غير متاح";
+  serverDetail.textContent="تعذر الوصول إلى /api/health من هذا الموقع";
+  aiValue.textContent="غير معروف";
+  aiDetail.textContent="لا يمكن قراءة إعداد الذكاء الاصطناعي قبل اتصال الخادم";
+  tag.textContent="الخادم غير متصل أو لم يُنشر على هذا النطاق";
+ }
+}
+refreshLiveHealth();
 </script>
 </body>
 </html>
