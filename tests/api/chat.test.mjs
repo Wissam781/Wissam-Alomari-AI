@@ -183,3 +183,67 @@ test("valid POST returns the mocked AI response", async () => {
   assert.equal(receivedModel, "@cf/meta/llama-3.1-8b-instruct");
   assert.deepEqual(await responseJson(response), { reply: "أهلاً بك" });
 });
+
+test("POST stays closed by default even when an AI binding exists", async () => {
+  let calls = 0;
+  const context = makePostContext(validPayload, {
+    env: {
+      AI: {
+        run: async () => {
+          calls += 1;
+          return { response: "must not run" };
+        }
+      }
+    }
+  });
+  const response = await onRequestPost(context);
+  assert.equal(response.status, 503);
+  assert.equal(calls, 0);
+  assert.match((await responseJson(response)).error, /مغلقة حالياً/);
+});
+
+test("POST accepts output_text as a Workers AI response fallback", async () => {
+  const context = makePostContext(validPayload, {
+    run: async () => ({ output_text: "إجابة بديلة" })
+  });
+  const response = await onRequestPost(context);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await responseJson(response), { reply: "إجابة بديلة" });
+});
+
+test("POST hides internal Workers AI exception details", async () => {
+  const context = makePostContext(validPayload, {
+    run: async () => { throw new Error("private provider detail"); }
+  });
+  const response = await onRequestPost(context);
+  assert.equal(response.status, 502);
+  const body = await response.text();
+  assert.doesNotMatch(body, /private provider detail/);
+  assert.match(body, /تعذر تشغيل نموذج الذكاء الاصطناعي/);
+});
+
+test("POST rejects malformed UTF-8 without invoking Workers AI", async () => {
+  let calls = 0;
+  const request = new Request("https://wissam.example/api/chat", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "CF-Connecting-IP": nextIp()
+    },
+    body: new Uint8Array([0xff, 0xfe, 0xfd])
+  });
+  const response = await onRequestPost({
+    request,
+    env: {
+      CHAT_ENABLED: "true",
+      AI: {
+        run: async () => {
+          calls += 1;
+          return { response: "must not run" };
+        }
+      }
+    }
+  });
+  assert.equal(response.status, 400);
+  assert.equal(calls, 0);
+});
