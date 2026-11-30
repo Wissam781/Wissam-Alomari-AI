@@ -52,6 +52,22 @@ h1{font-size:clamp(22px,4vw,30px);color:var(--gold2);margin:8px 0}
 .quick-prompts button{white-space:nowrap;background:#15120d;border:1px solid #4a391f;color:#d8c18d;border-radius:20px;padding:8px 12px;font-size:11px}
 .note{text-align:center;color:#777;font-size:11px;line-height:1.8;padding:12px 8px}
 @media(max-width:560px){.shell{padding:9px}.chat{max-height:53vh;min-height:320px;padding:11px;border-radius:15px}.msg{max-width:96%;font-size:13px;padding:11px 13px}.composer{gap:6px;padding:8px}#send{padding:0 13px}.hero{padding:20px 5px 14px}.brand{font-size:12px}.back{font-size:11px;padding:8px}.menu-trigger{width:34px;height:34px}.sticker-row{gap:6px;padding:8px}.sticker{min-width:39px;height:39px;font-size:21px}.quick-prompts button{font-size:10px}}
+/* Royal cinematic chat: approved concepts 1,2,3,5; concept 4 intentionally excluded */
+body{background-color:#030303;background-image:linear-gradient(90deg,rgba(3,3,3,.62),rgba(3,3,3,.84)),url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201200%20800%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22a%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2321180d%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23030303%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22b%22%3E%3Cstop%20stop-color%3D%22%23c99843%22%20stop-opacity%3D%22.45%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221200%22%20height%3D%22800%22%20fill%3D%22url(%23a)%22%2F%3E%3Ccircle%20cx%3D%22920%22%20cy%3D%22260%22%20r%3D%22340%22%20fill%3D%22url(%23b)%22%2F%3E%3Cpath%20d%3D%22M0%20560L140%20470%20260%20570%20390%20440%20520%20570%20680%20450%20810%20570%20940%20430%201200%20570V800H0Z%22%20fill%3D%22%23080706%22%2F%3E%3Cg%20fill%3D%22%23050505%22%20stroke%3D%22%239b7437%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%223%22%3E%3Cpath%20d%3D%22M680%20570V430h48v-70h28v70h44v-45h28v45h42v140zM880%20570V455h42v-72h25v72h43v115zM1030%20570V430h38v-70h26v70h42v140z%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M0%20690Q260%20570%20500%20690T1000%20680T1200%20690V800H0Z%22%20fill%3D%22%23020202%22%2F%3E%3C%2Fsvg%3E");background-size:cover;background-position:center;background-attachment:fixed}
+.shell{max-width:1180px}
+header{background:linear-gradient(105deg,#17120bdf,#080808ef);border-color:#85632e;backdrop-filter:blur(14px)}
+.hero{padding:18px 14px 14px}
+.hero .falcon{font-size:48px;filter:drop-shadow(0 0 15px #d9a84999)}
+.chat{background:linear-gradient(145deg,rgba(15,14,12,.87),rgba(5,5,5,.89)),url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201200%20800%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22a%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2321180d%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23030303%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22b%22%3E%3Cstop%20stop-color%3D%22%23c99843%22%20stop-opacity%3D%22.45%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221200%22%20height%3D%22800%22%20fill%3D%22url(%23a)%22%2F%3E%3Ccircle%20cx%3D%22920%22%20cy%3D%22260%22%20r%3D%22340%22%20fill%3D%22url(%23b)%22%2F%3E%3Cpath%20d%3D%22M0%20560L140%20470%20260%20570%20390%20440%20520%20570%20680%20450%20810%20570%20940%20430%201200%20570V800H0Z%22%20fill%3D%22%23080706%22%2F%3E%3Cg%20fill%3D%22%23050505%22%20stroke%3D%22%239b7437%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%223%22%3E%3Cpath%20d%3D%22M680%20570V430h48v-70h28v70h44v-45h28v45h42v140zM880%20570V455h42v-72h25v72h43v115zM1030%20570V430h38v-70h26v70h42v140z%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M0%20690Q260%20570%20500%20690T1000%20680T1200%20690V800H0Z%22%20fill%3D%22%23020202%22%2F%3E%3C%2Fsvg%3E");background-size:cover;background-position:center 58%;border-color:#80602c;box-shadow:inset 0 0 90px #0009,0 20px 60px #000b}
+.msg{max-width:min(78%,700px);border-radius:19px}
+.assistant{background:linear-gradient(135deg,#211b10ed,#11100eee);border-color:#96713a;border-top-right-radius:5px}
+.user{background:linear-gradient(135deg,#49351bdc,#21180fef);border-color:#b68a42;border-top-left-radius:5px}
+.composer{background:#0c0b09ee;border-color:#87652f;backdrop-filter:blur(14px)}
+#prompt{background:#080808;border-color:#5a4525}
+.sticker-row{background:#0a0908ef;border-color:#574321}
+.sticker{background:linear-gradient(145deg,#302313,#100e0a);border-color:#705326;box-shadow:inset 0 1px #fff2,0 5px 14px #0008}
+.quick-prompts button{background:#17120b;border-color:#76582b}
+@media(max-width:560px){.shell{padding:7px}.chat{background-position:58% center}.msg{max-width:94%}}
 </style>
 </head>
 <body>
@@ -94,7 +110,9 @@ h1{font-size:clamp(22px,4vw,30px);color:var(--gold2);margin:8px 0}
  <button class="sticker" type="button" data-sticker="🏆" aria-label="كأس">🏆</button>
  <button class="sticker" type="button" data-sticker="❤️" aria-label="قلب">❤️</button>
 </div>
+<div class="quick-prompts" aria-label="رموز تعبيرية"><button type="button" data-sticker="😂">😂</button><button type="button" data-sticker="😍">😍</button><button type="button" data-sticker="👏">👏</button><button type="button" data-sticker="🙏">🙏</button><button type="button" data-sticker="💎">💎</button><button type="button" data-sticker="🛡️">🛡️</button></div>
 <form id="form" class="composer">
+<label class="back" for="attachment">📎</label><input id="attachment" type="file" hidden>
   <textarea id="prompt" maxlength="4000" rows="2" placeholder="اكتب رسالتك هنا…" required></textarea>
   <button id="send" type="submit">إرسال</button>
 </form>
@@ -107,6 +125,7 @@ const promptBox=document.getElementById("prompt");
 const sendButton=document.getElementById("send");
 const statusText=document.getElementById("statusText");
 const history=[];
+document.getElementById("attachment").addEventListener("change",event=>{const file=event.target.files&&event.target.files[0];if(file){addMessage("user","📎 تم اختيار الملف: "+file.name+" (معاينة محلية فقط؛ رفع الملفات إلى الخادم غير مفعّل بعد)");event.target.value="";}});
 document.querySelectorAll("[data-sticker]").forEach(button=>button.addEventListener("click",()=>{promptBox.value=(promptBox.value+" "+button.dataset.sticker).trim();promptBox.focus();}));
 document.querySelectorAll("[data-prompt]").forEach(button=>button.addEventListener("click",()=>{promptBox.value=button.dataset.prompt;promptBox.focus();}));
 
@@ -141,7 +160,7 @@ function addMessage(role,text){
  label.textContent=role==="user"?"أنت":"WISSAM AL-OMARI AI · مساعدك الذكي";
  const body=document.createElement("div");
  body.textContent=text;
- item.append(label,body);messages.appendChild(item);messages.scrollTop=messages.scrollHeight;
+ const tools=document.createElement("div");tools.style.cssText="display:flex;gap:7px;margin-top:8px";const copy=document.createElement("button");copy.type="button";copy.textContent="نسخ";copy.className="back";copy.onclick=()=>navigator.clipboard?.writeText(text);const reply=document.createElement("button");reply.type="button";reply.textContent="اقتباس";reply.className="back";reply.onclick=()=>{promptBox.value="↪ "+text.slice(0,180)+"\n";promptBox.focus();};tools.append(copy,reply);item.append(label,body,tools);messages.appendChild(item);messages.scrollTop=messages.scrollHeight;
 }
 async function sendMessage(text){
  addMessage("user",text);history.push({role:"user",content:text});
