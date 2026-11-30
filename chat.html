@@ -6,51 +6,115 @@
 <meta name="theme-color" content="#090909">
 <title>المحادثة الذكية | WISSAM AL-OMARI AI</title>
 <style>
-:root{--gold:#d6ad58;--gold2:#f3d58d;--bg:#090909;--panel:#121212;--line:#302819;--muted:#999}
+:root{--gold:#d6ad58;--gold2:#f3d58d;--bg:#070707;--panel:#11100e;--line:#3a2d19;--muted:#9d9689;--glass:#15130f}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at top,#20180c 0,#090909 42%);color:#f5f1e8;font-family:Arial,Tahoma,sans-serif;min-height:100vh}
+body{margin:0;background:radial-gradient(ellipse at 50% -15%,#493416 0,transparent 38%),linear-gradient(145deg,#080808,#0d0b08 55%,#070707);color:#f5f1e8;font-family:Arial,Tahoma,sans-serif;min-height:100vh}
 button,input,textarea{font:inherit}
-.shell{max-width:940px;margin:auto;padding:18px;min-height:100vh;display:flex;flex-direction:column}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px 18px;border-bottom:1px solid var(--line)}
+.shell{max-width:1040px;margin:auto;padding:16px 22px;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px 16px;border:1px solid #3c2f1b;border-radius:16px;background:linear-gradient(110deg,#17130d,#0d0d0d 60%);box-shadow:0 12px 40px #0008}
 .brand{color:var(--gold2);font-weight:bold;letter-spacing:.4px}
 .brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:5px}
+.header-actions{position:relative;display:flex;align-items:center;gap:8px}
 .back{color:var(--gold2);border:1px solid var(--line);background:#111;border-radius:9px;padding:9px 12px;text-decoration:none;font-size:13px}
-.hero{text-align:center;padding:24px 8px 16px}
-.falcon{font-size:35px;color:var(--gold)}
+.menu-trigger{width:38px;height:38px;border:1px solid var(--line);border-radius:9px;background:#111;color:var(--gold2);font-size:25px;line-height:1}
+.menu-panel{position:absolute;z-index:20;top:46px;left:0;width:245px;padding:7px;background:#15130f;border:1px solid #594522;border-radius:12px;box-shadow:0 12px 35px #000b}
+.menu-panel button{display:block;width:100%;text-align:right;background:transparent;border:0;color:#eee;padding:12px;border-radius:8px;font-size:13px}
+.menu-panel button:hover{background:#2a2113;color:var(--gold2)}
+.dialog-backdrop{position:fixed;inset:0;z-index:50;background:#000b;display:grid;place-items:center;padding:18px}
+.dialog{width:min(100%,480px);background:#15130f;border:1px solid #594522;border-radius:15px;padding:18px}
+.dialog h2{font-size:18px;color:var(--gold2);margin:0 0 12px}
+.dialog p{font-size:13px;line-height:1.8;color:#bbb}
+.dialog textarea{width:100%;min-height:110px;background:#090909;color:#fff;border:1px solid #514126;border-radius:9px;padding:10px}
+.dialog-actions{display:flex;gap:8px;justify-content:flex-start;margin-top:12px}
+.dialog-actions button{border:1px solid var(--line);border-radius:8px;padding:9px 13px;background:#211b10;color:var(--gold2)}
+.dialog-actions .primary{background:linear-gradient(110deg,#a77a2e,#f0d38c);color:#17110a;border:0}
+.hero{text-align:center;padding:26px 14px 20px;max-width:760px;margin:auto}
+.falcon{font-size:38px;color:var(--gold);text-shadow:0 0 24px #d6ad5844}
 h1{font-size:clamp(22px,4vw,30px);color:var(--gold2);margin:8px 0}
 .subtitle{color:#aaa;font-size:13px;line-height:1.8}
 #connection{display:inline-flex;align-items:center;gap:7px;border:1px solid #514126;background:#17130d;color:#e7cc8d;border-radius:30px;padding:7px 12px;font-size:11px;margin-top:10px}
 .dot{width:7px;height:7px;background:#c89d4b;border-radius:50%}
-.chat{flex:1;min-height:320px;max-height:58vh;overflow:auto;background:rgba(17,17,17,.88);border:1px solid var(--line);border-radius:15px;padding:16px;margin-top:12px}
-.msg{max-width:88%;padding:12px 14px;border-radius:13px;margin:10px 0;white-space:pre-wrap;line-height:1.8;font-size:14px;overflow-wrap:anywhere}
-.assistant{background:#1b1812;border:1px solid #3c301d;margin-left:auto}
-.user{background:#302515;border:1px solid #6a5127;margin-right:auto}
-.meta{font-size:10px;color:#a9956e;margin-bottom:4px}
-.composer{display:flex;gap:9px;margin-top:13px}
-#prompt{flex:1;min-width:0;resize:vertical;min-height:54px;max-height:150px;background:#111;color:#fff;border:1px solid #514126;border-radius:12px;padding:14px;outline:none}
+.chat{flex:1;min-height:360px;max-height:57vh;overflow:auto;background:linear-gradient(160deg,#15130fdd,#0c0c0cf2);border:1px solid #3d301c;border-radius:20px;padding:22px;margin-top:10px;box-shadow:inset 0 1px #ffffff08,0 18px 50px #0007}
+.msg{max-width:82%;padding:14px 17px;border-radius:18px;margin:14px 0;white-space:pre-wrap;line-height:1.9;font-size:14px;overflow-wrap:anywhere;box-shadow:0 7px 20px #0004}
+.assistant{background:linear-gradient(145deg,#211b10,#15130f);border:1px solid #5a4525;margin-left:auto;border-top-right-radius:5px}
+.user{background:linear-gradient(145deg,#3b2b16,#251c10);border:1px solid #80602c;margin-right:auto;border-top-left-radius:5px}
+.meta{font-size:10px;color:#d0ad68;margin-bottom:6px;letter-spacing:.2px}
+.composer{display:flex;gap:10px;margin-top:12px;padding:12px;border:1px solid #49391f;border-radius:18px;background:#11100deF;box-shadow:0 15px 38px #0008}
+#prompt{flex:1;min-width:0;resize:vertical;min-height:58px;max-height:150px;background:#090909;color:#fff;border:1px solid #45371f;border-radius:13px;padding:15px;outline:none}
 #prompt:focus{border-color:var(--gold)}
-#send{border:0;border-radius:12px;padding:0 20px;font-weight:bold;color:#17110a;background:linear-gradient(120deg,#a77a2e,#f0d38c)}
+#send{border:0;border-radius:13px;padding:0 24px;font-weight:bold;color:#17110a;background:linear-gradient(120deg,#a77a2e,#f0d38c);box-shadow:0 5px 18px #c18b3533}
 #send:disabled{opacity:.55;cursor:wait}
+.sticker-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 0;padding:11px 13px;border:1px solid #322817;border-radius:14px;background:#100f0c}
+.sticker-label{font-size:11px;color:#b9a477;margin-left:4px}
+.sticker{border:1px solid #80602c;background:radial-gradient(circle at 30% 20%,#59401d,#17120b 68%);border-radius:14px;min-width:48px;height:48px;font-size:25px;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s;box-shadow:inset 0 1px #fff2,0 5px 16px #0009,0 0 12px #c4933822}
+.sticker:hover,.sticker:focus-visible{transform:translateY(-4px) scale(1.06);border-color:#f0d38c;background:radial-gradient(circle at 30% 20%,#765421,#20170c 70%);box-shadow:inset 0 1px #fff4,0 8px 22px #000b,0 0 18px #e3b85a66;outline:none}
+.quick-prompts{display:flex;gap:8px;overflow:auto;padding:11px 2px 3px}
+.quick-prompts button{white-space:nowrap;background:#15120d;border:1px solid #4a391f;color:#d8c18d;border-radius:20px;padding:8px 12px;font-size:11px}
 .note{text-align:center;color:#777;font-size:11px;line-height:1.8;padding:12px 8px}
-@media(max-width:560px){.shell{padding:10px}.chat{max-height:56vh;padding:10px}.msg{max-width:95%;font-size:13px}.composer{gap:6px}#send{padding:0 13px}}
+@media(max-width:560px){.shell{padding:9px}.chat{max-height:53vh;min-height:320px;padding:11px;border-radius:15px}.msg{max-width:96%;font-size:13px;padding:11px 13px}.composer{gap:6px;padding:8px}#send{padding:0 13px}.hero{padding:20px 5px 14px}.brand{font-size:12px}.back{font-size:11px;padding:8px}.menu-trigger{width:34px;height:34px}.sticker-row{gap:6px;padding:8px}.sticker{min-width:39px;height:39px;font-size:21px}.quick-prompts button{font-size:10px}}
+/* Royal cinematic chat: approved concepts 1,2,3,5; concept 4 intentionally excluded */
+body{background-color:#030303;background-image:linear-gradient(90deg,rgba(3,3,3,.62),rgba(3,3,3,.84)),url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201200%20800%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22a%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2321180d%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23030303%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22b%22%3E%3Cstop%20stop-color%3D%22%23c99843%22%20stop-opacity%3D%22.45%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221200%22%20height%3D%22800%22%20fill%3D%22url(%23a)%22%2F%3E%3Ccircle%20cx%3D%22920%22%20cy%3D%22260%22%20r%3D%22340%22%20fill%3D%22url(%23b)%22%2F%3E%3Cpath%20d%3D%22M0%20560L140%20470%20260%20570%20390%20440%20520%20570%20680%20450%20810%20570%20940%20430%201200%20570V800H0Z%22%20fill%3D%22%23080706%22%2F%3E%3Cg%20fill%3D%22%23050505%22%20stroke%3D%22%239b7437%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%223%22%3E%3Cpath%20d%3D%22M680%20570V430h48v-70h28v70h44v-45h28v45h42v140zM880%20570V455h42v-72h25v72h43v115zM1030%20570V430h38v-70h26v70h42v140z%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M0%20690Q260%20570%20500%20690T1000%20680T1200%20690V800H0Z%22%20fill%3D%22%23020202%22%2F%3E%3C%2Fsvg%3E");background-size:cover;background-position:center;background-attachment:fixed}
+.shell{max-width:1180px}
+header{background:linear-gradient(105deg,#17120bdf,#080808ef);border-color:#85632e;backdrop-filter:blur(14px)}
+.hero{padding:18px 14px 14px}
+.hero .falcon{font-size:48px;filter:drop-shadow(0 0 15px #d9a84999);display:inline-grid;place-items:center;width:76px;height:76px;border:1px solid #8d692f;border-radius:50%;background:radial-gradient(circle,#473216 0,#100d08 68%);box-shadow:0 0 35px #d9a84930,inset 0 0 18px #d9a84922}
+.chat{background:linear-gradient(145deg,rgba(15,14,12,.87),rgba(5,5,5,.89)),url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201200%20800%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22a%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2321180d%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23030303%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22b%22%3E%3Cstop%20stop-color%3D%22%23c99843%22%20stop-opacity%3D%22.45%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23000%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221200%22%20height%3D%22800%22%20fill%3D%22url(%23a)%22%2F%3E%3Ccircle%20cx%3D%22920%22%20cy%3D%22260%22%20r%3D%22340%22%20fill%3D%22url(%23b)%22%2F%3E%3Cpath%20d%3D%22M0%20560L140%20470%20260%20570%20390%20440%20520%20570%20680%20450%20810%20570%20940%20430%201200%20570V800H0Z%22%20fill%3D%22%23080706%22%2F%3E%3Cg%20fill%3D%22%23050505%22%20stroke%3D%22%239b7437%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%223%22%3E%3Cpath%20d%3D%22M680%20570V430h48v-70h28v70h44v-45h28v45h42v140zM880%20570V455h42v-72h25v72h43v115zM1030%20570V430h38v-70h26v70h42v140z%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M0%20690Q260%20570%20500%20690T1000%20680T1200%20690V800H0Z%22%20fill%3D%22%23020202%22%2F%3E%3C%2Fsvg%3E");background-size:cover;background-position:center 58%;border-color:#80602c;box-shadow:inset 0 0 90px #0009,0 20px 60px #000b}
+.msg{max-width:min(78%,700px);border-radius:20px;position:relative;backdrop-filter:blur(5px);animation:message-in .22s ease-out}@keyframes message-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.assistant{background:linear-gradient(135deg,rgba(42,32,17,.94),rgba(13,12,10,.96));border:1px solid #a17a3b;border-top-right-radius:5px;box-shadow:inset 0 1px #fff1,0 9px 26px #0008,0 0 16px #bd8c3a18}
+.user{background:linear-gradient(135deg,rgba(83,58,25,.94),rgba(29,21,13,.97));border:1px solid #c59a4e;border-top-left-radius:5px;box-shadow:inset 0 1px #fff2,0 9px 26px #0008}
+.composer{background:#0c0b09ee;border-color:#87652f;backdrop-filter:blur(14px)}
+#prompt{background:#080808;border-color:#5a4525}
+.sticker-row{background:linear-gradient(105deg,#100d08f2,#090909f2);border-color:#8a672f;box-shadow:inset 0 1px #fff1,0 8px 24px #0008}.sticker-label{color:#e0c27e;font-weight:bold}.sticker-row .sticker:nth-of-type(3n){border-radius:50%}
+.sticker{background:linear-gradient(145deg,#302313,#100e0a);border-color:#705326;box-shadow:inset 0 1px #fff2,0 5px 14px #0008}
+.quick-prompts button{background:#17120b;border-color:#76582b}
+@media(max-width:560px){.shell{padding:7px}.chat{background-position:58% center}.msg{max-width:94%}.sticker{min-width:43px;height:43px;font-size:23px}}
 </style>
 </head>
 <body>
 <div class="shell">
 <header>
-  <div class="brand">WISSAM AL-OMARI AI<small>PRIVATE AI CONVERSATION</small></div>
-  <a class="back" href="index.html">العودة للرئيسية</a>
+  <div class="brand">WISSAM AL-OMARI AI<small>OFFICIAL PLATFORM ASSISTANT</small></div>
+  <div class="header-actions">
+   <button class="menu-trigger" id="menuTrigger" type="button" aria-label="خيارات المحادثة" aria-expanded="false">⋮</button>
+   <a class="back" href="index.html">العودة للرئيسية</a>
+   <div class="menu-panel" id="chatMenu" hidden>
+    <button type="button" data-action="contact">التواصل مع مالك المنصة</button>
+    <button type="button" data-action="report">الإبلاغ عن مشكلة</button>
+    <button type="button" data-action="privacy">الخصوصية وأمان المحادثة</button>
+    <button type="button" data-action="about">عن مساعد WISSAM AI</button>
+    <button type="button" data-action="copy-chat">نسخ نص المحادثة</button>
+    <button type="button" data-action="clear-chat">مسح المحادثة من هذا الجهاز</button>
+   </div>
+  </div>
 </header>
 <section class="hero">
   <div class="falcon">♛</div>
-  <h1>المحادثة الذكية</h1>
-  <div class="subtitle">تحدث مع مساعد وسام العمري الذكي باللغة التي تفضلها.</div>
+  <h1>مساعدك الذكي من WISSAM AL-OMARI AI</h1>
+  <div class="subtitle">تفضل، أنا مساعدك اليوم. أنا الذكاء الاصطناعي الرسمي لمنصة WISSAM AL-OMARI AI، وسأساعدك في أسئلتك ومهامك باللغة التي تفضلها.</div>
   <div id="connection"><span class="dot"></span><span id="statusText">جارٍ فحص اتصال الذكاء الاصطناعي…</span></div>
 </section>
+<div class="quick-prompts" aria-label="اقتراحات سريعة">
+ <button type="button" data-prompt="ساعدني في كتابة فكرة مشروع جديدة">اقترح لي مشروعاً</button>
+ <button type="button" data-prompt="اشرح لي موضوعاً بطريقة بسيطة">اشرح لي موضوعاً</button>
+ <button type="button" data-prompt="ساعدني في كتابة منشور مميز">اكتب لي منشوراً</button>
+</div>
 <main id="messages" class="chat" aria-live="polite">
-  <div class="msg assistant"><div class="meta">WISSAM AI</div>مرحباً بك. اكتب رسالتك وسأحاول إيصالها إلى محرك الذكاء الاصطناعي.</div>
+  <div class="msg assistant"><div class="meta">WISSAM AL-OMARI AI · مساعد المنصة</div>تفضل، أنا مساعدك اليوم. أنا الذكاء الاصطناعي لمنصة WISSAM AL-OMARI AI. كيف أستطيع مساعدتك؟</div>
 </main>
+<div class="sticker-row" aria-label="ملصقات سريعة">
+ <span class="sticker-label">ملصقات سريعة</span>
+ <button class="sticker" type="button" data-sticker="👋" aria-label="تحية">👋</button>
+ <button class="sticker" type="button" data-sticker="🤖" aria-label="روبوت">🤖</button>
+ <button class="sticker" type="button" data-sticker="🦅" aria-label="صقر">🦅</button>
+ <button class="sticker" type="button" data-sticker="✨" aria-label="نجوم">✨</button>
+ <button class="sticker" type="button" data-sticker="🔥" aria-label="نار">🔥</button>
+ <button class="sticker" type="button" data-sticker="💡" aria-label="فكرة">💡</button>
+ <button class="sticker" type="button" data-sticker="🏆" aria-label="كأس">🏆</button>
+ <button class="sticker" type="button" data-sticker="❤️" aria-label="قلب">❤️</button>
+</div>
+<div class="quick-prompts" aria-label="رموز تعبيرية"><button type="button" data-sticker="😂">😂</button><button type="button" data-sticker="😍">😍</button><button type="button" data-sticker="👏">👏</button><button type="button" data-sticker="🙏">🙏</button><button type="button" data-sticker="💎">💎</button><button type="button" data-sticker="🛡️">🛡️</button></div>
 <form id="form" class="composer">
+<label class="back" for="attachment">📎</label><input id="attachment" type="file" hidden>
   <textarea id="prompt" maxlength="4000" rows="2" placeholder="اكتب رسالتك هنا…" required></textarea>
   <button id="send" type="submit">إرسال</button>
 </form>
@@ -63,15 +127,45 @@ const promptBox=document.getElementById("prompt");
 const sendButton=document.getElementById("send");
 const statusText=document.getElementById("statusText");
 const history=[];
+document.getElementById("attachment").addEventListener("change",event=>{const file=event.target.files&&event.target.files[0];if(file){addMessage("user","📎 تم اختيار الملف: "+file.name+" (معاينة محلية فقط؛ رفع الملفات إلى الخادم غير مفعّل بعد)");event.target.value="";}});
+document.querySelectorAll("[data-sticker]").forEach(button=>button.addEventListener("click",()=>{promptBox.value=(promptBox.value+" "+button.dataset.sticker).trim();promptBox.focus();}));
+document.querySelectorAll("[data-prompt]").forEach(button=>button.addEventListener("click",()=>{promptBox.value=button.dataset.prompt;promptBox.focus();}));
+
+const menuTrigger=document.getElementById("menuTrigger");
+const chatMenu=document.getElementById("chatMenu");
+menuTrigger.addEventListener("click",()=>{chatMenu.hidden=!chatMenu.hidden;menuTrigger.setAttribute("aria-expanded",String(!chatMenu.hidden));});
+document.addEventListener("click",event=>{if(!event.target.closest(".header-actions")){chatMenu.hidden=true;menuTrigger.setAttribute("aria-expanded","false");}});
+function openInfoDialog(title,description,withForm=false){
+ const backdrop=document.createElement("div");backdrop.className="dialog-backdrop";
+ const dialog=document.createElement("section");dialog.className="dialog";dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");
+ const heading=document.createElement("h2");heading.textContent=title;dialog.appendChild(heading);
+ const paragraph=document.createElement("p");paragraph.textContent=description;dialog.appendChild(paragraph);
+ let field=null;
+ if(withForm){field=document.createElement("textarea");field.placeholder="اكتب رسالتك هنا…";field.maxLength=3000;dialog.appendChild(field);}
+ const actions=document.createElement("div");actions.className="dialog-actions";
+ const close=document.createElement("button");close.textContent="إغلاق";close.onclick=()=>backdrop.remove();actions.appendChild(close);
+ if(withForm){const copy=document.createElement("button");copy.className="primary";copy.textContent="نسخ الرسالة";copy.onclick=()=>{if(!field.value.trim()){field.focus();return;}navigator.clipboard?.writeText(field.value).then(()=>{copy.textContent="تم النسخ";}).catch(()=>{field.select();});};actions.appendChild(copy);}
+ dialog.appendChild(actions);backdrop.appendChild(dialog);document.body.appendChild(backdrop);(field||close).focus();backdrop.addEventListener("click",e=>{if(e.target===backdrop)backdrop.remove();});
+}
+chatMenu.addEventListener("click",event=>{
+ const action=event.target.closest("button")?.dataset.action;if(!action)return;chatMenu.hidden=true;
+ if(action==="contact")openInfoDialog("التواصل مع مالك المنصة","يمكنك كتابة رسالتك للمالك ونسخها لإرسالها عبر قناة التواصل الرسمية عند توفيرها. لم يتم ربط قناة الإرسال بعد.",true);
+ if(action==="report")openInfoDialog("الإبلاغ عن مشكلة","صف المشكلة دون مشاركة كلمات مرور أو بيانات حساسة. نموذج البلاغ ظاهر حالياً كواجهة أولية، وسيتم ربط حفظ البلاغات بلوحة المالك لاحقاً.",true);
+ if(action==="privacy")openInfoDialog("الخصوصية وأمان المحادثة","لا ترسل كلمات المرور أو مفاتيح API أو معلومات الدفع. ستُضاف سياسة الخصوصية التفصيلية وآلية إدارة البيانات قبل فتح الخدمة للجمهور.");
+ if(action==="about")openInfoDialog("عن مساعد WISSAM AL-OMARI AI","أنا المساعد الذكي الرسمي لمنصة WISSAM AL-OMARI AI. أساعد في الأسئلة والكتابة والتعلّم والبرمجة ضمن الخدمات المفعّلة. لا أنفذ إجراءات إدارية أو أدّعي صلاحيات غير متاحة.");
+ if(action==="copy-chat"){const transcript=[...messages.querySelectorAll(".msg")].map(node=>node.innerText).join("\\n\\n");if(navigator.clipboard?.writeText){navigator.clipboard.writeText(transcript).then(()=>openInfoDialog("تم نسخ المحادثة","أصبحت نسخة نصية من المحادثة جاهزة للصق." )).catch(()=>openInfoDialog("تعذر النسخ","تحقق من إذن الحافظة في المتصفح."));}else{openInfoDialog("النسخ غير متاح","المتصفح الحالي لا يتيح الوصول إلى الحافظة.");}}
+ if(action==="clear-chat"){if(confirm("هل تريد مسح المحادثة الظاهرة وسجلها المؤقت من هذه الصفحة؟")){history.length=0;messages.innerHTML='<div class="msg assistant"><div class="meta">WISSAM AL-OMARI AI · مساعد المنصة</div>تفضل، أنا مساعدك اليوم. كيف أستطيع مساعدتك؟</div>';statusText.textContent="بدأت محادثة جديدة";}}
+
+});
 function addMessage(role,text){
  const item=document.createElement("div");
  item.className="msg "+(role==="user"?"user":"assistant");
  const label=document.createElement("div");
  label.className="meta";
- label.textContent=role==="user"?"أنت":"WISSAM AI";
+ label.textContent=role==="user"?"أنت":"WISSAM AL-OMARI AI · مساعدك الذكي";
  const body=document.createElement("div");
  body.textContent=text;
- item.append(label,body);messages.appendChild(item);messages.scrollTop=messages.scrollHeight;
+ const tools=document.createElement("div");tools.style.cssText="display:flex;gap:7px;margin-top:8px";const copy=document.createElement("button");copy.type="button";copy.textContent="نسخ";copy.className="back";copy.onclick=()=>navigator.clipboard?.writeText(text);const reply=document.createElement("button");reply.type="button";reply.textContent="اقتباس";reply.className="back";reply.onclick=()=>{promptBox.value="↪ "+text.slice(0,180)+"\n";promptBox.focus();};tools.append(copy,reply);item.append(label,body,tools);messages.appendChild(item);messages.scrollTop=messages.scrollHeight;
 }
 async function sendMessage(text){
  addMessage("user",text);history.push({role:"user",content:text});
