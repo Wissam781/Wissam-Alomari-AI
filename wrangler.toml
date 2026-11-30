@@ -1,6 +1,7 @@
 name = "wissam-alomari-ai"
 pages_build_output_dir = "."
 compatibility_date = "2026-11-30"
+# Workers AI binding is intentionally omitted until the owner approves preview activation and cost controls.
 [vars]
 # Keep the chat API closed until the owner explicitly approves a preview test.
 CHAT_ENABLED = "false"
