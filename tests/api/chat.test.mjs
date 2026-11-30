@@ -25,6 +25,7 @@ function makePostContext(payload, options = {}) {
   return {
     request,
     env: options.env || {
+      CHAT_ENABLED: "true",
       AI: {
         run: options.run || (async () => ({ response: "أهلاً بك" }))
       }
