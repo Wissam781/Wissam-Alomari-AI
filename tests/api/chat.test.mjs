@@ -1,0 +1,174 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  onRequestGet,
+  onRequestOptions,
+  onRequestPost
+} from "../../functions/api/chat.js";
+
+let ipCounter = 10;
+function nextIp() {
+  ipCounter += 1;
+  return "198.51.100." + ipCounter;
+}
+
+function makePostContext(payload, options = {}) {
+  const headers = new Headers(options.headers || {});
+  if (!headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+  if (!headers.has("CF-Connecting-IP")) headers.set("CF-Connecting-IP", options.ip || nextIp());
+  const raw = typeof payload === "string" ? payload : JSON.stringify(payload);
+  const request = new Request("https://wissam.example/api/chat", {
+    method: "POST",
+    headers,
+    body: raw
+  });
+  return {
+    request,
+    env: options.env || {
+      AI: {
+        run: options.run || (async () => ({ response: "أهلاً بك" }))
+      }
+    }
+  };
+}
+
+const validPayload = {
+  messages: [{ role: "user", content: "مرحباً" }]
+};
+
+async function responseJson(response) {
+  return response.json();
+}
+
+test("GET reports whether the AI binding is configured without running a model", async () => {
+  let calls = 0;
+  const response = await onRequestGet({ env: { AI: { run: async () => { calls += 1; } } } });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await responseJson(response), {
+    status: "configured",
+    aiBindingConfigured: true
+  });
+  assert.equal(calls, 0);
+
+  const unconfigured = await onRequestGet({ env: {} });
+  assert.equal((await responseJson(unconfigured)).aiBindingConfigured, false);
+});
+
+test("OPTIONS responds without invoking Workers AI", async () => {
+  const response = await onRequestOptions();
+  assert.equal(response.status, 204);
+  assert.match(response.headers.get("Allow"), /POST/);
+});
+
+test("POST rejects a cross-origin browser request", async () => {
+  const context = makePostContext(validPayload, { headers: { Origin: "https://attacker.example" } });
+  const response = await onRequestPost(context);
+  assert.equal(response.status, 403);
+});
+
+test("POST requires application/json", async () => {
+  const context = makePostContext("{}", { headers: { "Content-Type": "text/plain" } });
+  const response = await onRequestPost(context);
+  assert.equal(response.status, 415);
+});
+
+test("POST rejects invalid JSON", async () => {
+  const context = makePostContext("{", {});
+  const response = await onRequestPost(context);
+  assert.equal(response.status, 400);
+});
+
+test("POST rejects a declared oversized body before parsing", async () => {
+  const context = makePostContext("{}", { headers: { "Content-Length": "80000" } });
+  const response = await onRequestPost(context);
+  assert.equal(response.status, 413);
+});
+
+test("POST enforces the streaming body limit even without Content-Length", async () => {
+  const raw = JSON.stringify({ messages: [{ role: "user", content: "x".repeat(74000) }] });
+  const request = new Request("https://wissam.example/api/chat", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "CF-Connecting-IP": nextIp()
+    },
+    body: raw
+  });
+  const response = await onRequestPost({ request, env: { AI: { run: async () => ({ response: "unused" }) } } });
+  assert.equal(response.status, 413);
+});
+
+test("POST rejects invalid message roles and missing final user message", async () => {
+  const badRole = makePostContext({ messages: [{ role: "system", content: "غير مسموح" }] });
+  assert.equal((await onRequestPost(badRole)).status, 400);
+
+  const badEnding = makePostContext({ messages: [{ role: "assistant", content: "رد" }] });
+  assert.equal((await onRequestPost(badEnding)).status, 400);
+});
+
+test("POST rejects messages over the per-message limit", async () => {
+  const context = makePostContext({ messages: [{ role: "user", content: "x".repeat(4001) }] });
+  assert.equal((await onRequestPost(context)).status, 400);
+});
+
+test("POST rejects more than twelve messages and excessive aggregate text", async () => {
+  const tooMany = makePostContext({ messages: Array.from({ length: 13 }, () => ({ role: "user", content: "x" })) });
+  assert.equal((await onRequestPost(tooMany)).status, 400);
+
+  const tooMuch = makePostContext({ messages: [
+    { role: "assistant", content: "x".repeat(4000) },
+    { role: "assistant", content: "x".repeat(4000) },
+    { role: "assistant", content: "x".repeat(4000) },
+    { role: "assistant", content: "x".repeat(4000) },
+    { role: "user", content: "x" }
+  ] });
+  assert.equal((await onRequestPost(tooMuch)).status, 400);
+});
+
+test("POST fails closed when the Cloudflare client IP header is missing", async () => {
+  const context = makePostContext(validPayload, { headers: { "CF-Connecting-IP": "" } });
+  const response = await onRequestPost(context);
+  assert.equal(response.status, 503);
+});
+
+test("POST returns 503 when the AI binding is not configured", async () => {
+  const context = makePostContext(validPayload, { env: {} });
+  const response = await onRequestPost(context);
+  assert.equal(response.status, 503);
+});
+
+test("POST enforces the per-isolate request guard before invoking AI", async () => {
+  let calls = 0;
+  const ip = nextIp();
+  for (let index = 0; index < 5; index += 1) {
+    const context = makePostContext(validPayload, {
+      ip,
+      run: async () => { calls += 1; return { response: "ok" }; }
+    });
+    assert.equal((await onRequestPost(context)).status, 200);
+  }
+  const blocked = makePostContext(validPayload, {
+    ip,
+    run: async () => { calls += 1; return { response: "should not run" }; }
+  });
+  const response = await onRequestPost(blocked);
+  assert.equal(response.status, 429);
+  assert.ok(Number(response.headers.get("Retry-After")) > 0);
+  assert.equal(calls, 5);
+});
+
+test("valid POST returns the mocked AI response", async () => {
+  let receivedModel = "";
+  const context = makePostContext(validPayload, {
+    run: async (model, input) => {
+      receivedModel = model;
+      assert.equal(input.messages.at(-1).content, "مرحباً");
+      assert.equal(input.max_tokens, 600);
+      return { response: "أهلاً بك" };
+    }
+  });
+  const response = await onRequestPost(context);
+  assert.equal(response.status, 200);
+  assert.equal(receivedModel, "@cf/meta/llama-3.1-8b-instruct");
+  assert.deepEqual(await responseJson(response), { reply: "أهلاً بك" });
+});
