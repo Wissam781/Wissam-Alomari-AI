@@ -2,11 +2,17 @@ export async function onRequest({ request, env }) {
   if (request.method !== "GET") {
     return json({ error: "استخدم GET." }, 405);
   }
-  const aiConfigured = Boolean(env.AI && typeof env.AI.run === "function");
+
+  // Report configuration only; never expose the API key or call the paid API.
+  const apiKeyConfigured = typeof env.OPENAI_API_KEY === "string" && env.OPENAI_API_KEY.length > 0;
+  const enabled = env.OPENAI_ENABLED === "true";
+
   return json({
     service: "WISSAM AL-OMARI AI",
     status: "ok",
-    ai_binding: aiConfigured ? "configured" : "missing",
+    ai_provider: "openai",
+    ai_enabled: enabled,
+    api_key_configured: apiKeyConfigured,
     checked_at: new Date().toISOString()
   }, 200);
 }
