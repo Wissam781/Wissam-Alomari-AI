@@ -1,11 +1,16 @@
-const MODEL = "@cf/meta/llama-3.1-8b-instruct";
+const MODEL = "gpt-6-luna";
 const MAX_BODY_CHARS = 24000;
 const MAX_MESSAGES = 12;
 const MAX_MESSAGE_CHARS = 4000;
+const SYSTEM_INSTRUCTIONS = "أنت المساعد الذكي لمنصة WISSAM AL-OMARI AI. أجب بلغة المستخدم بوضوح وصدق. لا تدّع تنفيذ إجراءات أو الوصول إلى بيانات غير متاحة. في الأمن السيبراني التزم بالتعليم الدفاعي والاختبارات المصرح بها فقط.";
 
 export async function onRequestPost({ request, env }) {
-  if (!env.AI || typeof env.AI.run !== "function") {
-    return json({ error: "خدمة الذكاء الاصطناعي غير مفعّلة على الخادم. فعّل Workers AI binding باسم AI في Cloudflare Pages." }, 503);
+  // Keep paid API calls disabled until the owner explicitly enables them after setting a budget.
+  if (env.OPENAI_ENABLED !== "true") {
+    return json({ error: "تم تجهيز ربط OpenAI، لكن التشغيل متوقف لحماية الرصيد حتى يفعّل مالك المنصة الخدمة ويحدد ميزانية الاستخدام." }, 503);
+  }
+  if (!env.OPENAI_API_KEY) {
+    return json({ error: "مفتاح OpenAI غير مضبوط في أسرار Cloudflare." }, 503);
   }
   if (!(request.headers.get("content-type") || "").toLowerCase().includes("application/json")) {
     return json({ error: "يجب إرسال الطلب بصيغة JSON." }, 415);
@@ -27,38 +32,57 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "أرسل من رسالة واحدة إلى 12 رسالة كحد أقصى." }, 400);
   }
 
-  const messages = [];
+  const input = [];
   for (const item of body.messages) {
     if (!item || !["user", "assistant"].includes(item.role) ||
         typeof item.content !== "string" || !item.content.trim() ||
         item.content.length > MAX_MESSAGE_CHARS) {
       return json({ error: "توجد رسالة غير صالحة أو تتجاوز 4000 حرف." }, 400);
     }
-    messages.push({ role: item.role, content: item.content.trim() });
+    input.push({ role: item.role, content: item.content.trim() });
   }
-  if (messages[messages.length - 1].role !== "user") {
+  if (input[input.length - 1].role !== "user") {
     return json({ error: "يجب أن تكون آخر رسالة من المستخدم." }, 400);
   }
 
   try {
-    const result = await env.AI.run(MODEL, {
-      messages: [
-        {
-          role: "system",
-          content: "أنت المساعد الذكي لمنصة WISSAM AL-OMARI AI. أجب بلغة المستخدم بوضوح وصدق. لا تدّع تنفيذ إجراءات أو الوصول إلى بيانات غير متاحة. في الأمن السيبراني التزم بالتعليم الدفاعي والاختبارات المصرح بها فقط."
-        },
-        ...messages
-      ],
-      max_tokens: 800
+    const upstream = await fetch("https://api.openai.com/v1/responses", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${env.OPENAI_API_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        instructions: SYSTEM_INSTRUCTIONS,
+        input,
+        max_output_tokens: 800,
+        store: false
+      })
     });
-    const reply = result?.response || result?.output_text;
-    if (typeof reply !== "string" || !reply.trim()) {
-      return json({ error: "لم يُرجع نموذج الذكاء الاصطناعي إجابة صالحة." }, 502);
+
+    const result = await upstream.json().catch(() => ({}));
+    if (!upstream.ok) {
+      console.error("OpenAI API error:", upstream.status, result?.error?.code || "unknown");
+      return json({ error: "تعذر على OpenAI معالجة الطلب حالياً. تحقق من إعدادات API والرصيد وحدود الاستخدام." }, upstream.status === 429 ? 429 : 502);
+    }
+
+    const reply = typeof result.output_text === "string"
+      ? result.output_text
+      : (result.output || [])
+          .filter(item => item.type === "message")
+          .flatMap(item => item.content || [])
+          .filter(item => item.type === "output_text")
+          .map(item => item.text || "")
+          .join("");
+
+    if (!reply.trim()) {
+      return json({ error: "لم يُرجع نموذج الذكاء الاصطناعي إجابة نصية." }, 502);
     }
     return json({ reply: reply.trim(), model: MODEL });
   } catch (error) {
-    console.error("Workers AI error:", error?.message || "unknown");
-    return json({ error: "تعذر تشغيل نموذج الذكاء الاصطناعي حالياً. تحقق من إعداد الخدمة وحصتها." }, 502);
+    console.error("OpenAI request failed:", error?.message || "unknown");
+    return json({ error: "تعذر الاتصال بخدمة الذكاء الاصطناعي حالياً." }, 502);
   }
 }
 
