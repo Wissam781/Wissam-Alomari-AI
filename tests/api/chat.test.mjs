@@ -47,12 +47,22 @@ test("GET reports whether the AI binding is configured without running a model",
   assert.equal(response.status, 200);
   assert.deepEqual(await responseJson(response), {
     status: "configured",
-    aiBindingConfigured: true
+    aiBindingConfigured: true,
+    chatEnabled: true
   });
   assert.equal(calls, 0);
 
   const unconfigured = await onRequestGet({ env: {} });
-  assert.equal((await responseJson(unconfigured)).aiBindingConfigured, false);
+  const unconfiguredData = await responseJson(unconfigured);
+  assert.equal(unconfiguredData.aiBindingConfigured, false);
+  assert.equal(unconfiguredData.chatEnabled, false);
+
+  const configuredButClosed = await onRequestGet({
+    env: { AI: { run: async () => ({ response: "unused" }) } }
+  });
+  const closedData = await responseJson(configuredButClosed);
+  assert.equal(closedData.aiBindingConfigured, true);
+  assert.equal(closedData.chatEnabled, false);
 });
 
 test("OPTIONS responds without invoking Workers AI", async () => {
