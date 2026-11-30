@@ -1,3 +1,7 @@
 name = "wissam-alomari-ai"
 pages_build_output_dir = "."
 compatibility_date = "2026-11-30"
+
+# Workers AI binding required by functions/api/chat.js
+[ai]
+binding = "AI"
