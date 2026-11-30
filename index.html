@@ -52,7 +52,10 @@ button{cursor:pointer}
  background:transparent;border:1px solid var(--border);
  color:#ddd;border-radius:8px;padding:9px 12px;
 }
-.top-actions{display:flex;gap:9px}
+.top-actions{display:flex;gap:9px;align-items:center}
+.owner-entry{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(110deg,#a77a2e,#f0d38c);color:#17110a;text-decoration:none;border-radius:8px;padding:10px 13px;font-size:12px;font-weight:bold;border:1px solid #e2c27d}
+.owner-entry:hover{filter:brightness(1.08)}
+
 .content{max-width:1250px;margin:auto;padding:28px}
 .welcome{
  border:1px solid #40331b;border-radius:17px;
@@ -169,6 +172,7 @@ button{cursor:pointer}
    <span style="color:var(--gold2);font-size:13px">WISSAM AI</span>
   </div>
   <div class="top-actions">
+   <a href="owner-console-preview.html" class="owner-entry" aria-label="الدخول إلى مركز قيادة المالك">♛ مركز المالك</a>
    <button onclick="showSection('الإشعارات')">♢</button>
    <button onclick="showSection('الملف الشخصي')">حسابي ◉</button>
   </div>
