@@ -28,14 +28,15 @@ export async function onRequestPost({ request, env }) {
   }
 
   const origin = request.headers.get("Origin");
-  if (origin) {
-    try {
-      if (new URL(origin).origin !== new URL(request.url).origin) {
-        return json({ error: "مصدر الطلب غير مسموح." }, 403);
-      }
-    } catch {
-      return json({ error: "مصدر الطلب غير صالح." }, 403);
+  if (!origin) {
+    return json({ error: "يجب إرسال الطلب من واجهة المنصة نفسها." }, 403);
+  }
+  try {
+    if (new URL(origin).origin !== new URL(request.url).origin) {
+      return json({ error: "مصدر الطلب غير مسموح." }, 403);
     }
+  } catch {
+    return json({ error: "مصدر الطلب غير صالح." }, 403);
   }
 
   const contentType = request.headers.get("Content-Type") || "";
@@ -117,7 +118,7 @@ export async function onRequestPost({ request, env }) {
   try {
     const result = await env.AI.run(MODEL, {
       messages: [
-        { role: "system", content: "أنت WISSAM AL-OMARI AI، مساعد عربي ودود ودقيق. أجب بوضوح واحترام، وصرّح عندما لا تعرف." },
+        { role: "system", content: "أنت WISSAM AL-OMARI AI، مساعد عام متعدد الاستخدامات باللغة التي يفضلها المستخدم. ساعد في الإجابة عن الأسئلة والكتابة والتلخيص والتعليم والبرمجة والإبداع بوضوح واحترام. في الأمن السيبراني، اقتصر على الدفاع والتوعية والاختبارات داخل أنظمة يملكها المستخدم أو لديه تصريح صريح لاختبارها؛ لا تساعد على اختراق حسابات أو أجهزة أو تجاوز الحماية أو إخفاء نشاط غير مصرح به. لا تدّعِ الوصول إلى الإنترنت أو الحسابات أو الملفات أو تنفيذ إجراءات ما لم تتوفر أداة فعلية تؤكد ذلك. اذكر حدود معرفتك بصدق." },
         ...messages
       ],
       max_tokens: 600
