@@ -1,46 +1,46 @@
-# WISSAM AL-OMARI AI — Initial Repository Audit
+# WISSAM AL-OMARI AI — Repository Readiness Audit
 
 Audit date: 2026-11-30
 Repository: https://github.com/Wissam781/Wissam-Alomari-AI
-Default branch: main
-Working branch: development/phase-1-foundation
+Production branch: `main`
+Development branch: `development/phase-2-platform-systems`
 
-## Current verified state
+## Verified repository state
 
-- The repository is a small static website project.
-- The inspected root files are `index.html` and `README.md`.
-- `index.html` contains a responsive black-and-gold Arabic-first landing interface, navigation cards, a language selector (Arabic, English, French), and a localStorage language preference.
-- The current navigation handler displays an alert saying sections are under development.
-- The current search handler displays an alert; it does not send requests to an AI service.
-- No login, server API, database, payment processing, or real AI integration was found in the inspected `index.html`.
-- The README currently contains only the project heading.
-- The verified `index.html` blob on main at audit time was `dcfaf2cf1d37b96994f848ad687c1801c27be47d`.
+- `main` contains the approved `GLOBAL INTELLIGENCE` homepage, with the full product name `WISSAM AL-OMARI AI`.
+- GitHub Pages deployment run `46341599652` completed successfully for commit `cbd0abf4827737a7ead1e5ebdc0d438ab2581949`.
+- The public site is currently hosted as a static GitHub Pages site. A successful Pages build confirms deployment of static files; it does not confirm visual inspection or server-side API functionality.
+- `chat.html` provides the Arabic-first chat interface and sends requests to `/api/chat`.
+- `functions/api/chat.js` contains a Cloudflare Pages Function that calls Workers AI using an `AI` binding and validates request content, message count, and message length.
+- `functions/api/health.js` reports whether the `AI` binding is available to the function.
+- `wrangler.toml` declares the Pages output directory and Workers AI binding.
+- GitHub Pages does not execute Cloudflare Pages Functions. Therefore the AI chat is not live on the current GitHub Pages hosting.
+- `owner-console.html` is a visual prototype. Its own notice states that it has no owner authentication, backend connection, or real administrative execution.
+- The homepage service cards and other platform sections are currently interface/roadmap items; their appearance does not prove that account, social, payment, lab, or moderation backends exist.
 
-## Product and safety constraints
+## Important blockers
 
-- Preserve the black-and-gold royal visual identity and falcon motif.
-- Keep the full product name: WISSAM AL-OMARI AI.
-- Preserve ownership credit: وسام العمري.
-- Do not put secrets, API keys, passwords, or real user data in the repository.
-- Do not connect paid services, spend money, change repository permissions, or publish/merge to main without explicit approval.
-- Keep experimental work on a development branch and retain the existing backup branch.
+1. Cloudflare Pages project has not yet been connected and deployed.
+2. Workers AI binding must be configured in Cloudflare Pages and tested from a Cloudflare preview URL.
+3. Current AI endpoint has request-size and message-count validation, but no production-grade abuse protection or per-user quotas. Add rate limiting / challenge protection before public release.
+4. There is no real authentication, user database, saved chat history, owner authorization, subscription system, points ledger, or payment integration.
+5. The owner console must remain a prototype until server-side authentication, role checks, audit logging, and protected administrative APIs exist.
+6. The current GitHub Pages production deployment should remain unchanged until the owner reviews a Cloudflare preview and explicitly approves any hosting/domain switch.
 
-## Recommended implementation sequence
+## Safe implementation principles
 
-1. Stabilize the static frontend: accessibility labels, keyboard navigation, responsive checks, language direction and translation coverage.
-2. Separate interface logic into maintainable modules only after checking hosting compatibility.
-3. Design authentication and owner-account security before implementing any real account system.
-4. Define a backend contract for AI chat; keep provider credentials server-side, never in browser code.
-5. Add persistence and user accounts only after selecting and approving a suitable low-cost backend.
-6. Implement owner console, subscription/points rules, social features, and the learning lab as independent modules with authorization and abuse protections.
-7. Add automated checks and deployment previews; keep production publication and merging under owner approval.
+- Preserve the black-and-gold royal identity, golden falcon motif, full project name, and ownership credit: `وسام العمري`.
+- Keep experiments and deployment previews separate from `main`.
+- Never place passwords, API keys, session tokens, or private user data in repository files or browser code.
+- Do not enable paid services, purchase credits, alter domains, or perform production merges without explicit owner approval.
+- For cybersecurity learning, limit features to defensive education and authorized lab environments.
 
-## Current blockers requiring owner decision
+## Next steps
 
-- Choice and approval of a backend/authentication provider and its pricing/terms.
-- Choice and approval of an AI provider and API billing limits.
-- Hosting/runtime decision for server-side features; GitHub Pages alone cannot securely host private API keys or server logic.
-
-## Next safe work
-
-Continue with frontend-only improvements and documentation on this development branch. Do not claim that the site has real AI, user accounts, payments, or server-backed features until implemented and tested.
+1. Owner signs into Cloudflare directly; credentials and verification codes must never be shared in chat.
+2. Connect the repository to Cloudflare Pages using a preview-first workflow.
+3. Configure the Workers AI binding and review current pricing/limits before any model request.
+4. Verify `GET /api/health` and a test `POST /api/chat` from the Cloudflare preview.
+5. Add abuse protection and usage limits before inviting public users.
+6. Design and implement authentication and owner authorization before connecting user data, payments, or administrative actions.
+7. Obtain explicit approval before switching the live domain or changing production hosting.
