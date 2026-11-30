@@ -386,5 +386,26 @@ languageSelect.value = savedLanguage;
 changeLanguage(savedLanguage);
 </script>
 
+
+<script>
+/* Chat entry point: the live AI conversation is hosted on the dedicated chat page. */
+window.showSection = function(name) {
+  if (name === "المحادثة الذكية" || name.toLowerCase().includes("chat")) {
+    window.location.href = "chat.html";
+    return;
+  }
+  alert("قسم " + name + " قيد التطوير. سيتم ربطه في المراحل القادمة.");
+};
+window.searchAI = function() {
+  const field = document.getElementById("searchInput");
+  const value = field ? field.value.trim() : "";
+  if (!value) {
+    alert("اكتب ما تريد إنجازه أولاً.");
+    return;
+  }
+  window.location.href = "chat.html?q=" + encodeURIComponent(value);
+};
+</script>
+
 </body>
 </html>
