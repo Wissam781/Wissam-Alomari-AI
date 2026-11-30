@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#090909">
 <title>المحادثة الذكية | WISSAM AL-OMARI AI</title>
 <style>
-:root{--gold:#d6ad58;--gold2:#f3d58d;--bg:#090909;--panel:#121212;--line:#302819;--muted:#999}
+:root{--gold:#d6ad58;--gold2:#f3d58d;--bg:#070707;--panel:#11100e;--line:#3a2d19;--muted:#9d9689;--glass:#15130f}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at top,#20180c 0,#090909 42%);color:#f5f1e8;font-family:Arial,Tahoma,sans-serif;min-height:100vh}
+body{margin:0;background:radial-gradient(ellipse at 50% -15%,#493416 0,transparent 38%),linear-gradient(145deg,#080808,#0d0b08 55%,#070707);color:#f5f1e8;font-family:Arial,Tahoma,sans-serif;min-height:100vh}
 button,input,textarea{font:inherit}
-.shell{max-width:940px;margin:auto;padding:18px;min-height:100vh;display:flex;flex-direction:column}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px 18px;border-bottom:1px solid var(--line)}
+.shell{max-width:1040px;margin:auto;padding:16px 22px;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px 16px;border:1px solid #3c2f1b;border-radius:16px;background:linear-gradient(110deg,#17130d,#0d0d0d 60%);box-shadow:0 12px 40px #0008}
 .brand{color:var(--gold2);font-weight:bold;letter-spacing:.4px}
 .brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:5px}
 .header-actions{position:relative;display:flex;align-items:center;gap:8px}
@@ -28,24 +28,30 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .dialog-actions{display:flex;gap:8px;justify-content:flex-start;margin-top:12px}
 .dialog-actions button{border:1px solid var(--line);border-radius:8px;padding:9px 13px;background:#211b10;color:var(--gold2)}
 .dialog-actions .primary{background:linear-gradient(110deg,#a77a2e,#f0d38c);color:#17110a;border:0}
-.hero{text-align:center;padding:24px 8px 16px}
-.falcon{font-size:35px;color:var(--gold)}
+.hero{text-align:center;padding:26px 14px 20px;max-width:760px;margin:auto}
+.falcon{font-size:38px;color:var(--gold);text-shadow:0 0 24px #d6ad5844}
 h1{font-size:clamp(22px,4vw,30px);color:var(--gold2);margin:8px 0}
 .subtitle{color:#aaa;font-size:13px;line-height:1.8}
 #connection{display:inline-flex;align-items:center;gap:7px;border:1px solid #514126;background:#17130d;color:#e7cc8d;border-radius:30px;padding:7px 12px;font-size:11px;margin-top:10px}
 .dot{width:7px;height:7px;background:#c89d4b;border-radius:50%}
-.chat{flex:1;min-height:320px;max-height:58vh;overflow:auto;background:rgba(17,17,17,.88);border:1px solid var(--line);border-radius:15px;padding:16px;margin-top:12px}
-.msg{max-width:88%;padding:12px 14px;border-radius:13px;margin:10px 0;white-space:pre-wrap;line-height:1.8;font-size:14px;overflow-wrap:anywhere}
-.assistant{background:#1b1812;border:1px solid #3c301d;margin-left:auto}
-.user{background:#302515;border:1px solid #6a5127;margin-right:auto}
-.meta{font-size:10px;color:#a9956e;margin-bottom:4px}
-.composer{display:flex;gap:9px;margin-top:13px}
-#prompt{flex:1;min-width:0;resize:vertical;min-height:54px;max-height:150px;background:#111;color:#fff;border:1px solid #514126;border-radius:12px;padding:14px;outline:none}
+.chat{flex:1;min-height:360px;max-height:57vh;overflow:auto;background:linear-gradient(160deg,#15130fdd,#0c0c0cf2);border:1px solid #3d301c;border-radius:20px;padding:22px;margin-top:10px;box-shadow:inset 0 1px #ffffff08,0 18px 50px #0007}
+.msg{max-width:82%;padding:14px 17px;border-radius:18px;margin:14px 0;white-space:pre-wrap;line-height:1.9;font-size:14px;overflow-wrap:anywhere;box-shadow:0 7px 20px #0004}
+.assistant{background:linear-gradient(145deg,#211b10,#15130f);border:1px solid #5a4525;margin-left:auto;border-top-right-radius:5px}
+.user{background:linear-gradient(145deg,#3b2b16,#251c10);border:1px solid #80602c;margin-right:auto;border-top-left-radius:5px}
+.meta{font-size:10px;color:#d0ad68;margin-bottom:6px;letter-spacing:.2px}
+.composer{display:flex;gap:10px;margin-top:12px;padding:12px;border:1px solid #49391f;border-radius:18px;background:#11100deF;box-shadow:0 15px 38px #0008}
+#prompt{flex:1;min-width:0;resize:vertical;min-height:58px;max-height:150px;background:#090909;color:#fff;border:1px solid #45371f;border-radius:13px;padding:15px;outline:none}
 #prompt:focus{border-color:var(--gold)}
-#send{border:0;border-radius:12px;padding:0 20px;font-weight:bold;color:#17110a;background:linear-gradient(120deg,#a77a2e,#f0d38c)}
+#send{border:0;border-radius:13px;padding:0 24px;font-weight:bold;color:#17110a;background:linear-gradient(120deg,#a77a2e,#f0d38c);box-shadow:0 5px 18px #c18b3533}
 #send:disabled{opacity:.55;cursor:wait}
+.sticker-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 0;padding:11px 13px;border:1px solid #322817;border-radius:14px;background:#100f0c}
+.sticker-label{font-size:11px;color:#b9a477;margin-left:4px}
+.sticker{border:1px solid #44351e;background:linear-gradient(145deg,#211a10,#12110e);border-radius:12px;min-width:45px;height:44px;font-size:24px;cursor:pointer;transition:.15s}
+.sticker:hover{transform:translateY(-3px);border-color:var(--gold);background:#2a2113}
+.quick-prompts{display:flex;gap:8px;overflow:auto;padding:11px 2px 3px}
+.quick-prompts button{white-space:nowrap;background:#15120d;border:1px solid #4a391f;color:#d8c18d;border-radius:20px;padding:8px 12px;font-size:11px}
 .note{text-align:center;color:#777;font-size:11px;line-height:1.8;padding:12px 8px}
-@media(max-width:560px){.shell{padding:10px}.chat{max-height:56vh;padding:10px}.msg{max-width:95%;font-size:13px}.composer{gap:6px}#send{padding:0 13px}}
+@media(max-width:560px){.shell{padding:9px}.chat{max-height:53vh;min-height:320px;padding:11px;border-radius:15px}.msg{max-width:96%;font-size:13px;padding:11px 13px}.composer{gap:6px;padding:8px}#send{padding:0 13px}.hero{padding:20px 5px 14px}.brand{font-size:12px}.back{font-size:11px;padding:8px}.menu-trigger{width:34px;height:34px}.sticker-row{gap:6px;padding:8px}.sticker{min-width:39px;height:39px;font-size:21px}.quick-prompts button{font-size:10px}}
 </style>
 </head>
 <body>
@@ -69,9 +75,25 @@ h1{font-size:clamp(22px,4vw,30px);color:var(--gold2);margin:8px 0}
   <div class="subtitle">تفضل، أنا مساعدك اليوم. أنا الذكاء الاصطناعي الرسمي لمنصة WISSAM AL-OMARI AI، وسأساعدك في أسئلتك ومهامك باللغة التي تفضلها.</div>
   <div id="connection"><span class="dot"></span><span id="statusText">جارٍ فحص اتصال الذكاء الاصطناعي…</span></div>
 </section>
+<div class="quick-prompts" aria-label="اقتراحات سريعة">
+ <button type="button" data-prompt="ساعدني في كتابة فكرة مشروع جديدة">اقترح لي مشروعاً</button>
+ <button type="button" data-prompt="اشرح لي موضوعاً بطريقة بسيطة">اشرح لي موضوعاً</button>
+ <button type="button" data-prompt="ساعدني في كتابة منشور مميز">اكتب لي منشوراً</button>
+</div>
 <main id="messages" class="chat" aria-live="polite">
   <div class="msg assistant"><div class="meta">WISSAM AL-OMARI AI · مساعد المنصة</div>تفضل، أنا مساعدك اليوم. أنا الذكاء الاصطناعي لمنصة WISSAM AL-OMARI AI. كيف أستطيع مساعدتك؟</div>
 </main>
+<div class="sticker-row" aria-label="ملصقات سريعة">
+ <span class="sticker-label">ملصقات سريعة</span>
+ <button class="sticker" type="button" data-sticker="👋" aria-label="تحية">👋</button>
+ <button class="sticker" type="button" data-sticker="🤖" aria-label="روبوت">🤖</button>
+ <button class="sticker" type="button" data-sticker="🦅" aria-label="صقر">🦅</button>
+ <button class="sticker" type="button" data-sticker="✨" aria-label="نجوم">✨</button>
+ <button class="sticker" type="button" data-sticker="🔥" aria-label="نار">🔥</button>
+ <button class="sticker" type="button" data-sticker="💡" aria-label="فكرة">💡</button>
+ <button class="sticker" type="button" data-sticker="🏆" aria-label="كأس">🏆</button>
+ <button class="sticker" type="button" data-sticker="❤️" aria-label="قلب">❤️</button>
+</div>
 <form id="form" class="composer">
   <textarea id="prompt" maxlength="4000" rows="2" placeholder="اكتب رسالتك هنا…" required></textarea>
   <button id="send" type="submit">إرسال</button>
@@ -85,6 +107,9 @@ const promptBox=document.getElementById("prompt");
 const sendButton=document.getElementById("send");
 const statusText=document.getElementById("statusText");
 const history=[];
+document.querySelectorAll("[data-sticker]").forEach(button=>button.addEventListener("click",()=>{promptBox.value=(promptBox.value+" "+button.dataset.sticker).trim();promptBox.focus();}));
+document.querySelectorAll("[data-prompt]").forEach(button=>button.addEventListener("click",()=>{promptBox.value=button.dataset.prompt;promptBox.focus();}));
+
 const menuTrigger=document.getElementById("menuTrigger");
 const chatMenu=document.getElementById("chatMenu");
 menuTrigger.addEventListener("click",()=>{chatMenu.hidden=!chatMenu.hidden;menuTrigger.setAttribute("aria-expanded",String(!chatMenu.hidden));});
@@ -113,7 +138,7 @@ function addMessage(role,text){
  item.className="msg "+(role==="user"?"user":"assistant");
  const label=document.createElement("div");
  label.className="meta";
- label.textContent=role==="user"?"أنت":"WISSAM AI";
+ label.textContent=role==="user"?"أنت":"WISSAM AL-OMARI AI · مساعدك الذكي";
  const body=document.createElement("div");
  body.textContent=text;
  item.append(label,body);messages.appendChild(item);messages.scrollTop=messages.scrollHeight;
