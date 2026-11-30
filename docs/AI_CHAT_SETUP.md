@@ -12,11 +12,14 @@
 ## خطوات التفعيل المطلوبة من مالك الحساب
 1. اربط المستودع `Wissam781/Wissam-Alomari-AI` بمشروع Cloudflare Pages، مع إبقاء النشر على فرع تطوير/معاينة أولاً وليس الإنتاج.
 2. اجعل مجلد الإخراج `.`، واترك أمر البناء فارغاً لموقع HTML ثابت.
-3. من إعدادات Functions / Bindings أضف Workers AI binding بالاسم `AI`.
-4. انشر معاينة فرع `development/phase-1-foundation` فقط.
+3. من لوحة Cloudflare افتح المشروع ثم Settings > Bindings > Add > Workers AI، واجعل اسم المتغير `AI`.
+4. انتبه: استخدام Workers AI قد يترتب عليه استهلاك مدفوع حسب حدود وخطة حسابك. لا تفعّله أو تنفّذ اختبارات توليد قبل مراجعة الأسعار والحدود والموافقة على أي تكلفة محتملة.
+5. انشر معاينة فرع `development/phase-1-foundation` فقط.
 5. افتح رابط المعاينة ثم صفحة `chat.html` واختبر إرسال سؤال.
 
 ## حدود الأمان والاختبار
+- وثائق Cloudflare الحالية تنص على إضافة Workers AI binding إلى Pages Function من لوحة Cloudflare عبر Settings > Bindings، ثم إعادة النشر؛ لا يكفي مجرد وجود ملف Wrangler.
+- يجب وضع حماية من إساءة الاستخدام (Cloudflare Rate Limiting أو Turnstile أو Cloudflare Access للمعاينة) قبل فتح واجهة المحادثة للعامة.
 - لا تضع أي API key في HTML أو JavaScript.
 - حدّ الرسائل 12 رسالة في الطلب، و4,000 حرف لكل رسالة.
 - أضف Cloudflare Rate Limiting أو Turnstile قبل فتح الخدمة للعامة.
