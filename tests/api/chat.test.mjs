@@ -43,7 +43,7 @@ async function responseJson(response) {
 
 test("GET reports whether the AI binding is configured without running a model", async () => {
   let calls = 0;
-  const response = await onRequestGet({ env: { AI: { run: async () => { calls += 1; } } } });
+  const response = await onRequestGet({ env: { CHAT_ENABLED: "true", AI: { run: async () => { calls += 1; } } } });
   assert.equal(response.status, 200);
   assert.deepEqual(await responseJson(response), {
     status: "configured",
@@ -105,7 +105,7 @@ test("POST enforces the streaming body limit even without Content-Length", async
     },
     body: raw
   });
-  const response = await onRequestPost({ request, env: { AI: { run: async () => ({ response: "unused" }) } } });
+  const response = await onRequestPost({ request, env: { CHAT_ENABLED: "true", AI: { run: async () => ({ response: "unused" }) } } });
   assert.equal(response.status, 413);
 });
 
