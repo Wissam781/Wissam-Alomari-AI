@@ -22,6 +22,11 @@ export async function onRequestGet({ env }) {
 }
 
 export async function onRequestPost({ request, env }) {
+  // Fail closed until the owner explicitly enables the preview chat.
+  if (env?.CHAT_ENABLED !== "true") {
+    return json({ error: "المحادثة الذكية مغلقة حالياً حتى يوافق المالك على تفعيلها للمعاينة." }, 503);
+  }
+
   const origin = request.headers.get("Origin");
   if (origin) {
     try {
