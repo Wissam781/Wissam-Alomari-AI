@@ -17,6 +17,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .back{color:var(--gold2);border:1px solid var(--line);background:#111;border-radius:9px;padding:9px 12px;text-decoration:none;font-size:13px}
 .hero{text-align:center;padding:24px 8px 16px}
 .falcon{font-size:35px;color:var(--gold)}
+.hero .falcon{display:inline-grid;place-items:center;width:78px;height:78px;padding:12px;border:1px solid #8d692f;border-radius:50%;background:radial-gradient(circle,#473216 0,#100d08 68%);box-shadow:0 0 35px #d9a84930,inset 0 0 18px #d9a84922}
+.hero .falcon svg{width:100%;height:100%;filter:drop-shadow(0 0 9px #d6ad58aa)}
+@media(max-width:560px){.hero .falcon{width:70px;height:70px}}
 h1{font-size:clamp(22px,4vw,30px);color:var(--gold2);margin:8px 0}
 .subtitle{color:#aaa;font-size:13px;line-height:1.8}
 #connection{display:inline-flex;align-items:center;gap:7px;border:1px solid #514126;background:#17130d;color:#e7cc8d;border-radius:30px;padding:7px 12px;font-size:11px;margin-top:10px}
@@ -42,7 +45,7 @@ h1{font-size:clamp(22px,4vw,30px);color:var(--gold2);margin:8px 0}
   <a class="back" href="index.html">العودة للرئيسية</a>
 </header>
 <section class="hero">
-  <div class="falcon">♛</div>
+  <div class="falcon" aria-label="الصقر الذهبي"><svg viewBox="0 0 120 90" role="img" aria-hidden="true"><path d="M8 28 43 38 57 12 68 34 112 17 91 48 111 55 75 61 57 83 43 61 12 55 35 46Z" fill="none" stroke="#f0d38c" stroke-width="3.5" stroke-linejoin="round"/><path d="m43 38 17 9 8-13 7 19-18 15-14-14-18-8 18-8Zm25-4 20-8-13 20-12 7" fill="#d6ad58" stroke="#f3d58d" stroke-width="1.8" stroke-linejoin="round"/><circle cx="79" cy="39" r="2.8" fill="#fff0bf"/></svg></div>
   <h1>المحادثة الذكية</h1>
   <div class="subtitle">تحدث مع مساعد وسام العمري الذكي باللغة التي تفضلها.</div>
   <div id="connection"><span class="dot"></span><span id="statusText">جارٍ فحص إعدادات الخدمة…</span></div>
