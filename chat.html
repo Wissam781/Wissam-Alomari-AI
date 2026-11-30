@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>المحادثة الذكية | WISSAM AL-OMARI AI</title>
+<style>
+:root{--gold:#d6ad58;--gold2:#f3d58d;--bg:#090909;--panel:#121212;--line:#302819;--muted:#999}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#20180c 0,#090909 42%);color:#f5f1e8;font-family:Arial,Tahoma,sans-serif;min-height:100vh}
+button,input,textarea{font:inherit}
+.shell{max-width:940px;margin:auto;padding:18px;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px 18px;border-bottom:1px solid var(--line)}
+.brand{color:var(--gold2);font-weight:bold;letter-spacing:.4px}
+.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:5px}
+.back{color:var(--gold2);border:1px solid var(--line);background:#111;border-radius:9px;padding:9px 12px;text-decoration:none;font-size:13px}
+.hero{text-align:center;padding:24px 8px 16px}
+.falcon{font-size:35px;color:var(--gold)}
+h1{font-size:clamp(22px,4vw,30px);color:var(--gold2);margin:8px 0}
+.subtitle{color:#aaa;font-size:13px;line-height:1.8}
+#connection{display:inline-flex;align-items:center;gap:7px;border:1px solid #514126;background:#17130d;color:#e7cc8d;border-radius:30px;padding:7px 12px;font-size:11px;margin-top:10px}
+.dot{width:7px;height:7px;background:#c89d4b;border-radius:50%}
+.chat{flex:1;min-height:320px;max-height:58vh;overflow:auto;background:rgba(17,17,17,.88);border:1px solid var(--line);border-radius:15px;padding:16px;margin-top:12px}
+.msg{max-width:88%;padding:12px 14px;border-radius:13px;margin:10px 0;white-space:pre-wrap;line-height:1.8;font-size:14px;overflow-wrap:anywhere}
+.assistant{background:#1b1812;border:1px solid #3c301d;margin-left:auto}
+.user{background:#302515;border:1px solid #6a5127;margin-right:auto}
+.meta{font-size:10px;color:#a9956e;margin-bottom:4px}
+.composer{display:flex;gap:9px;margin-top:13px}
+#prompt{flex:1;min-width:0;resize:vertical;min-height:54px;max-height:150px;background:#111;color:#fff;border:1px solid #514126;border-radius:12px;padding:14px;outline:none}
+#prompt:focus{border-color:var(--gold)}
+#send{border:0;border-radius:12px;padding:0 20px;font-weight:bold;color:#17110a;background:linear-gradient(120deg,#a77a2e,#f0d38c)}
+#send:disabled{opacity:.55;cursor:wait}
+.note{text-align:center;color:#777;font-size:11px;line-height:1.8;padding:12px 8px}
+@media(max-width:560px){.shell{padding:10px}.chat{max-height:56vh;padding:10px}.msg{max-width:95%;font-size:13px}.composer{gap:6px}#send{padding:0 13px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+  <div class="brand">WISSAM AL-OMARI AI<small>PRIVATE AI CONVERSATION</small></div>
+  <a class="back" href="index.html">العودة للرئيسية</a>
+</header>
+<section class="hero">
+  <div class="falcon">♛</div>
+  <h1>المحادثة الذكية</h1>
+  <div class="subtitle">تحدث مع مساعد وسام العمري الذكي باللغة التي تفضلها.</div>
+  <div id="connection"><span class="dot"></span><span id="statusText">جارٍ فحص اتصال الذكاء الاصطناعي…</span></div>
+</section>
+<main id="messages" class="chat" aria-live="polite">
+  <div class="msg assistant"><div class="meta">WISSAM AI</div>مرحباً بك. اكتب رسالتك وسأحاول إيصالها إلى محرك الذكاء الاصطناعي.</div>
+</main>
+<form id="form" class="composer">
+  <textarea id="prompt" maxlength="4000" rows="2" placeholder="اكتب رسالتك هنا…" required></textarea>
+  <button id="send" type="submit">إرسال</button>
+</form>
+<div class="note">تظل مفاتيح الخدمة محفوظة في الخادم ولا توضع داخل المتصفح. لا ترسل كلمات مرور أو بيانات حساسة.</div>
+</div>
+<script>
+const messages=document.getElementById("messages");
+const form=document.getElementById("form");
+const promptBox=document.getElementById("prompt");
+const sendButton=document.getElementById("send");
+const statusText=document.getElementById("statusText");
+const history=[];
+function addMessage(role,text){
+ const item=document.createElement("div");
+ item.className="msg "+(role==="user"?"user":"assistant");
+ const label=document.createElement("div");
+ label.className="meta";
+ label.textContent=role==="user"?"أنت":"WISSAM AI";
+ const body=document.createElement("div");
+ body.textContent=text;
+ item.append(label,body);messages.appendChild(item);messages.scrollTop=messages.scrollHeight;
+}
+async function sendMessage(text){
+ addMessage("user",text);history.push({role:"user",content:text});
+ sendButton.disabled=true;sendButton.textContent="…";
+ try{
+  const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history.slice(-12)})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||"تعذر الاتصال بالخادم.");
+  const answer=typeof data.reply==="string"?data.reply:"لم يصل رد مفهوم من الخادم.";
+  addMessage("assistant",answer);history.push({role:"assistant",content:answer});
+  statusText.textContent="تم استلام رد من الخادم";
+ }catch(error){
+  const message=error.message==="Failed to fetch"?"خدمة الذكاء الاصطناعي غير متصلة بهذا الموقع بعد. يلزم نشر واجهة الخادم على Cloudflare Pages وتفعيل AI binding.":error.message;
+  addMessage("assistant",message);
+  statusText.textContent="الخادم غير متصل حالياً";
+ }finally{sendButton.disabled=false;sendButton.textContent="إرسال";promptBox.focus();}
+}
+form.addEventListener("submit",event=>{event.preventDefault();const value=promptBox.value.trim();if(!value)return;promptBox.value="";sendMessage(value);});
+const initial=new URLSearchParams(location.search).get("q");
+if(initial){promptBox.value=initial;sendMessage(initial);}
+fetch("/api/chat",{method:"OPTIONS"}).then(()=>{statusText.textContent="مسار المحادثة متاح؛ جاهز للاختبار";}).catch(()=>{statusText.textContent="بانتظار تفعيل خادم الذكاء الاصطناعي";});
+</script>
+</body>
+</html>
