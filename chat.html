@@ -145,7 +145,7 @@ function openInfoDialog(title,description,withForm=false){
  const actions=document.createElement("div");actions.className="dialog-actions";
  const close=document.createElement("button");close.textContent="إغلاق";close.onclick=()=>backdrop.remove();actions.appendChild(close);
  if(withForm){const copy=document.createElement("button");copy.className="primary";copy.textContent="نسخ الرسالة";copy.onclick=()=>{if(!field.value.trim()){field.focus();return;}navigator.clipboard?.writeText(field.value).then(()=>{copy.textContent="تم النسخ";}).catch(()=>{field.select();});};actions.appendChild(copy);}
- dialog.appendChild(actions);backdrop.appendChild(dialog);document.body.appendChild(backdrop);(field||close).focus();backdrop.addEventListener("click",e=>{if(e.target===backdrop)backdrop.remove();});document.body.appendChild(backdrop);
+ dialog.appendChild(actions);backdrop.appendChild(dialog);document.body.appendChild(backdrop);(field||close).focus();backdrop.addEventListener("click",e=>{if(e.target===backdrop)backdrop.remove();});
 }
 chatMenu.addEventListener("click",event=>{
  const action=event.target.closest("button")?.dataset.action;if(!action)return;chatMenu.hidden=true;
