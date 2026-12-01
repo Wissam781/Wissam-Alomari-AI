@@ -14,7 +14,7 @@ test("AI remains disabled unless the owner enables the master switch", async () 
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async () => { throw new Error("fetch must not run"); };
   try {
-    const response = await onRequestPost({ request: request("{not-json"), env: { AI_ENABLED: "false", OPENAI_ENABLED: "false", OPENAI_API_KEY: "key" } });
+    const response = await onRequestPost({ request: request("{not-json"), env: { AI_ENABLED: "false", OPENAI_ENABLED: "true", OPENAI_API_KEY: "key" } });
     assert.equal(response.status, 503);
     assert.match((await response.json()).error, /متوقف/);
   } finally { globalThis.fetch = originalFetch; }
