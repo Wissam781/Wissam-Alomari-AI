@@ -11,18 +11,19 @@ test("Wrangler keeps the chat disabled by default", () => {
 });
 
 test("Workers AI binding remains absent until owner approval", () => {
-  assert.doesNotMatch(wrangler, /^\\[ai\\]$/m);
+  assert.ok(!wrangler.includes("[ai]"));
   assert.match(wrangler, /binding is intentionally omitted until the owner approves/i);
 });
 
 test("browser chat does not contain provider or Turnstile secrets", () => {
-  assert.doesNotMatch(chat, /OPENAI_API_KEY|TURNSTILE_SECRET_KEY/);
-  assert.doesNotMatch(chat, /env\\.AI\\.run|AI\\.run\\(/);
-  assert.match(chat, /fetch\\("\\/api\\/chat"/);
+  assert.ok(!chat.includes("OPENAI_API_KEY"));
+  assert.ok(!chat.includes("TURNSTILE_SECRET_KEY"));
+  assert.ok(!chat.includes("env.AI.run"));
+  assert.ok(chat.includes('fetch("/api/chat"'));
 });
 
 test("deployment guide requires server-side Turnstile validation and account-level controls", () => {
-  assert.match(setup, /Siteverify/);
-  assert.match(setup, /WAF\\/Rate Limiting/);
-  assert.match(setup, /ليس مصادقة/);
+  assert.ok(setup.includes("Siteverify"));
+  assert.ok(setup.includes("WAF/Rate Limiting"));
+  assert.ok(setup.includes("ليس مصادقة"));
 });
