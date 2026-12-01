@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#090909">
-<title>المحادثة الذكية | WISSAM AL-OMARI AI</title>
+<title>المحادثة الذكية | وسام العمري AI · WISSAM AL-OMARI AI</title>
 <style>
 :root{--gold:#d6ad58;--gold2:#f3d58d;--bg:#070707;--panel:#11100e;--line:#3a2d19;--muted:#9d9689;--glass:#15130f}
 *{box-sizing:border-box}
@@ -100,7 +100,7 @@ body{background-image:linear-gradient(90deg,rgba(3,3,3,.30),rgba(3,3,3,.48)),url
 </header>
 <section class="hero">
   <div class="falcon" aria-label="الصقر الذهبي"><svg viewBox="0 0 120 90" role="img" aria-hidden="true"><path d="M8 28 43 38 57 12 68 34 112 17 91 48 111 55 75 61 57 83 43 61 12 55 35 46Z" fill="none" stroke="#f0d38c" stroke-width="3.5" stroke-linejoin="round"/><path d="m43 38 17 9 8-13 7 19-18 15-14-14-18-8 18-8Zm25-4 20-8-13 20-12 7" fill="#d6ad58" stroke="#f3d58d" stroke-width="1.8" stroke-linejoin="round"/><circle cx="79" cy="39" r="2.8" fill="#fff0bf"/></svg></div>
-  <h1>مساعدك الذكي من WISSAM AL-OMARI AI</h1>
+  <h1>مساعدك الذكي من وسام العمري AI</h1>
   <div class="subtitle">تفضل، أنا مساعدك اليوم. أنا الذكاء الاصطناعي الرسمي لمنصة WISSAM AL-OMARI AI، وسأساعدك في أسئلتك ومهامك باللغة التي تفضلها.</div>
   <div id="connection"><span class="dot"></span><span id="statusText">جارٍ فحص اتصال الذكاء الاصطناعي…</span></div>
 </section>
@@ -110,7 +110,7 @@ body{background-image:linear-gradient(90deg,rgba(3,3,3,.30),rgba(3,3,3,.48)),url
  <button type="button" data-prompt="ساعدني في كتابة منشور مميز">اكتب لي منشوراً</button>
 </div>
 <main id="messages" class="chat" aria-live="polite">
-  <div class="msg assistant"><div class="meta">WISSAM AL-OMARI AI · مساعد المنصة</div>تفضل، أنا مساعدك اليوم. أنا الذكاء الاصطناعي لمنصة WISSAM AL-OMARI AI. كيف أستطيع مساعدتك؟</div>
+  <div class="msg assistant"><div class="meta">وسام العمري AI · WISSAM AL-OMARI AI</div>تفضل، أنا مساعدك اليوم. أنا الذكاء الاصطناعي لمنصة WISSAM AL-OMARI AI. كيف أستطيع مساعدتك؟</div>
 </main>
 <div class="sticker-row" aria-label="ملصقات سريعة">
  <span class="sticker-label">ملصقات سريعة</span>
@@ -189,7 +189,7 @@ async function sendMessage(text){
   addMessage("assistant",answer);history.push({role:"assistant",content:answer});
   statusText.textContent="تم استلام رد من الخادم";
  }catch(error){
-  const message=error.message==="Failed to fetch"?"خدمة الذكاء الاصطناعي غير متصلة بهذا الموقع بعد. يلزم نشر واجهة الخادم على Cloudflare Pages وتفعيل AI binding.":error.message;
+  const message=error.message==="Failed to fetch"?"خدمة الذكاء الاصطناعي غير متصلة بهذا الموقع بعد. يلزم نشر واجهة الخادم على Cloudflare Pages وربط إعدادات API الآمنة.":error.message;
   addMessage("assistant",message);
   statusText.textContent="الخادم غير متصل حالياً";
  }finally{sendButton.disabled=false;sendButton.textContent="إرسال";promptBox.focus();}
