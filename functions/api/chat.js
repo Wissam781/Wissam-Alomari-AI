@@ -9,8 +9,8 @@ const MAX_RATE_LIMIT_KEYS = 2000;
 const MAX_TURNSTILE_TOKEN_CHARS = 2048;
 const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
-// Best-effort, per-isolate guard only. A distributed edge deployment needs
-// an account-level WAF/rate-limit rule or a verified challenge before public use.
+// Best-effort, per-isolate guard only. Public access still needs account-level
+// WAF/rate limiting, authenticated user quotas, and the verified challenge below.
 const rateLimitBuckets = new Map();
 
 export async function onRequestGet({ env }) {
