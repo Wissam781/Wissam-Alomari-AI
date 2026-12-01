@@ -41,7 +41,6 @@ const validPayload = {
   turnstileToken: "test-token"
 };
 
-const originalFetch = globalThis.fetch;
 globalThis.fetch = async (url, init) => {
   assert.equal(url, "https://challenges.cloudflare.com/turnstile/v0/siteverify");
   assert.equal(init.method, "POST");
