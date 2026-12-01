@@ -16,7 +16,7 @@ const PROVIDERS = {
 };
 
 export async function onRequestPost({ request, env }) {
-  if (env.AI_ENABLED !== "true" && env.OPENAI_ENABLED !== "true") {
+  if (env.AI_ENABLED !== "true") {
     return json({ error: "الذكاء الاصطناعي متوقف حالياً لحماية الرصيد. لم يتم الاتصال بأي مزود." }, 503);
   }
   if (!(request.headers.get("content-type") || "").toLowerCase().includes("application/json")) {
