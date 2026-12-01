@@ -131,19 +131,24 @@ button{cursor:pointer}
  .card p{font-size:11px}
  .top-actions button{padding:8px}
 }
+.skip-link{position:absolute;top:-60px;right:12px;z-index:10000;padding:10px 14px;background:var(--gold2);color:#17110a;border-radius:8px;font-weight:bold}
+.skip-link:focus{top:12px}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+.falcon svg{display:block;width:1.35em;height:1em}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#mainContent">تخطي إلى المحتوى الرئيسي</a>
 
 <div class="layout">
 
 <aside class="sidebar" id="sidebar">
  <div class="brand">
-  <div class="falcon">♛</div>
+  <div class="falcon" role="img" aria-label="الصقر الذهبي"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M8 28 43 38 57 12 68 34 112 17 91 48 111 55 75 61 57 83 43 61 12 55 35 46Z" fill="none" stroke="#f0d38c" stroke-width="3.5" stroke-linejoin="round"/><path d="m43 38 17 9 8-13 7 19-18 15-14-14-18-8 18-8Zm25-4 20-8-13 20-12 7" fill="#d6ad58" stroke="#f3d58d" stroke-width="1.8" stroke-linejoin="round"/><circle cx="79" cy="39" r="2.8" fill="#fff0bf"/></svg></div>
   <h2>WISSAM AL-OMARI</h2>
   <small>ARTIFICIAL INTELLIGENCE</small>
  </div>
- <div class="nav">
+ <nav class="nav" aria-label="التنقل الرئيسي">
   <div class="nav-title">القائمة الرئيسية</div>
   <button class="active" onclick="showSection('الرئيسية')">⌂ الرئيسية</button>
   <button onclick="showSection('المحادثة الذكية')">✧ المحادثة الذكية</button>
@@ -159,31 +164,31 @@ button{cursor:pointer}
   <div class="nav-title">حسابي</div>
   <button onclick="showSection('الملف الشخصي')">◉ الملف الشخصي</button>
   <button onclick="showSection('الإعدادات')">⚙ الإعدادات</button>
- </div>
+ </nav>
 </aside>
 
-<main class="main">
+<main class="main" id="mainContent">
  <header class="topbar">
   <div>
-   <button class="mobile-menu" onclick="toggleMenu()">☰</button>
+   <button class="mobile-menu" type="button" aria-label="فتح القائمة الرئيسية" aria-controls="sidebar" aria-expanded="false" onclick="toggleMenu()">☰</button>
    <span style="color:var(--gold2);font-size:13px">WISSAM AI</span>
   </div>
   <div class="top-actions">
-   <button onclick="showSection('الإشعارات')">♢</button>
+   <button type="button" aria-label="الإشعارات" onclick="showSection('الإشعارات')">♢</button>
    <button onclick="showSection('الملف الشخصي')">حسابي ◉</button>
   </div>
  </header>
 
  <div class="content">
   <section class="welcome">
-   <div class="falcon">♛</div>
+   <div class="falcon" role="img" aria-label="الصقر الذهبي"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M8 28 43 38 57 12 68 34 112 17 91 48 111 55 75 61 57 83 43 61 12 55 35 46Z" fill="none" stroke="#f0d38c" stroke-width="3.5" stroke-linejoin="round"/><path d="m43 38 17 9 8-13 7 19-18 15-14-14-18-8 18-8Zm25-4 20-8-13 20-12 7" fill="#d6ad58" stroke="#f3d58d" stroke-width="1.8" stroke-linejoin="round"/><circle cx="79" cy="39" r="2.8" fill="#fff0bf"/></svg></div>
    <h1 data-translate="welcome">مرحباً بك في WISSAM AL-OMARI AI</h1>
    <p>
     عالمك المتكامل للذكاء الاصطناعي والأمن السيبراني والإبداع.
     <br>كل أدواتك الذكية في مكان واحد.
    </p>
    <div class="search">
-    <input id="searchInput" placeholder="ماذا تريد أن تنجز اليوم؟">
+    <input id="searchInput" type="search" aria-label="ابحث عما تريد إنجازه" placeholder="ماذا تريد أن تنجز اليوم؟">
     <button class="gold-btn" onclick="searchAI()">ابدأ</button>
    </div>
   </section>
@@ -283,7 +288,9 @@ button{cursor:pointer}
 
 <script>
 function toggleMenu(){
- document.getElementById('sidebar').classList.toggle('open');
+ const sidebar=document.getElementById('sidebar');
+ const isOpen=sidebar.classList.toggle('open');
+ document.querySelector('.mobile-menu').setAttribute('aria-expanded',String(isOpen));
 }
 function showSection(name){
  alert('قسم '+name+' قيد التطوير. سيتم ربطه في المراحل القادمة.');
@@ -317,7 +324,7 @@ function searchAI(){
 </style>
 
 <div id="languageBox">
-  <select id="languageSelect" aria-label="Choose language">
+  <select id="languageSelect" aria-label="اختر لغة الواجهة">
     <option value="ar">العربية</option>
     <option value="en">English</option>
     <option value="fr">Français</option>
