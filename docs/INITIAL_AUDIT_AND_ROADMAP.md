@@ -44,3 +44,17 @@ Working branch: development/phase-1-foundation
 ## Next safe work
 
 Continue with frontend-only improvements and documentation on this development branch. Do not claim that the site has real AI, user accounts, payments, or server-backed features until implemented and tested.
+
+
+## Progress update — 2026-12-01
+
+- Chat security review completed. The API remains closed by default, and no AI binding, Cloudflare account protection, authentication, or live deployment was enabled.
+- The chat page no longer auto-submits text from a `?q=` URL parameter; it only pre-fills the prompt for an explicit user action.
+- The homepage now has a skip link, a labelled semantic navigation region, visible keyboard focus styling, accessible names for key controls, and an accessible golden falcon mark.
+- Added 3 chat UI regression checks and 5 homepage accessibility checks. Together with the 20 API mock tests, the repository currently contains 28 test cases.
+- These tests were inspected but not executed in this run. Manual keyboard, mobile-layout, and RTL/LTR checks remain outstanding.
+- The development branch remains intentionally divergent from `main`; no merge, rebase, or synchronization was performed.
+
+### Remaining safe work
+
+Continue manual/source-level accessibility review of all clickable cards and responsive behavior. Keep all real account authentication, Cloudflare WAF/Rate Limiting, Turnstile/Access configuration, AI binding activation, and live tests blocked pending owner-controlled setup and approval.
