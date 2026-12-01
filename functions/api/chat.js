@@ -6,6 +6,8 @@ const MAX_TOTAL_CHARS = 16000;
 const RATE_LIMIT = 5;
 const RATE_WINDOW_MS = 60_000;
 const MAX_RATE_LIMIT_KEYS = 2000;
+const MAX_TURNSTILE_TOKEN_CHARS = 2048;
+const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
 // Best-effort, per-isolate guard only. A distributed edge deployment needs
 // an account-level WAF/rate-limit rule or a verified challenge before public use.
@@ -14,10 +16,18 @@ const rateLimitBuckets = new Map();
 export async function onRequestGet({ env }) {
   const aiBindingConfigured = typeof env?.AI?.run === "function";
   const chatEnabled = env?.CHAT_ENABLED === "true";
+  const turnstileSiteKey = typeof env?.TURNSTILE_SITE_KEY === "string"
+    ? env.TURNSTILE_SITE_KEY.trim()
+    : "";
+  const turnstileSecretConfigured = typeof env?.TURNSTILE_SECRET_KEY === "string" &&
+    Boolean(env.TURNSTILE_SECRET_KEY.trim());
+  const turnstileConfigured = Boolean(turnstileSiteKey && turnstileSecretConfigured);
   return json({
     status: aiBindingConfigured ? "configured" : "needs_configuration",
     aiBindingConfigured,
-    chatEnabled
+    chatEnabled,
+    turnstileConfigured,
+    turnstileSiteKey: turnstileConfigured ? turnstileSiteKey : null
   });
 }
 
@@ -113,6 +123,49 @@ export async function onRequestPost({ request, env }) {
 
   if (typeof env?.AI?.run !== "function") {
     return json({ error: "خدمة الذكاء الاصطناعي غير مفعّلة على الخادم بعد. يلزم إعداد AI binding في Cloudflare Pages." }, 503);
+  }
+
+  const turnstileSiteKey = typeof env?.TURNSTILE_SITE_KEY === "string"
+    ? env.TURNSTILE_SITE_KEY.trim()
+    : "";
+  const turnstileSecret = typeof env?.TURNSTILE_SECRET_KEY === "string"
+    ? env.TURNSTILE_SECRET_KEY.trim()
+    : "";
+  if (!turnstileSiteKey || !turnstileSecret) {
+    return json({ error: "حماية المحادثة غير مكتملة على الخادم. يلزم إعداد Turnstile قبل تشغيلها." }, 503);
+  }
+
+  const turnstileToken = typeof body.turnstileToken === "string"
+    ? body.turnstileToken.trim()
+    : "";
+  if (!turnstileToken || turnstileToken.length > MAX_TURNSTILE_TOKEN_CHARS) {
+    return json({ error: "أكمل اختبار الحماية ثم أعد إرسال الرسالة." }, 403);
+  }
+
+  let turnstileResult;
+  try {
+    const verificationResponse = await fetch(TURNSTILE_VERIFY_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        secret: turnstileSecret,
+        response: turnstileToken,
+        remoteip: clientIp
+      })
+    });
+    if (!verificationResponse.ok) {
+      return json({ error: "تعذر التحقق من اختبار الحماية حالياً. حاول بعد قليل." }, 503);
+    }
+    turnstileResult = await verificationResponse.json();
+  } catch {
+    return json({ error: "تعذر الاتصال بخدمة التحقق من الحماية حالياً." }, 503);
+  }
+
+  const expectedHostname = new URL(request.url).hostname;
+  if (turnstileResult?.success !== true ||
+      turnstileResult?.hostname !== expectedHostname ||
+      turnstileResult?.action !== "chat") {
+    return json({ error: "لم ينجح اختبار الحماية أو انتهت صلاحيته. أعد الاختبار ثم حاول مجدداً." }, 403);
   }
 
   try {
