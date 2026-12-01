@@ -27,6 +27,8 @@ function makePostContext(payload, options = {}) {
     request,
     env: options.env || {
       CHAT_ENABLED: "true",
+      TURNSTILE_SITE_KEY: "test-site-key",
+      TURNSTILE_SECRET_KEY: "test-secret",
       AI: {
         run: options.run || (async () => ({ response: "أهلاً بك" }))
       }
@@ -35,7 +37,23 @@ function makePostContext(payload, options = {}) {
 }
 
 const validPayload = {
-  messages: [{ role: "user", content: "مرحباً" }]
+  messages: [{ role: "user", content: "مرحباً" }],
+  turnstileToken: "test-token"
+};
+
+const originalFetch = globalThis.fetch;
+globalThis.fetch = async (url, init) => {
+  assert.equal(url, "https://challenges.cloudflare.com/turnstile/v0/siteverify");
+  assert.equal(init.method, "POST");
+  const submitted = JSON.parse(init.body);
+  assert.equal(submitted.secret, "test-secret");
+  assert.equal(submitted.response, "test-token");
+  assert.match(submitted.remoteip, /^198\.51\.100\./);
+  return new Response(JSON.stringify({
+    success: true,
+    hostname: "wissam.example",
+    action: "chat"
+  }), { status: 200 });
 };
 
 async function responseJson(response) {
@@ -49,7 +67,9 @@ test("GET reports whether the AI binding is configured without running a model",
   assert.deepEqual(await responseJson(response), {
     status: "configured",
     aiBindingConfigured: true,
-    chatEnabled: true
+    chatEnabled: true,
+    turnstileConfigured: false,
+    turnstileSiteKey: null
   });
   assert.equal(calls, 0);
 
@@ -64,6 +84,22 @@ test("GET reports whether the AI binding is configured without running a model",
   const closedData = await responseJson(configuredButClosed);
   assert.equal(closedData.aiBindingConfigured, true);
   assert.equal(closedData.chatEnabled, false);
+
+  const protectedPreview = await onRequestGet({
+    env: {
+      AI: { run: async () => ({ response: "unused" }) },
+      CHAT_ENABLED: "true",
+      TURNSTILE_SITE_KEY: "public-site-key",
+      TURNSTILE_SECRET_KEY: "private-secret"
+    }
+  });
+  assert.deepEqual(await responseJson(protectedPreview), {
+    status: "configured",
+    aiBindingConfigured: true,
+    chatEnabled: true,
+    turnstileConfigured: true,
+    turnstileSiteKey: "public-site-key"
+  });
 });
 
 test("OPTIONS responds without invoking Workers AI", async () => {
@@ -237,6 +273,104 @@ test("POST hides internal Workers AI exception details", async () => {
   const body = await response.text();
   assert.doesNotMatch(body, /private provider detail/);
   assert.match(body, /تعذر تشغيل نموذج الذكاء الاصطناعي/);
+});
+
+test("GET exposes only the public Turnstile site key and never the secret", async () => {
+  const response = await onRequestGet({
+    env: {
+      TURNSTILE_SITE_KEY: "public-site-key",
+      TURNSTILE_SECRET_KEY: "do-not-return-this-secret"
+    }
+  });
+  const body = await response.text();
+  assert.match(body, /public-site-key/);
+  assert.doesNotMatch(body, /do-not-return-this-secret/);
+});
+
+test("POST fails closed when Turnstile is not configured", async () => {
+  let aiCalls = 0;
+  const context = makePostContext(validPayload, {
+    env: {
+      CHAT_ENABLED: "true",
+      AI: { run: async () => { aiCalls += 1; return { response: "unused" }; } }
+    }
+  });
+  const response = await onRequestPost(context);
+  assert.equal(response.status, 503);
+  assert.equal(aiCalls, 0);
+  assert.match((await responseJson(response)).error, /Turnstile/);
+});
+
+test("POST rejects a missing or oversized Turnstile token before AI", async () => {
+  let aiCalls = 0;
+  const env = {
+    CHAT_ENABLED: "true",
+    TURNSTILE_SITE_KEY: "site",
+    TURNSTILE_SECRET_KEY: "secret",
+    AI: { run: async () => { aiCalls += 1; return { response: "unused" }; } }
+  };
+  const missing = makePostContext({ messages: validPayload.messages }, { env });
+  assert.equal((await onRequestPost(missing)).status, 403);
+  const oversized = makePostContext({
+    ...validPayload,
+    turnstileToken: "x".repeat(2049)
+  }, { env });
+  assert.equal((await onRequestPost(oversized)).status, 403);
+  assert.equal(aiCalls, 0);
+});
+
+test("POST rejects a failed Turnstile validation without invoking AI", async () => {
+  const previousFetch = globalThis.fetch;
+  let aiCalls = 0;
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    success: false,
+    "error-codes": ["invalid-input-response"]
+  }), { status: 200 });
+  try {
+    const context = makePostContext(validPayload, {
+      run: async () => { aiCalls += 1; return { response: "unused" }; }
+    });
+    const response = await onRequestPost(context);
+    assert.equal(response.status, 403);
+    assert.equal(aiCalls, 0);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
+test("POST rejects a Turnstile hostname or action mismatch", async () => {
+  const previousFetch = globalThis.fetch;
+  let aiCalls = 0;
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    success: true,
+    hostname: "attacker.example",
+    action: "other"
+  }), { status: 200 });
+  try {
+    const context = makePostContext(validPayload, {
+      run: async () => { aiCalls += 1; return { response: "unused" }; }
+    });
+    assert.equal((await onRequestPost(context)).status, 403);
+    assert.equal(aiCalls, 0);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
+test("POST fails closed when Turnstile Siteverify is unavailable", async () => {
+  const previousFetch = globalThis.fetch;
+  let aiCalls = 0;
+  globalThis.fetch = async () => { throw new Error("network unavailable"); };
+  try {
+    const context = makePostContext(validPayload, {
+      run: async () => { aiCalls += 1; return { response: "unused" }; }
+    });
+    const response = await onRequestPost(context);
+    assert.equal(response.status, 503);
+    assert.equal(aiCalls, 0);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
 });
 
 test("POST rejects malformed UTF-8 without invoking Workers AI", async () => {
