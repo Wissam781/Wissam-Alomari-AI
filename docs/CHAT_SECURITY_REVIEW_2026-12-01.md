@@ -52,3 +52,23 @@ At review time, `main` and `development/phase-1-foundation` had diverged (the co
 ## Safe follow-up work
 
 Completed one independent frontend safety improvement: URL query text is now prefilled without automatic submission, and three static UI regression tests cover this behavior, safe text rendering, and accessible names. Continue with keyboard accessibility, accessible names for remaining icon-only controls, and clearer non-live status messaging. Keep the production branch and Cloudflare account unchanged.
+
+## Follow-up implementation — 2026-12-01
+
+- Added mandatory server-side Turnstile Siteverify validation before any call to `env.AI.run`.
+- The API fails closed when the public Site Key or secret is missing, when the token is absent/oversized, when Siteverify is unavailable, or when the returned success flag, hostname, or action (`chat`) does not match.
+- GET returns the public Site Key only when both Turnstile settings exist; it never returns the secret.
+- The chat page renders Turnstile only after the API reports chat, AI binding, and Turnstile configuration as ready. It sends a fresh one-use token with each message and resets the widget after the request.
+- Added API, UI, and deployment-safety checks. The branch now contains 39 test cases: 26 API, 4 chat UI, 5 homepage accessibility, and 4 deployment-safety checks.
+- A local mirrored test harness completed 39/39 checks in this run. This was not a fresh Git clone or a GitHub Actions run; the repository checkout/CI result remains unverified.
+- No live Workers AI call, live Siteverify request, secret creation, binding activation, Cloudflare account change, or deployment was performed. `CHAT_ENABLED` remains `false`.
+
+### Remaining owner-controlled prerequisites
+
+1. Create a Turnstile widget and add `TURNSTILE_SITE_KEY` plus `TURNSTILE_SECRET_KEY` to the Cloudflare Pages Preview environment. Keep the secret out of GitHub and ChatGPT.
+2. Configure account-level WAF/Rate Limiting for `/api/chat`. The in-memory limiter is isolate-local and approximate.
+3. Choose and configure real user authentication and per-account quotas. Turnstile is bot mitigation, not identity verification.
+4. Configure the Workers AI binding named `AI` for the Pages Preview environment through the Cloudflare dashboard, then redeploy the preview.
+5. Approve the model usage budget and a single preview test before changing `CHAT_ENABLED` to `true` in Preview. Keep production closed until reviewed.
+
+The branch remains separate from `main`; no merge, rebase, or production release was made.
