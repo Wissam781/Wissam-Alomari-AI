@@ -51,11 +51,11 @@ h1{font-size:clamp(22px,4vw,30px);color:var(--gold2);margin:8px 0}
   <div id="connection"><span class="dot"></span><span id="statusText">جارٍ فحص إعدادات الخدمة…</span></div>
 </section>
 <main id="messages" class="chat" aria-live="polite">
-  <div class="msg assistant"><div class="meta">WISSAM AI</div>مرحباً بك. اكتب رسالتك وسأحاول إيصالها إلى محرك الذكاء الاصطناعي.</div>
+  <div class="msg assistant"><div class="meta">WISSAM AI</div>مرحباً بك. لا تُرسل أي رسالة تلقائياً؛ استخدم زر الإرسال بنفسك عندما تكون الخدمة متاحة.</div>
 </main>
 <form id="form" class="composer">
   <textarea id="prompt" maxlength="4000" rows="2" placeholder="اكتب رسالتك هنا…" aria-label="رسالتك إلى WISSAM AL-OMARI AI" required></textarea>
-  <button id="send" type="submit">إرسال</button>
+  <button id="send" type="submit" aria-label="إرسال الرسالة">إرسال</button>
 </form>
 <div class="note">تظل مفاتيح الخدمة محفوظة في الخادم ولا توضع داخل المتصفح. لا ترسل كلمات مرور أو بيانات حساسة.</div>
 </div>
@@ -140,10 +140,10 @@ form.addEventListener("submit",event=>{
 });
 
 checkConnection();
+// Query-string text is prefilled only. It is never submitted automatically.
 const initial=new URLSearchParams(location.search).get("q");
 if(initial){
- promptBox.value=initial;
- sendMessage(initial);
+ promptBox.value=initial.slice(0,4000);
 }
 </script>
 </body>
