@@ -197,7 +197,21 @@ async function sendMessage(text){
 form.addEventListener("submit",event=>{event.preventDefault();const value=promptBox.value.trim();if(!value)return;promptBox.value="";sendMessage(value);});
 const initial=new URLSearchParams(location.search).get("q");
 if(initial){promptBox.value=initial;sendMessage(initial);}
-fetch("/api/chat",{method:"OPTIONS"}).then(response=>{statusText.textContent=response.ok?"مسار المحادثة متاح؛ جاهز للاختبار":"بانتظار تفعيل خادم الذكاء الاصطناعي";}).catch(()=>{statusText.textContent="بانتظار تفعيل خادم الذكاء الاصطناعي";});
+async function checkBackendStatus(){
+ try{
+  const response=await fetch("/api/health",{method:"GET",headers:{"Accept":"application/json"},cache:"no-store"});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||data.status!=="ok")throw new Error("health endpoint unavailable");
+  if(data.ai_enabled===true){
+   statusText.textContent="الخادم متصل — الذكاء الاصطناعي مفعّل";
+  }else{
+   statusText.textContent="الخادم متصل — تشغيل الذكاء الاصطناعي متوقف لحماية الرصيد";
+  }
+ }catch{
+  statusText.textContent="لم يتم الوصول إلى خادم Cloudflare Pages بعد";
+ }
+}
+checkBackendStatus();
 </script>
 </body>
 </html>
