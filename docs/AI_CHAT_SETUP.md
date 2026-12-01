@@ -1,45 +1,49 @@
-# تشغيل المحادثة الذكية على Cloudflare Pages
+# العقل الموحد — إعداد مزودي الذكاء الاصطناعي
 
-## الوضع التقني الحالي
-- واجهة المحادثة: `chat.html`.
-- واجهة فحص الخادم: `functions/api/health.js` وتعمل عبر المسار `/api/health`.
-- واجهة المحادثة الخلفية: `functions/api/chat.js` وتعمل عبر المسار `/api/chat`.
-- مزود النموذج في الكود: OpenAI Responses API، ومعرّف النموذج الحالي `gpt-6-luna`.
-- ملف `wrangler.toml` يحدد مجلد إخراج Pages على أنه `.` ويترك `OPENAI_ENABLED=false` افتراضياً.
-- لا يحتاج الكود الحالي إلى Workers AI binding باسم `AI`؛ فهو يتصل بـ OpenAI باستخدام سر خادمي.
+## ما الذي تغير؟
+يمكن لواجهة المحادثة تجربة مزود أساسي ثم الانتقال تلقائياً إلى مزود آخر عند نفاد الحصة أو تعطل الاتصال. يرسل الخادم تعليمات WISSAM AL-OMARI AI وسجل الرسائل نفسه في كل محاولة. الذي ينتقل هو نص المحادثة والتعليمات، وليس أوزان النموذج أو ذاكرته الداخلية.
 
-## الفرق بين الاستضافة الحالية وتشغيل المحادثة
-نشر GitHub Pages ينشر ملفات HTML وCSS وJavaScript الثابتة فقط. لا يشغّل مجلد Cloudflare Pages Functions، لذلك لا يكفي وحده لتشغيل `/api/chat` أو `/api/health`.
-لتشغيل المحادثة يجب ربط المستودع نفسه بمشروع Cloudflare Pages ونشره هناك، مع تفعيل Pages Functions. يمكن إبقاء GitHub Pages كنسخة عرض ثابتة أثناء تجهيز Cloudflare.
+## المزودون المدعومون
+الترتيب الافتراضي: OpenAI، Gemini، Groq، Cloudflare Workers AI، OpenRouter، Mistral، Cohere، NVIDIA NIM، SambaNova.
+يمكن تغيير الترتيب عبر متغير AI_PROVIDER_ORDER، مثال: gemini,groq,cloudflare,openai.
 
-## إعداد Cloudflare Pages
-1. أنشئ أو افتح مشروع Pages واربط المستودع `Wissam781/Wissam-Alomari-AI`.
-2. استخدم فرع معاينة منفصلاً أولاً، ولا تغيّر إعداد الإنتاج قبل مراجعة نتيجة المعاينة.
-3. اجعل أمر البناء فارغاً لموقع HTML ثابت، ومجلد الإخراج `.` (الجذر). ملف `wrangler.toml` يحتوي بالفعل على `pages_build_output_dir = "."`.
-4. تأكد أن مجلد `functions/api` موجود في جذر المشروع حتى يكتشفه Cloudflare Pages.
-5. أعد النشر بعد أي تغيير في متغيرات البيئة أو الأسرار.
+| المزود | السر المطلوب في Cloudflare | اسم النموذج الاختياري |
+|---|---|---|
+| OpenAI | OPENAI_API_KEY | OPENAI_MODEL |
+| Google Gemini | GEMINI_API_KEY | GEMINI_MODEL |
+| Groq | GROQ_API_KEY | GROQ_MODEL |
+| Cloudflare Workers AI | CLOUDFLARE_API_TOKEN و CLOUDFLARE_ACCOUNT_ID | CLOUDFLARE_MODEL |
+| OpenRouter | OPENROUTER_API_KEY | OPENROUTER_MODEL |
+| Mistral | MISTRAL_API_KEY | MISTRAL_MODEL |
+| Cohere | COHERE_API_KEY | COHERE_MODEL |
+| NVIDIA NIM | NVIDIA_API_KEY | NVIDIA_MODEL |
+| SambaNova | SAMBANOVA_API_KEY | SAMBANOVA_MODEL |
 
-## المتغيرات والأسرار
-- `OPENAI_API_KEY`: يضاف كـ Secret مشفر في إعدادات Cloudflare Pages، ولا يكتب في GitHub أو ملفات المتصفح.
-- `OPENAI_ENABLED`: يبقى `false` في المعاينة والإنتاج إلى أن يوافق المالك على تفعيل استهلاك API ويحدد سقفاً مالياً مناسباً.
-- لا تنشئ متغيراً باسم `AI` ولا تضف Workers AI binding لهذا المسار؛ هذا المشروع يستخدم OpenAI API حالياً.
-- لا تشارك المفتاح في المحادثة أو لقطات الشاشة. إذا ظهر في مكان عام، ألغِه وأنشئ مفتاحاً جديداً.
+توجد أسماء نماذج افتراضية في الكود لتسهيل الإعداد، لكنها قد تتغير أو لا تكون متاحة في كل حساب أو منطقة. اضبط اسم النموذج الصحيح في Cloudflare عند الحاجة. لا تفترض أن كل نموذج أو حساب يملك حصة مجانية.
 
-## اختبار آمن قبل التفعيل
-1. انشر معاينة Cloudflare مع `OPENAI_ENABLED=false`.
-2. افتح `/api/health`. يجب أن يعيد JSON بحالة `ok` ويعرض حالة تفعيل الذكاء الاصطناعي وإعداد المفتاح دون كشف قيمة المفتاح.
-3. افتح `chat.html`. يجب أن تتعرف الواجهة على حالة الخادم.
-4. يمكن اختبار `/api/chat` وهو متوقف؛ المتوقع رسالة 503 واضحة. هذا الاختبار لا يرسل طلباً مدفوعاً إلى OpenAI.
-5. لا تفعّل `OPENAI_ENABLED=true` ولا تختبر توليد إجابة فعلية قبل موافقة المالك على التكلفة وحدود الاستخدام.
+## التفعيل الآمن
+- يبقى AI_ENABLED=false افتراضياً؛ لا يتصل الخادم بأي مزود حتى يفعّله المالك.
+- أضف مفاتيح API كـ Secrets مشفرة في Cloudflare Pages، ولا تضعها في GitHub أو HTML أو JavaScript أو المحادثة.
+- لا تعرض واجهة /api/health قيم المفاتيح؛ تعرض أسماء المزودين وحالة الإعداد فقط.
+- لا توجد حالياً مصادقة مستخدمين أو حدود استخدام حسب الحساب أو سقف مالي شامل؛ لا تفتح الخدمة للجمهور قبل إضافتها.
+- الانتقال التلقائي قد يرسل محتوى المحادثة إلى شركة مختلفة. راجع سياسات الخصوصية والاحتفاظ بالبيانات لكل مزود قبل تفعيل مفتاحه.
 
-## شروط ما قبل الإطلاق العام
-- تفعيل Rate Limiting أو Turnstile أو آلية حماية مكافئة على نقاط API.
-- إضافة تسجيل دخول وحدود استخدام لكل حساب قبل إتاحة API للعامة؛ الواجهة الحالية لا توفر مصادقة ولا حفظ محادثات.
-- إضافة مراقبة للاستهلاك والميزانية وإجراء إيقاف طارئ.
-- اختبار رد ناجح بعد موافقة المالك على التشغيل والميزانية.
-- عدم وضع مفاتيح أو أسرار في HTML أو JavaScript أو سجلات المتصفح.
+## سلوك الانتقال
+يجرب الخادم المزودين حسب الترتيب. ينتقل عند أخطاء الحصة أو المصادقة أو التوافر أو الخادم أو فشل الشبكة. لا يعيد المحاولة عند أخطاء صيغة الطلب الواضحة (400/413/415/422). إذا فشل الجميع يعيد 503 برسالة عامة دون كشف تفاصيل المفاتيح.
 
-## حدود معروفة
-- وجود ملفات Functions في GitHub لا يعني أنها تعمل على GitHub Pages.
-- لوحة المالك حالياً واجهة معاينة للقراءة فقط، وليست نظام صلاحيات أو إدارة.
-- لا توجد قاعدة بيانات أو جلسات مستخدمين أو سجل محادثات دائم حتى الآن.
+## Cloudflare Pages
+- مجلد الإخراج: نقطة الجذر، مع وجود functions/api في جذر المشروع.
+- AI_ENABLED متغير نصي؛ اتركه false أثناء الإعداد والاختبار.
+- بعد إضافة الأسرار والمتغيرات، أعد نشر Cloudflare Pages.
+- GET /api/health يعرض حالة المزودين دون كشف قيمة السر.
+- POST /api/chat يظل متوقفاً ما لم يكن AI_ENABLED=true.
+
+## مراجع واجهات API
+- Gemini OpenAI compatibility: https://ai.google.dev/gemini-api/docs/openai
+- Groq: https://console.groq.com/docs/openai
+- Cloudflare Workers AI: https://developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/
+- OpenRouter: https://openrouter.ai/docs/api-reference/overview
+- Mistral: https://docs.mistral.ai/inference/conversations/chat-completion
+- Cohere compatibility: https://docs.cohere.com/v2/docs/compatibility-api
+- NVIDIA NIM: https://docs.api.nvidia.com/
+- SambaNova: https://docs.sambanova.ai/
