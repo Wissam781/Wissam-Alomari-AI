@@ -33,7 +33,8 @@ h1{font-size:clamp(22px,4vw,30px);color:var(--gold2);margin:8px 0}
 #prompt{flex:1;min-width:0;resize:vertical;min-height:54px;max-height:150px;background:#111;color:#fff;border:1px solid #514126;border-radius:12px;padding:14px;outline:none}
 #prompt:focus{border-color:var(--gold)}
 #send{border:0;border-radius:12px;padding:0 20px;font-weight:bold;color:#17110a;background:linear-gradient(120deg,#a77a2e,#f0d38c)}
-#send:disabled{opacity:.55;cursor:wait}
+#send:disabled{opacity:.55;cursor:not-allowed}
+.security-check{display:flex;justify-content:center;min-height:66px;margin-top:12px}
 .note{text-align:center;color:#777;font-size:11px;line-height:1.8;padding:12px 8px}
 @media(max-width:560px){.shell{padding:10px}.chat{max-height:56vh;padding:10px}.msg{max-width:95%;font-size:13px}.composer{gap:6px}#send{padding:0 13px}}
 </style>
@@ -57,7 +58,8 @@ h1{font-size:clamp(22px,4vw,30px);color:var(--gold2);margin:8px 0}
   <textarea id="prompt" maxlength="4000" rows="2" placeholder="اكتب رسالتك هنا…" aria-label="رسالتك إلى WISSAM AL-OMARI AI" required></textarea>
   <button id="send" type="submit" aria-label="إرسال الرسالة">إرسال</button>
 </form>
-<div class="note">تظل مفاتيح الخدمة محفوظة في الخادم ولا توضع داخل المتصفح. لا ترسل كلمات مرور أو بيانات حساسة.</div>
+<div id="turnstile-container" class="security-check" aria-label="اختبار الحماية"></div>
+<div class="note">تظل مفاتيح الخدمة محفوظة في الخادم ولا توضع داخل المتصفح. يلزم إكمال اختبار الحماية قبل إرسال كل رسالة.</div>
 </div>
 <script>
 const messages=document.getElementById("messages");
@@ -66,6 +68,67 @@ const promptBox=document.getElementById("prompt");
 const sendButton=document.getElementById("send");
 const statusText=document.getElementById("statusText");
 const history=[];
+let turnstileToken="";
+let turnstileWidgetId=null;
+let turnstileLoadPromise=null;
+let chatReady=false;
+let sending=false;
+
+function updateSendAvailability(){
+ sendButton.disabled=!chatReady||!turnstileToken||sending;
+}
+
+function loadTurnstile(){
+ if(window.turnstile)return Promise.resolve();
+ if(turnstileLoadPromise)return turnstileLoadPromise;
+ turnstileLoadPromise=new Promise((resolve,reject)=>{
+  const script=document.createElement("script");
+  script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+  script.async=true;
+  script.defer=true;
+  script.onload=resolve;
+  script.onerror=()=>{turnstileLoadPromise=null;reject(new Error("تعذر تحميل اختبار الحماية."));};
+  document.head.appendChild(script);
+ });
+ return turnstileLoadPromise;
+}
+
+async function enableTurnstile(siteKey){
+ await loadTurnstile();
+ if(turnstileWidgetId!==null){
+  window.turnstile.remove(turnstileWidgetId);
+  turnstileWidgetId=null;
+ }
+ turnstileToken="";
+ turnstileWidgetId=window.turnstile.render("#turnstile-container",{
+  sitekey:siteKey,
+  action:"chat",
+  callback(token){
+   turnstileToken=token;
+   statusText.textContent="اكتمل اختبار الحماية؛ يمكنك إرسال رسالتك الآن";
+   updateSendAvailability();
+  },
+  "expired-callback"(){
+   turnstileToken="";
+   statusText.textContent="انتهت صلاحية اختبار الحماية؛ أعد الاختبار";
+   updateSendAvailability();
+  },
+  "error-callback"(){
+   turnstileToken="";
+   chatReady=false;
+   statusText.textContent="تعذر إكمال اختبار الحماية؛ المحادثة متوقفة مؤقتاً";
+   updateSendAvailability();
+  }
+ });
+ chatReady=true;
+ updateSendAvailability();
+}
+
+function resetTurnstile(){
+ turnstileToken="";
+ if(window.turnstile&&turnstileWidgetId!==null)window.turnstile.reset(turnstileWidgetId);
+ updateSendAvailability();
+}
 
 function addMessage(role,text){
  const item=document.createElement("div");
@@ -79,18 +142,26 @@ function addMessage(role,text){
 }
 
 async function sendMessage(text){
+ if(!chatReady||!turnstileToken){
+  addMessage("assistant","أكمل اختبار الحماية أولاً قبل إرسال الرسالة.");
+  return;
+ }
  if(text.length>4000){
   addMessage("assistant","الرسالة أطول من الحد المسموح (4,000 حرف).");
   return;
  }
+ const challengeToken=turnstileToken;
+ turnstileToken="";
  addMessage("user",text);
  history.push({role:"user",content:text});
- sendButton.disabled=true;sendButton.textContent="…";
+ sending=true;
+ updateSendAvailability();
+ sendButton.textContent="…";
  try{
   const response=await fetch("/api/chat",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({messages:history.slice(-12)})
+   body:JSON.stringify({messages:history.slice(-12),turnstileToken:challengeToken})
   });
   const data=await response.json().catch(()=>({}));
   if(!response.ok){
@@ -101,7 +172,7 @@ async function sendMessage(text){
   const answer=typeof data.reply==="string"?data.reply:"لم يصل رد مفهوم من الخادم.";
   addMessage("assistant",answer);
   history.push({role:"assistant",content:answer});
-  statusText.textContent="تم استلام رد من محرك الذكاء الاصطناعي";
+  statusText.textContent="تم استلام الرد؛ أعد اختبار الحماية لإرسال رسالة أخرى";
  }catch(error){
   if(history.length&&history[history.length-1].role==="user")history.pop();
   const message=error.message==="Failed to fetch"
@@ -110,7 +181,10 @@ async function sendMessage(text){
   addMessage("assistant",message);
   statusText.textContent="تعذر إكمال الطلب حالياً";
  }finally{
-  sendButton.disabled=false;sendButton.textContent="إرسال";promptBox.focus();
+  sending=false;
+  sendButton.textContent="إرسال";
+  resetTurnstile();
+  promptBox.focus();
  }
 }
 
@@ -120,14 +194,24 @@ async function checkConnection(){
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error("تعذر فحص واجهة المحادثة.");
   if(!data.chatEnabled){
+   chatReady=false;
    statusText.textContent="المحادثة مغلقة حالياً حتى يوافق المالك على تفعيلها للمعاينة";
   }else if(!data.aiBindingConfigured){
+   chatReady=false;
    statusText.textContent="واجهة الخادم موجودة، لكن AI binding غير مفعّل بعد";
+  }else if(!data.turnstileConfigured||!data.turnstileSiteKey){
+   chatReady=false;
+   statusText.textContent="حماية المحادثة غير مكتملة؛ يلزم إعداد Turnstile على الخادم";
   }else{
-   statusText.textContent="تم العثور على AI binding؛ أرسل رسالة لاختبار الرد الفعلي";
+   statusText.textContent="جارٍ تحميل اختبار الحماية قبل تفعيل الإرسال…";
+   await enableTurnstile(data.turnstileSiteKey);
+   statusText.textContent="أكمل اختبار الحماية لتفعيل إرسال الرسائل";
   }
  }catch{
-  statusText.textContent="واجهة Cloudflare Pages Functions غير متاحة حالياً";
+  chatReady=false;
+  statusText.textContent="واجهة الخادم أو اختبار الحماية غير متاح حالياً";
+ }finally{
+  updateSendAvailability();
  }
 }
 
@@ -139,6 +223,8 @@ form.addEventListener("submit",event=>{
  sendMessage(value);
 });
 
+
+sendButton.disabled=true;
 checkConnection();
 // Query-string text is prefilled only. It is never submitted automatically.
 const initial=new URLSearchParams(location.search).get("q");
