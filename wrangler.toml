@@ -5,6 +5,7 @@ compatibility_date = "2026-11-30"
 # Master switch for all AI providers. Keep disabled until owner approves budget and keys.
 [vars]
 AI_ENABLED = "false"
+OPENAI_ENABLED = "false" # Legacy safety switch; retained for older deployments.
 
 # Add provider credentials as encrypted Cloudflare Pages Secrets.
 # Never commit API keys or account tokens to this repository.
