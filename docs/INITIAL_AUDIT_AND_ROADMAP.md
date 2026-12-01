@@ -58,3 +58,13 @@ Continue with frontend-only improvements and documentation on this development b
 ### Remaining safe work
 
 Continue manual/source-level accessibility review of all clickable cards and responsive behavior. Keep all real account authentication, Cloudflare WAF/Rate Limiting, Turnstile/Access configuration, AI binding activation, and live tests blocked pending owner-controlled setup and approval.
+
+## Progress update — 2026-12-01 (chat abuse protection)
+
+- Added a mandatory Cloudflare Turnstile server-side verification step to `functions/api/chat.js`. The model is not called unless the token is valid and its hostname and action match the request.
+- Updated `chat.html` to render the challenge only when the API confirms the preview is enabled and configured, submit a fresh token for each message, and reset the challenge after each attempt.
+- Updated `docs/AI_CHAT_SETUP.md` to match current Cloudflare guidance: Pages Functions Workers AI binding is configured from the Pages dashboard; do not add an `[ai]` binding to this Pages Wrangler file. Documented Turnstile secrets and preview-only setup without placing secrets in the repository.
+- Added API, UI, and deployment-default tests. The branch inventory is now 39 cases (26 API, 4 chat UI, 5 homepage accessibility, 4 deployment-safety).
+- A local mirrored harness passed 39/39 checks. It was not a fresh repository clone or GitHub Actions run; no CI result is claimed.
+- `CHAT_ENABLED` remains `false`; the Workers AI binding and Turnstile keys remain unconfigured. No AI model, live Turnstile Siteverify call, Cloudflare account setting, or deployment was touched.
+- Public release is still blocked on owner-controlled Turnstile keys, account-level WAF/Rate Limiting, real user authentication and per-account quotas, Pages Preview setup, AI binding activation, and explicit cost approval.
