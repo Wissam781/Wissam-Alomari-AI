@@ -22,8 +22,8 @@ test("chat prompt and send control have accessible names", () => {
 
 
 test("chat requires a Turnstile token and sends it only to the server API", () => {
-  assert.match(html, /turnstile\\.render\\("#turnstile-container"/);
-  assert.match(html, /action:"chat"/);
-  assert.match(html, /turnstileToken:challengeToken/);
-  assert.match(html, /turnstile\\.reset\\(turnstileWidgetId\\)/);
+  assert.ok(html.includes('turnstile.render("#turnstile-container"'));
+  assert.ok(html.includes('action:"chat"'));
+  assert.ok(html.includes("turnstileToken:challengeToken"));
+  assert.ok(html.includes("turnstile.reset(turnstileWidgetId)"));
 });
