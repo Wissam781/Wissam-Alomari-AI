@@ -16,12 +16,36 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "يجب إرسال الطلب بصيغة JSON." }, 415);
   }
 
+  const declaredLength = Number(request.headers.get("content-length"));
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_CHARS) {
+    return json({ error: "حجم الطلب أكبر من الحد المسموح." }, 413);
+  }
+
   let raw;
   try {
-    raw = await request.text();
-    if (raw.length > MAX_BODY_CHARS) return json({ error: "حجم الطلب أكبر من الحد المسموح." }, 413);
+    const reader = request.body?.getReader();
+    if (!reader) return json({ error: "جسم الطلب فارغ." }, 400);
+    const chunks = [];
+    let totalBytes = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_BODY_CHARS) {
+        await reader.cancel();
+        return json({ error: "حجم الطلب أكبر من الحد المسموح." }, 413);
+      }
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(totalBytes);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   } catch {
-    return json({ error: "تعذرت قراءة الطلب." }, 400);
+    return json({ error: "تعذرت قراءة الطلب أو ترميزه." }, 400);
   }
 
   let body;
