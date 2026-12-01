@@ -1,0 +1,53 @@
+# Chat Security Review — 2026-12-01
+
+Repository: `Wissam781/Wissam-Alomari-AI`
+Reviewed branch: `development/phase-1-foundation`
+Reviewed branch commit: `7b84a0b79acf0270c5779327e8852124cb027889`
+
+## Scope reviewed
+
+- `chat.html`
+- `functions/api/chat.js`
+- `wrangler.toml`
+- `docs/AI_CHAT_SETUP.md`
+- `package.json`
+- `tests/api/chat.test.mjs`
+
+## Verified safeguards
+
+- `wrangler.toml` sets `CHAT_ENABLED = "false"`.
+- No Workers AI binding is declared in the reviewed Wrangler file.
+- The POST handler returns before parsing a request or reaching the model call unless `CHAT_ENABLED === "true"`.
+- The handler validates same-origin requests, JSON content type, streamed request size, message count and length, final user role, and the Cloudflare client-IP header.
+- A best-effort in-memory limiter permits up to 5 requests per IP per 60-second window per isolate, with a bounded map.
+- The code calls `env.AI.run` only after the closed-by-default gate and request validation. This review did not invoke it.
+- The chat tests inject a mock `AI.run` function. The current test file contains 20 test cases.
+
+## Not sufficient for public access
+
+- The in-memory limiter is isolate-local and is not a distributed account-level rate limit.
+- An Origin check is not user authentication; non-browser clients can forge the header.
+- No verified login/session layer or Cloudflare Access JWT validation is implemented in this branch.
+- No account-level WAF/Rate Limiting, Turnstile verification, or Access policy was configured or verified during this review.
+- No Cloudflare Pages project, preview deployment, or live AI binding was verified.
+- The local test suite was inspected but not executed in this automation run. No live model call or preview request was made.
+
+**Decision:** keep the chat closed. Do not set `CHAT_ENABLED` to `true`, add an AI binding, or open the route publicly until account-level abuse controls, real authentication, and cost limits have been configured and reviewed by the owner.
+
+## Owner-controlled prerequisites
+
+1. Confirm the intended production identity/authentication approach (for example, a Cloudflare Access-protected preview with server-side JWT verification, or an approved application login).
+2. Configure an account-level WAF/Rate Limiting rule for `/api/chat`, or an approved Turnstile flow with server-side token verification.
+3. Verify the Cloudflare Pages project and preview domain in the owner's account; this repository review cannot prove that they exist.
+4. Approve the AI provider, usage budget, and maximum request/output limits before enabling any model binding or paid provider.
+5. Approve a preview-only enablement and a single live response test after the controls above are verified.
+
+No secrets, keys, account settings, paid services, or deployments were changed by this review.
+
+## Branch divergence note
+
+At review time, `main` and `development/phase-1-foundation` had diverged (the comparison reported 21 commits ahead and 17 behind for the development branch). The merged change associated with PR #9 on `main` prepares a disabled-by-default OpenAI Responses API integration, while this development branch still contains the Workers AI implementation. No merge, rebase, or synchronization was performed. The provider difference must be reconciled only under an explicit owner-approved integration plan.
+
+## Safe follow-up work
+
+Continue with independent, frontend-only improvements from `docs/INITIAL_AUDIT_AND_ROADMAP.md`, starting with keyboard accessibility, accessible names for icon-only controls, and clearer non-live status messaging. Keep the production branch and Cloudflare account unchanged.
