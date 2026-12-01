@@ -68,3 +68,12 @@ Continue manual/source-level accessibility review of all clickable cards and res
 - A local mirrored harness passed 39/39 checks. It was not a fresh repository clone or GitHub Actions run; no CI result is claimed.
 - `CHAT_ENABLED` remains `false`; the Workers AI binding and Turnstile keys remain unconfigured. No AI model, live Turnstile Siteverify call, Cloudflare account setting, or deployment was touched.
 - Public release is still blocked on owner-controlled Turnstile keys, account-level WAF/Rate Limiting, real user authentication and per-account quotas, Pages Preview setup, AI binding activation, and explicit cost approval.
+
+## Branch integrity at end of this run — 2026-12-01
+
+- The chat changes were committed only to `development/phase-1-foundation`.
+- A safety snapshot was created before the edits: `backup/pre-chat-safety-tests-2026-12-01`.
+- Pull request #8 remains open and unmerged.
+- The branch comparison currently reports `development/phase-1-foundation` as 44 commits ahead and 25 behind `main`; do not merge or rebase automatically.
+- `main` advanced independently to commit `c39fa1dcc5775ff34fca74db09c9efebfa70d67e` during this run, adding a Cloudflare readiness audit. This run did not modify `main`.
+- The main line documents a different, disabled-by-default OpenAI integration, while this development branch retains the requested Workers AI implementation. Resolve the provider choice explicitly before any future integration; no cross-branch synchronization was attempted.
