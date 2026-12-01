@@ -21,7 +21,8 @@ Reviewed branch commit: `7b84a0b79acf0270c5779327e8852124cb027889`
 - The handler validates same-origin requests, JSON content type, streamed request size, message count and length, final user role, and the Cloudflare client-IP header.
 - A best-effort in-memory limiter permits up to 5 requests per IP per 60-second window per isolate, with a bounded map.
 - The code calls `env.AI.run` only after the closed-by-default gate and request validation. This review did not invoke it.
-- The chat tests inject a mock `AI.run` function. The current test file contains 20 test cases.
+- The API tests inject a mock `AI.run` function. The API test file contains 20 cases; a separate UI test file adds 3 static checks.
+- The chat page now treats a `?q=` URL parameter as prefill-only text; it no longer sends that text automatically. The UI tests cover this behavior and confirm messages are inserted with `textContent`.
 
 ## Not sufficient for public access
 
@@ -50,4 +51,4 @@ At review time, `main` and `development/phase-1-foundation` had diverged (the co
 
 ## Safe follow-up work
 
-Continue with independent, frontend-only improvements from `docs/INITIAL_AUDIT_AND_ROADMAP.md`, starting with keyboard accessibility, accessible names for icon-only controls, and clearer non-live status messaging. Keep the production branch and Cloudflare account unchanged.
+Completed one independent frontend safety improvement: URL query text is now prefilled without automatic submission, and three static UI regression tests cover this behavior, safe text rendering, and accessible names. Continue with keyboard accessibility, accessible names for remaining icon-only controls, and clearer non-live status messaging. Keep the production branch and Cloudflare account unchanged.
