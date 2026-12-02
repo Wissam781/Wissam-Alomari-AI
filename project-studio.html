@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#050505">
+<meta name="description" content="استوديو مشاريع وسام العمري AI لإنشاء وتجربة صفحات HTML وCSS وJavaScript محلياً.">
+<title>استوديو المشاريع | WISSAM AL-OMARI AI</title>
+<style>
+:root{--bg:#050505;--panel:#111;--gold:#d8b365;--gold2:#f3dda7;--line:#594522;--muted:#b5aa95}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -12%,#30220d,transparent 42%),#050505;color:#f7f2e7;font-family:Tahoma,Arial,sans-serif}button,textarea,input{font:inherit}a{color:inherit;text-decoration:none}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px max(15px,calc((100vw - 1400px)/2));background:#090909;border-bottom:1px solid #765a2b}.brand{font-weight:900;color:var(--gold2)}.brand small{display:block;font-size:9px;letter-spacing:1.5px;color:var(--muted);margin-top:4px}.back{border:1px solid var(--line);border-radius:9px;padding:9px 12px;color:var(--gold2);font-size:12px}
+.wrap{max-width:1400px;margin:auto;padding:18px}.hero{text-align:center;padding:20px 8px}.hero h1{color:var(--gold2);font-size:clamp(25px,4vw,38px);margin:8px}.hero p{color:#c7b99f;font-size:12px;line-height:1.9}
+.notice{border:1px solid #765a2b;border-radius:11px;background:#171108;color:#e5d3a8;padding:12px 15px;font-size:11px;line-height:1.9;margin:10px 0 15px}
+.toolbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}.actions{display:flex;gap:7px;flex-wrap:wrap}.btn{border:1px solid #8a672f;border-radius:9px;padding:9px 12px;background:#241b0c;color:var(--gold2);cursor:pointer;font-size:12px}.btn.primary{background:linear-gradient(120deg,#9b6d26,#ecd18e);color:#171006;font-weight:bold}.btn.secondary{background:#101010;border-color:#514126}
+.editor-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:13px}.editors{display:grid;gap:10px}.pane{border:1px solid var(--line);border-radius:12px;background:#101010;overflow:hidden}.pane-head{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:#17130d;border-bottom:1px solid #382d1b;color:var(--gold2);font-size:11px}.pane textarea{display:block;width:100%;min-height:170px;resize:vertical;background:#080808;color:#e8e2d4;border:0;padding:12px;direction:ltr;text-align:left;font:12px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;outline:none;tab-size:2}.pane textarea:focus{box-shadow:inset 0 0 0 1px #a47c39}.preview{border:1px solid var(--line);border-radius:12px;background:#111;overflow:hidden;min-height:550px;display:flex;flex-direction:column}.preview-head{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:#17130d;border-bottom:1px solid #382d1b;color:var(--gold2);font-size:11px}.preview iframe{width:100%;flex:1;min-height:510px;background:white;border:0}.status{font-size:10px;color:#a9d4a9}.footer{text-align:center;color:#8f836e;border-top:1px solid #302718;margin-top:20px;padding:16px;font-size:10px;line-height:2}
+@media(max-width:850px){.wrap{padding:10px}.editor-grid{grid-template-columns:1fr}.preview{min-height:440px}.preview iframe{min-height:400px}.pane textarea{min-height:140px}header{padding:11px 13px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="index.html"><span lang="ar" dir="rtl">وسام العمري AI</span><small>WISSAM AL-OMARI AI</small></a><a class="back" href="index.html">العودة إلى المنصة ←</a></header>
+<main class="wrap">
+<section class="hero"><h1>استوديو المشاريع والابتكار</h1><p>أنشئ صفحة ويب بسيطة، جرّبها فوراً، واحفظ مسودتك على هذا الجهاز أو نزّلها كملف HTML واحد.</p></section>
+<div class="notice"><b>حدود النسخة الحالية:</b> هذا محرر محلي داخل المتصفح، ولا يحتاج اشتراكاً أو مفتاح API. المعاينة معزولة ولا تسمح بطلبات الشبكة من كود المشروع. الحفظ يبقى على هذا المتصفح والجهاز فقط؛ لا توجد مزامنة حسابات أو توليد بالذكاء الاصطناعي أو نشر مباشر حالياً.</div>
+<div class="toolbar">
+ <div class="actions"><button class="btn primary" id="run">تشغيل المعاينة</button><button class="btn" id="save">حفظ المسودة على الجهاز</button><button class="btn" id="download">تنزيل ملف HTML</button><button class="btn secondary" id="reset">إعادة المثال</button></div>
+ <span class="status" id="status" aria-live="polite">المحرر جاهز</span>
+</div>
+<section class="editor-grid">
+ <div class="editors">
+  <div class="pane"><div class="pane-head"><span>HTML</span><span>هيكل الصفحة</span></div><textarea id="html" spellcheck="false" aria-label="محرر HTML"></textarea></div>
+  <div class="pane"><div class="pane-head"><span>CSS</span><span>التصميم والألوان</span></div><textarea id="css" spellcheck="false" aria-label="محرر CSS"></textarea></div>
+  <div class="pane"><div class="pane-head"><span>JavaScript</span><span>التفاعل</span></div><textarea id="js" spellcheck="false" aria-label="محرر JavaScript"></textarea></div>
+ </div>
+ <div class="preview"><div class="preview-head"><span>معاينة مشروعك</span><span>بيئة معزولة</span></div><iframe id="frame" title="معاينة المشروع" sandbox="allow-scripts"></iframe></div>
+</section>
+</main>
+<footer>WISSAM AL-OMARI AI · مساحة إنشاء أولية<br>لا تضع كلمات مرور أو مفاتيح سرية أو بيانات شخصية في ملفات التجربة.</footer>
+<script>
+const defaults={
+ html:'<main class="card">\n  <h1>مرحباً بك في مشروعي</h1>\n  <p>هذه أول صفحة أبنيها في استوديو وسام العمري AI.</p>\n  <button id="hello">جرّب الزر</button>\n  <p id="result"></p>\n</main>',
+ css:'body {\n  margin: 0;\n  min-height: 100vh;\n  display: grid;\n  place-items: center;\n  background: #111;\n  color: #f5dfaa;\n  font-family: Arial, sans-serif;\n}\n.card {\n  width: min(90%, 520px);\n  padding: 32px;\n  border: 1px solid #a77b32;\n  border-radius: 18px;\n  background: #1b1710;\n  text-align: center;\n}\nbutton { padding: 10px 18px; cursor: pointer; }',
+ js:'document.getElementById("hello").addEventListener("click", () => {\n  document.getElementById("result").textContent = "عمل الزر بنجاح!";\n});'
+};
+const $=id=>document.getElementById(id);
+const fields=["html","css","js"];
+function values(){return Object.fromEntries(fields.map(id=>[id,$(id).value]));}
+function setValues(v){for(const id of fields)$(id).value=v[id]||"";}
+function buildDocument(){
+ const v=values();
+ const styleEnd="<"+"/style",scriptEnd="<"+"/script";
+ const safeCSS=v.css.split(styleEnd).join("<\\/"+ "style");
+ const safeJS=v.js.split(scriptEnd).join("<\\/"+ "script");
+ return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data: blob:; font-src data:; connect-src \'none\'; form-action \'none\'; object-src \'none\'; base-uri \'none\'"><style>'+safeCSS+'<'+ '/style></head><body>'+v.html+'<script>'+safeJS+'<'+ '/script></body></html>';
+}
+function run(){ $("frame").srcdoc=buildDocument();$("status").textContent="تم تحديث المعاينة"; }
+$("run").addEventListener("click",run);
+$("save").addEventListener("click",()=>{
+ try{localStorage.setItem("wissam-project-studio-draft",JSON.stringify(values()));$("status").textContent="حُفظت المسودة على هذا الجهاز";}
+ catch{$("status").textContent="تعذر الحفظ المحلي في هذا المتصفح";}
+});
+$("download").addEventListener("click",()=>{
+ const blob=new Blob([buildDocument()],{type:"text/html;charset=utf-8"});
+ const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="wissam-project.html";a.click();URL.revokeObjectURL(url);$("status").textContent="تم تجهيز ملف HTML للتنزيل";
+});
+$("reset").addEventListener("click",()=>{setValues(defaults);run();$("status").textContent="تمت استعادة المثال الأولي";});
+try{const saved=localStorage.getItem("wissam-project-studio-draft");setValues(saved?JSON.parse(saved):defaults);}catch{setValues(defaults);}
+run();
+</script>
+</body></html>
