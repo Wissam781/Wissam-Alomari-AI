@@ -17,7 +17,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   const declaredLength = Number(request.headers.get("content-length"));
-  if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_CHARS) {
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
     return json({ error: "حجم الطلب أكبر من الحد المسموح." }, 413);
   }
 
@@ -31,7 +31,7 @@ export async function onRequestPost({ request, env }) {
       const { done, value } = await reader.read();
       if (done) break;
       totalBytes += value.byteLength;
-      if (totalBytes > MAX_BODY_CHARS) {
+      if (totalBytes > MAX_BODY_BYTES) {
         await reader.cancel();
         return json({ error: "حجم الطلب أكبر من الحد المسموح." }, 413);
       }
