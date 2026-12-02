@@ -30,10 +30,10 @@ test("chat requires a Turnstile token and sends it only to the server API", () =
 
 
 test("browser chat keeps only the latest twelve messages in memory", () => {
-  assert.match(html, /function rememberMessage\\(message\\)\\{[\\s\\S]*?history\\.push\\(message\\);[\\s\\S]*?if\\(history\\.length>12\\)history\\.splice\\(0,history\\.length-12\\);[\\s\\S]*?\\}/);
-  assert.match(html, /rememberMessage\\(\\{role:"user",content:text\\}\\)/);
-  assert.match(html, /rememberMessage\\(\\{role:"assistant",content:answer\\}\\)/);
-  assert.match(html, /messages:history\\.slice\\(-12\\)/);
+  assert.match(html, /function rememberMessage\(message\)\{[\s\S]*?history\.push\(message\);[\s\S]*?if\(history\.length>12\)history\.splice\(0,history\.length-12\);[\s\S]*?\}/);
+  assert.match(html, /rememberMessage\(\{role:"user",content:text\}\)/);
+  assert.match(html, /rememberMessage\(\{role:"assistant",content:answer\}\)/);
+  assert.match(html, /messages:history\.slice\(-12\)/);
 });
 
 
@@ -44,15 +44,15 @@ test("chat status is announced and the page is labelled as a preview, not a priv
 });
 
 test("chat preserves the prompt until the challenge is ready and blocks duplicate submits", () => {
-  const submit = html.match(/form\\.addEventListener\\("submit",event=>\\{([\\s\\S]*?)\\n\\}\\);/);
+  const submit = html.match(/form\.addEventListener\("submit",event=>\{([\s\S]*?)\n\}\);/);
   assert.ok(submit);
-  assert.match(submit[1], /if\\(sending\\)return/);
-  assert.match(submit[1], /if\\(!chatReady\\|\\|!turnstileToken\\)/);
+  assert.match(submit[1], /if\(sending\)return/);
+  assert.match(submit[1], /if\(!chatReady\|\|!turnstileToken\)/);
   assert.ok(submit[1].indexOf("if(!chatReady||!turnstileToken)") < submit[1].indexOf("sendMessage(value)"));
-  assert.doesNotMatch(submit[1], /promptBox\\.value=""/);
+  assert.doesNotMatch(submit[1], /promptBox\.value=""/);
 
-  const sender = html.match(/async function sendMessage\\(text\\)\\{([\\s\\S]*?)\\n\\}/);
+  const sender = html.match(/async function sendMessage\(text\)\{([\s\S]*?)\n\}/);
   assert.ok(sender);
-  assert.match(sender[1], /if\\(sending\\)return/);
+  assert.match(sender[1], /if\(sending\)return/);
   assert.ok(sender[1].indexOf("if(!chatReady||!turnstileToken)") < sender[1].indexOf('promptBox.value=""'));
 });
