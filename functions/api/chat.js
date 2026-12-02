@@ -1,5 +1,5 @@
 const MODEL = "gpt-6-luna";
-const MAX_BODY_CHARS = 24000;
+const MAX_BODY_BYTES = 24000;
 const MAX_MESSAGES = 12;
 const MAX_MESSAGE_CHARS = 4000;
 const SYSTEM_INSTRUCTIONS = "أنت المساعد الذكي لمنصة WISSAM AL-OMARI AI. أجب بلغة المستخدم بوضوح وصدق. لا تدّع تنفيذ إجراءات أو الوصول إلى بيانات غير متاحة. في الأمن السيبراني التزم بالتعليم الدفاعي والاختبارات المصرح بها فقط.";
