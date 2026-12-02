@@ -28,3 +28,11 @@ test("keyboard focus remains visible in the royal gold theme", () => {
 test("the approved falcon emblem has an accessible description", () => {
   assert.match(html, /role="img" aria-label="الصقر الذهبي"/);
 });
+
+
+test("all clickable service cards expose button semantics and keyboard activation", () => {
+  const cards = [...html.matchAll(/<div class="card"[^>]*onclick="showSection\\('[^']+'\\)"[^>]*>/g)];
+  assert.equal(cards.length, 16);
+  assert.ok(cards.every(([tag]) => /role="button"/.test(tag) && /tabindex="0"/.test(tag)));
+  assert.match(html, /card\\.addEventListener\\("keydown",event=>\\{[\\s\\S]*?event\\.key==="Enter"\\|\\|event\\.key===" "[\\s\\S]*?card\\.click\\(\\)/);
+});
