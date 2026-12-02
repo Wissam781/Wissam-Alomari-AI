@@ -64,7 +64,7 @@ test("GET reports whether the AI binding is configured without running a model",
   const response = await onRequestGet({ env: { CHAT_ENABLED: "true", AI: { run: async () => { calls += 1; } } } });
   assert.equal(response.status, 200);
   assert.deepEqual(await responseJson(response), {
-    status: "configured",
+    status: "needs_configuration",
     aiBindingConfigured: true,
     chatEnabled: true,
     turnstileConfigured: false,
@@ -76,6 +76,7 @@ test("GET reports whether the AI binding is configured without running a model",
   const unconfiguredData = await responseJson(unconfigured);
   assert.equal(unconfiguredData.aiBindingConfigured, false);
   assert.equal(unconfiguredData.chatEnabled, false);
+  assert.equal(unconfiguredData.status, "disabled");
 
   const configuredButClosed = await onRequestGet({
     env: { AI: { run: async () => ({ response: "unused" }) } }
@@ -83,6 +84,7 @@ test("GET reports whether the AI binding is configured without running a model",
   const closedData = await responseJson(configuredButClosed);
   assert.equal(closedData.aiBindingConfigured, true);
   assert.equal(closedData.chatEnabled, false);
+  assert.equal(closedData.status, "disabled");
 
   const protectedPreview = await onRequestGet({
     env: {
@@ -93,7 +95,7 @@ test("GET reports whether the AI binding is configured without running a model",
     }
   });
   assert.deepEqual(await responseJson(protectedPreview), {
-    status: "configured",
+    status: "provider_and_challenge_configured",
     aiBindingConfigured: true,
     chatEnabled: true,
     turnstileConfigured: true,
@@ -141,6 +143,12 @@ test("POST rejects a declared oversized body before parsing", async () => {
   const context = makePostContext("{}", { headers: { "Content-Length": "80000" } });
   const response = await onRequestPost(context);
   assert.equal(response.status, 413);
+});
+
+test("POST rejects a malformed Content-Length header", async () => {
+  const context = makePostContext("{}", { headers: { "Content-Length": "not-a-number" } });
+  const response = await onRequestPost(context);
+  assert.equal(response.status, 400);
 });
 
 test("POST enforces the streaming body limit even without Content-Length", async () => {
