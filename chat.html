@@ -68,6 +68,10 @@ const promptBox=document.getElementById("prompt");
 const sendButton=document.getElementById("send");
 const statusText=document.getElementById("statusText");
 const history=[];
+function rememberMessage(message){
+ history.push(message);
+ if(history.length>12)history.splice(0,history.length-12);
+}
 let turnstileToken="";
 let turnstileWidgetId=null;
 let turnstileLoadPromise=null;
@@ -153,7 +157,7 @@ async function sendMessage(text){
  const challengeToken=turnstileToken;
  turnstileToken="";
  addMessage("user",text);
- history.push({role:"user",content:text});
+ rememberMessage({role:"user",content:text});
  sending=true;
  updateSendAvailability();
  sendButton.textContent="…";
@@ -171,7 +175,7 @@ async function sendMessage(text){
   }
   const answer=typeof data.reply==="string"?data.reply:"لم يصل رد مفهوم من الخادم.";
   addMessage("assistant",answer);
-  history.push({role:"assistant",content:answer});
+  rememberMessage({role:"assistant",content:answer});
   statusText.textContent="تم استلام الرد؛ أعد اختبار الحماية لإرسال رسالة أخرى";
  }catch(error){
   if(history.length&&history[history.length-1].role==="user")history.pop();
