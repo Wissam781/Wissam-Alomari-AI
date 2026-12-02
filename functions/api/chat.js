@@ -22,8 +22,13 @@ export async function onRequestGet({ env }) {
   const turnstileSecretConfigured = typeof env?.TURNSTILE_SECRET_KEY === "string" &&
     Boolean(env.TURNSTILE_SECRET_KEY.trim());
   const turnstileConfigured = Boolean(turnstileSiteKey && turnstileSecretConfigured);
+  const status = !chatEnabled
+    ? "disabled"
+    : aiBindingConfigured && turnstileConfigured
+      ? "provider_and_challenge_configured"
+      : "needs_configuration";
   return json({
-    status: aiBindingConfigured ? "configured" : "needs_configuration",
+    status,
     aiBindingConfigured,
     chatEnabled,
     turnstileConfigured,
@@ -56,7 +61,11 @@ export async function onRequestPost({ request, env }) {
 
   const contentLength = request.headers.get("Content-Length");
   if (contentLength !== null) {
-    const declaredLength = Number(contentLength);
+    const normalizedLength = contentLength.trim();
+    if (!/^\d+$/.test(normalizedLength)) {
+      return json({ error: "حجم الطلب غير صالح." }, 400);
+    }
+    const declaredLength = Number(normalizedLength);
     if (!Number.isSafeInteger(declaredLength) || declaredLength < 0) {
       return json({ error: "حجم الطلب غير صالح." }, 400);
     }
