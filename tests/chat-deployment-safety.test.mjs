@@ -26,4 +26,6 @@ test("deployment guide requires server-side Turnstile validation and account-lev
   assert.ok(setup.includes("Siteverify"));
   assert.ok(setup.includes("WAF/Rate Limiting"));
   assert.ok(setup.includes("ليس مصادقة"));
+  assert.ok(setup.includes("Wrangler configuration file or the Cloudflare dashboard"));
+  assert.ok(setup.includes("usage charges even in local development"));
 });
