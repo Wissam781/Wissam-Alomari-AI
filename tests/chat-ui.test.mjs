@@ -35,3 +35,24 @@ test("browser chat keeps only the latest twelve messages in memory", () => {
   assert.match(html, /rememberMessage\\(\\{role:"assistant",content:answer\\}\\)/);
   assert.match(html, /messages:history\\.slice\\(-12\\)/);
 });
+
+
+test("chat status is announced and the page is labelled as a preview, not a private account", () => {
+  assert.match(html, /id="connection" role="status" aria-live="polite" aria-atomic="true"/);
+  assert.match(html, /CHAT PREVIEW • API DISABLED BY DEFAULT/);
+  assert.doesNotMatch(html, /PRIVATE AI CONVERSATION/);
+});
+
+test("chat preserves the prompt until the challenge is ready and blocks duplicate submits", () => {
+  const submit = html.match(/form\\.addEventListener\\("submit",event=>\\{([\\s\\S]*?)\\n\\}\\);/);
+  assert.ok(submit);
+  assert.match(submit[1], /if\\(sending\\)return/);
+  assert.match(submit[1], /if\\(!chatReady\\|\\|!turnstileToken\\)/);
+  assert.ok(submit[1].indexOf("if(!chatReady||!turnstileToken)") < submit[1].indexOf("sendMessage(value)"));
+  assert.doesNotMatch(submit[1], /promptBox\\.value=""/);
+
+  const sender = html.match(/async function sendMessage\\(text\\)\\{([\\s\\S]*?)\\n\\}/);
+  assert.ok(sender);
+  assert.match(sender[1], /if\\(sending\\)return/);
+  assert.ok(sender[1].indexOf("if(!chatReady||!turnstileToken)") < sender[1].indexOf('promptBox.value=""'));
+});
