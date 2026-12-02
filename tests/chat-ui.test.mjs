@@ -27,3 +27,11 @@ test("chat requires a Turnstile token and sends it only to the server API", () =
   assert.ok(html.includes("turnstileToken:challengeToken"));
   assert.ok(html.includes("turnstile.reset(turnstileWidgetId)"));
 });
+
+
+test("browser chat keeps only the latest twelve messages in memory", () => {
+  assert.match(html, /function rememberMessage\\(message\\)\\{[\\s\\S]*?history\\.push\\(message\\);[\\s\\S]*?if\\(history\\.length>12\\)history\\.splice\\(0,history\\.length-12\\);[\\s\\S]*?\\}/);
+  assert.match(html, /rememberMessage\\(\\{role:"user",content:text\\}\\)/);
+  assert.match(html, /rememberMessage\\(\\{role:"assistant",content:answer\\}\\)/);
+  assert.match(html, /messages:history\\.slice\\(-12\\)/);
+});
