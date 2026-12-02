@@ -92,3 +92,12 @@ Continue manual/source-level accessibility review of all clickable cards and res
 ### Next independent safe work
 
 Continue keyboard-accessibility improvements for the homepage's clickable service cards and add source-level regression coverage. Keep all Cloudflare account controls, user authentication, AI binding activation, cost-bearing tests, branch synchronization, and production release blocked pending explicit owner approval.
+
+
+## Progress update — 2026-12-02 (homepage keyboard access)
+
+- Reviewed the current homepage source before editing. All 16 service/assistant cards were clickable `div` elements with mouse handlers but did not expose keyboard button semantics.
+- Added `role="button"` and `tabindex="0"` to all 16 cards and added Enter/Space keyboard activation that reuses the existing click handler. The existing gold `:focus-visible` treatment remains in place; no service behavior or destination was changed.
+- Added a homepage accessibility regression test for the 16 card roles, tab stops, and keyboard activation. The suite inventory is now 41 tests: 26 API, 5 chat UI, 6 homepage accessibility, and 4 deployment-safety checks.
+- Re-fetched the updated homepage and test file and verified that all 16 card tags have the expected attributes and that the keyboard handler and matching source patterns are present. This was source-level verification only; the Node test suite was not executed.
+- Updated the README and AI chat setup guide to report the accurate 41-test inventory. The homepage remains a static prototype; the cards still show the existing “under development” behavior for unimplemented sections.
