@@ -120,3 +120,12 @@ Continue keyboard-accessibility improvements for the homepage's clickable servic
 ### Remaining owner-controlled prerequisites
 
 Keep the chat closed until the owner configures and verifies account-level WAF/Rate Limiting, a real authentication/Access policy with server-side identity validation, per-account quotas, preview-only Turnstile settings, and approved AI cost limits. The current branch still does not implement a verified user identity layer.
+
+
+## End-of-run integrity check — 2026-12-02
+
+- After the implementation and documentation changes, the last inspected branch head was `37fa0ca2e953023e8b0fa8a7896897cbe4bc2a58`.
+- The comparison at that point reported the development branch as 67 commits ahead of and 27 commits behind `main`. This divergence is intentional and was not changed.
+- The inspected head had no combined status checks and no associated workflow runs. Source-level assertions against the fetched files passed, but the Node test suite itself was not executed.
+- The verified test inventory is 44 cases: 27 API, 7 chat UI, 6 homepage accessibility, and 4 deployment-safety tests.
+- No writes were made to `main`; no merge, rebase, force-push, Cloudflare setting, binding, secret, preview, or production deployment was performed.
