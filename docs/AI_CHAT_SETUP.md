@@ -55,9 +55,10 @@
 - GitHub Pages يستضيف الملفات الثابتة فقط ولا ينفذ Pages Functions.
 - اربط المستودع `Wissam781/Wissam-Alomari-AI` بمشروع Cloudflare Pages، واستخدم `development/phase-1-foundation` كمعاينة لا كفرع إنتاج.
 - لموقع HTML ثابت: اترك Build command فارغاً واجعل مجلد الإخراج `.`، وتأكد أن `functions/api/chat.js` موجود في جذر المشروع.
-- وفق دليل Cloudflare الحالي الخاص بـ Workers AI، يجب إعداد AI binding لصفحات Pages Functions من لوحة Cloudflare: Pages project > Settings > Preview environment > Bindings > Add > Workers AI، ثم اسم المتغير `AI` وإعادة نشر المعاينة.
-- لا تضف `[ai]` إلى `wrangler.toml` لهذا المشروع ما دام يستهدف Pages Functions؛ إعداد binding يتم من لوحة Pages حسب توثيق Workers AI الحالي.
-- استخدام `env.AI.run` يستهلك حصة/رصيد Workers AI. لا تضف binding ولا تشغل اختبار نموذج محلياً أو سحابياً قبل موافقة المالك على التكلفة والحدود.
+- وثائق Cloudflare Pages Functions المحدّثة في 30 نوفمبر 2026 تسمح بإعداد Workers AI binding إما في ملف Wrangler أو من لوحة Cloudflare.
+- من لوحة Cloudflare: Pages project > Settings > Preview environment > Bindings > Add > Workers AI، ثم اسم المتغير `AI` وإعادة نشر المعاينة.
+- صيغة Wrangler المدعومة عند موافقة المالك لاحقاً هي قسم `[ai]` مع `binding = "AI"`. هذا الفرع يتعمد إبقاء القسم غائباً وعدم تفعيل الربط حتى الموافقة على الميزانية وضوابط الحماية.
+- تحذّر Cloudflare من أن استخدام Workers AI يصل إلى حسابك ويترتب عليه استهلاك/رسوم حتى أثناء التطوير المحلي. لذلك لا تستخدم `wrangler pages dev --ai=AI` ولا تشغّل نموذجاً حقيقياً محلياً أو سحابياً قبل موافقة المالك على التكلفة والحدود.
 
 مراجع Cloudflare الرسمية:
 - Pages Functions bindings: https://developers.cloudflare.com/pages/functions/bindings/
