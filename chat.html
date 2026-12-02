@@ -130,6 +130,36 @@ h1{font-size:clamp(17px,2vw,22px);margin:3px 0}
 .chat-topbar .back{grid-column:1;justify-self:start;width:36px;height:36px;display:grid;place-items:center;padding:0;font-size:25px;line-height:1;border-radius:9px}
 .chat-topbar .brand{grid-column:2;text-align:center;font-size:16px;font-weight:700;color:var(--gold2);letter-spacing:0}
 @media(max-width:560px){.chat-topbar{min-height:46px;padding:5px 8px}.chat-topbar .brand{font-size:15px}.chat-topbar .back{width:34px;height:34px}}
+
+/* WhatsApp-like compact conversation layout */
+html,body{height:100%;min-height:0;overflow:hidden}
+body{height:100dvh}
+.shell{height:100dvh;min-height:0;padding:6px 10px;gap:6px;overflow:hidden}
+.chat-topbar{flex:0 0 44px;min-height:44px;padding:4px 9px}
+.chat{flex:1 1 0;min-height:0;height:auto;margin:0;padding:12px;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin}
+.msg{max-width:min(84%,680px);padding:9px 12px;margin:8px 0;font-size:14px;line-height:1.65}
+.composer{flex:0 0 auto;display:flex;align-items:center;gap:6px;margin:0;padding:6px;border-radius:24px;min-height:54px}
+.composer>.back{flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;padding:0;border-radius:50%;font-size:18px}
+#prompt{flex:1 1 auto;min-width:0;min-height:40px;max-height:112px;height:40px;resize:none;overflow-y:auto;padding:9px 12px;border-radius:20px;font-size:16px;line-height:1.35}
+.composer-tools{display:flex;flex:0 0 auto;align-items:center;gap:5px}
+.tool-btn{width:36px;min-width:36px;height:36px;border-radius:50%;font-size:18px;padding:0}
+#send{width:38px;min-width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;font-size:0;display:grid;place-items:center}
+#send:after{content:"➤";font-size:18px;transform:rotate(180deg);color:#17110a}
+.note{display:none}
+.emoji-panel{bottom:calc(100% + 8px)}
+@media(max-width:560px){
+ .shell{padding:4px 5px;gap:5px}
+ .chat-topbar{flex-basis:42px;min-height:42px}
+ .chat{padding:8px}
+ .msg{max-width:88%;padding:8px 10px;font-size:13px;margin:7px 0}
+ .composer{gap:4px;padding:5px;min-height:50px}
+ .composer>.back{flex-basis:30px;width:30px;height:30px;font-size:16px}
+ #prompt{min-height:38px;height:38px;max-height:100px;padding:8px 10px;font-size:16px}
+ .composer-tools{gap:3px}
+ .tool-btn{width:32px;min-width:32px;height:32px;font-size:17px}
+ #send{width:34px;min-width:34px;height:34px;min-height:34px}
+}
+
 </style>
 </head>
 <body>
@@ -166,7 +196,12 @@ const form=document.getElementById("form");
 const promptBox=document.getElementById("prompt");
 const sendButton=document.getElementById("send");
 const statusText=document.getElementById("statusText");
-const history=[];\nconst emojiPanel=document.getElementById("emojiPanel");\nconst emojiToggle=document.getElementById("emojiToggle");\nconst voiceToggle=document.getElementById("voiceToggle");\nlet voiceMode=false;\nlet recognition=null;
+const history=[];
+const emojiPanel=document.getElementById("emojiPanel");
+const emojiToggle=document.getElementById("emojiToggle");
+const voiceToggle=document.getElementById("voiceToggle");
+let voiceMode=false;
+let recognition=null;
 document.getElementById("attachment").addEventListener("change",event=>{const file=event.target.files&&event.target.files[0];if(file){addMessage("user","📎 تم اختيار الملف: "+file.name+" (معاينة محلية فقط؛ رفع الملفات إلى الخادم غير مفعّل بعد)");event.target.value="";}});
 emojiToggle.addEventListener("click",()=>{const opening=emojiPanel.hidden;emojiPanel.hidden=!opening;emojiToggle.setAttribute("aria-expanded",String(opening));if(opening)document.querySelector("#emojiGrid button")?.focus();});
 document.getElementById("emojiGrid").addEventListener("click",event=>{const button=event.target.closest("[data-emoji]");if(!button)return;const start=promptBox.selectionStart,end=promptBox.selectionEnd;promptBox.setRangeText(button.dataset.emoji,start,end,"end");promptBox.focus();});
@@ -195,7 +230,8 @@ async function sendMessage(text){
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||"تعذر الاتصال بالخادم.");
   const answer=typeof data.reply==="string"?data.reply:"لم يصل رد مفهوم من الخادم.";
-  addMessage("assistant",answer);history.push({role:"assistant",content:answer});\n  if(voiceMode&&"speechSynthesis" in window){window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(answer);utterance.lang="ar";window.speechSynthesis.speak(utterance);}
+  addMessage("assistant",answer);history.push({role:"assistant",content:answer});
+  if(voiceMode&&"speechSynthesis" in window){window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(answer);utterance.lang="ar";window.speechSynthesis.speak(utterance);}
   if(statusText)statusText.textContent="تم استلام رد من الخادم";
  }catch(error){
   const message=error.message==="Failed to fetch"?"خدمة الذكاء الاصطناعي غير متصلة بهذا الموقع بعد. يلزم نشر واجهة الخادم على Cloudflare Pages وربط إعدادات API الآمنة.":error.message;
@@ -203,6 +239,17 @@ async function sendMessage(text){
   statusText.textContent="الخادم غير متصل حالياً";
  }finally{sendButton.disabled=false;sendButton.textContent="إرسال";promptBox.focus();}
 }
+
+/* Keep the composer compact and grow it only while typing */
+function resizeComposer(){
+ promptBox.style.height="40px";
+ promptBox.style.height=Math.min(promptBox.scrollHeight,112)+"px";
+}
+promptBox.addEventListener("input",resizeComposer);
+promptBox.addEventListener("keydown",event=>{
+ if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();form.requestSubmit();}
+});
+
 form.addEventListener("submit",event=>{event.preventDefault();const value=promptBox.value.trim();if(!value)return;promptBox.value="";sendMessage(value);});
 const initial=new URLSearchParams(location.search).get("q");
 if(initial){promptBox.value=initial;sendMessage(initial);}
