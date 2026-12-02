@@ -1,4 +1,4 @@
-const MODEL = "@cf/meta/llama-3.1-8b-instruct";
+const MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";
 const MAX_REQUEST_BYTES = 72 * 1024;
 const MAX_MESSAGES = 12;
 const MAX_MESSAGE_CHARS = 4000;

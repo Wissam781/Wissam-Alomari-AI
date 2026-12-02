@@ -5,7 +5,10 @@
 - واجهة المحادثة: `chat.html`.
 - مسار Pages Function: `functions/api/chat.js`، ويُستدعى عبر `/api/chat`.
 - مزود النموذج في هذا الفرع: Cloudflare Workers AI عبر `env.AI.run`.
-- النموذج المحدد: `@cf/meta/llama-3.1-8b-instruct`.
+- النموذج المحدد: `@cf/meta/llama-3.1-8b-instruct-fast` (نسخة Fast النشطة).
+- سبب الاختيار: النموذج الأساسي `@cf/meta/llama-3.1-8b-instruct` أُعلن إيقافه في 30 مايو 2026، بينما أبقت Cloudflare نسخة `-fast` ضمن النماذج النشطة. هذا تغيير تعريف نموذج فقط؛ لم يتم تشغيل أي استدلال أو استهلاك رصيد.
+- يظل حد الإخراج مضبوطاً على 600 رمز عبر `max_tokens`، وهو الحقل الذي تعرضه صفحة توثيق نسخة Fast.
+- المراجع الرسمية: https://developers.cloudflare.com/workers-ai/models/llama-3.1-8b-instruct-fast/ و https://developers.cloudflare.com/changelog/post/2026-05-08-planned-model-deprecations/.
 - الواجهة لا تستدعي النموذج مباشرة؛ جميع الطلبات تمر عبر Pages Function.
 
 ## الحالة الآمنة الافتراضية

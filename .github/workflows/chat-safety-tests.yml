@@ -1,0 +1,33 @@
+name: Chat safety tests
+
+on:
+  push:
+    branches:
+      - development/phase-1-foundation
+    paths:
+      - "functions/api/chat.js"
+      - "chat.html"
+      - "wrangler.toml"
+      - "docs/AI_CHAT_SETUP.md"
+      - "tests/**"
+      - "package.json"
+      - ".github/workflows/chat-safety-tests.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chat-safety-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run local mocked tests only
+        run: npm test

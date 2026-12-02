@@ -240,7 +240,7 @@ test("valid POST returns the mocked AI response", async () => {
   });
   const response = await onRequestPost(context);
   assert.equal(response.status, 200);
-  assert.equal(receivedModel, "@cf/meta/llama-3.1-8b-instruct");
+  assert.equal(receivedModel, "@cf/meta/llama-3.1-8b-instruct-fast");
   assert.deepEqual(await responseJson(response), { reply: "أهلاً بك" });
 });
 
