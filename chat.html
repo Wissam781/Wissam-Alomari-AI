@@ -115,31 +115,22 @@ h1{font-size:clamp(17px,2vw,22px);margin:3px 0}
  .subtitle{display:none}
 }
 
+
+/* Minimal chat header: back arrow and assistant name only */
+.chat-topbar{display:grid;grid-template-columns:42px 1fr 42px;align-items:center;min-height:52px;padding:6px 10px;border-radius:12px;background:linear-gradient(105deg,#17120bdf,#080808ef);border:1px solid #85632e}
+.chat-topbar .back{grid-column:1;justify-self:start;width:36px;height:36px;display:grid;place-items:center;padding:0;font-size:25px;line-height:1;border-radius:9px}
+.chat-topbar .brand{grid-column:2;text-align:center;font-size:16px;font-weight:700;color:var(--gold2);letter-spacing:0}
+@media(max-width:560px){.chat-topbar{min-height:46px;padding:5px 8px}.chat-topbar .brand{font-size:15px}.chat-topbar .back{width:34px;height:34px}}
 </style>
 </head>
 <body>
 <div class="shell">
-<header>
-  <div class="brand"><span lang="ar" dir="rtl">وسام العمري AI</span><small>WISSAM AL-OMARI AI · OFFICIAL PLATFORM ASSISTANT</small></div>
-  <div class="header-actions">
-   <button class="menu-trigger" id="menuTrigger" type="button" aria-label="خيارات المحادثة" aria-expanded="false">⋮</button>
-   <a class="back" href="index.html">العودة للرئيسية</a>
-   <div class="menu-panel" id="chatMenu" hidden>
-    <button type="button" data-action="contact">التواصل مع مالك المنصة</button>
-    <button type="button" data-action="report">الإبلاغ عن مشكلة</button>
-    <button type="button" data-action="privacy">الخصوصية وأمان المحادثة</button>
-    <button type="button" data-action="about">عن مساعد WISSAM AI</button>
-    <button type="button" data-action="copy-chat">نسخ نص المحادثة</button>
-    <button type="button" data-action="clear-chat">مسح المحادثة من هذا الجهاز</button>
-   </div>
-  </div>
+<header class="chat-topbar">
+  <a class="back" href="index.html" aria-label="العودة للخلف">←</a>
+  <div class="brand" dir="rtl">مساعد المنصة</div>
+  <span aria-hidden="true"></span>
 </header>
-<section class="hero">
-  <div class="falcon" aria-label="الصقر الذهبي"><svg viewBox="0 0 120 90" role="img" aria-hidden="true"><path d="M8 28 43 38 57 12 68 34 112 17 91 48 111 55 75 61 57 83 43 61 12 55 35 46Z" fill="none" stroke="#f0d38c" stroke-width="3.5" stroke-linejoin="round"/><path d="m43 38 17 9 8-13 7 19-18 15-14-14-18-8 18-8Zm25-4 20-8-13 20-12 7" fill="#d6ad58" stroke="#f3d58d" stroke-width="1.8" stroke-linejoin="round"/><circle cx="79" cy="39" r="2.8" fill="#fff0bf"/></svg></div>
-  <h1>مساعدك الذكي من وسام العمري AI</h1>
-  <div class="subtitle">تفضل، أنا مساعدك اليوم. أنا الذكاء الاصطناعي الرسمي لمنصة WISSAM AL-OMARI AI، وسأساعدك في أسئلتك ومهامك باللغة التي تفضلها.</div>
-  <div id="connection"><span class="dot"></span><span id="statusText">جارٍ فحص اتصال الذكاء الاصطناعي…</span></div>
-</section>
+
 <main id="messages" class="chat" aria-live="polite">
   <div class="msg assistant"><div class="meta">وسام العمري AI · WISSAM AL-OMARI AI</div>تفضل، أنا مساعدك اليوم. أنا الذكاء الاصطناعي لمنصة WISSAM AL-OMARI AI. كيف أستطيع مساعدتك؟</div>
 </main>
@@ -161,32 +152,6 @@ document.getElementById("attachment").addEventListener("change",event=>{const fi
 document.querySelectorAll("[data-sticker]").forEach(button=>button.addEventListener("click",()=>{promptBox.value=(promptBox.value+" "+button.dataset.sticker).trim();promptBox.focus();}));
 document.querySelectorAll("[data-prompt]").forEach(button=>button.addEventListener("click",()=>{promptBox.value=button.dataset.prompt;promptBox.focus();}));
 
-const menuTrigger=document.getElementById("menuTrigger");
-const chatMenu=document.getElementById("chatMenu");
-menuTrigger.addEventListener("click",()=>{chatMenu.hidden=!chatMenu.hidden;menuTrigger.setAttribute("aria-expanded",String(!chatMenu.hidden));});
-document.addEventListener("click",event=>{if(!event.target.closest(".header-actions")){chatMenu.hidden=true;menuTrigger.setAttribute("aria-expanded","false");}});
-function openInfoDialog(title,description,withForm=false){
- const backdrop=document.createElement("div");backdrop.className="dialog-backdrop";
- const dialog=document.createElement("section");dialog.className="dialog";dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");
- const heading=document.createElement("h2");heading.textContent=title;dialog.appendChild(heading);
- const paragraph=document.createElement("p");paragraph.textContent=description;dialog.appendChild(paragraph);
- let field=null;
- if(withForm){field=document.createElement("textarea");field.placeholder="اكتب رسالتك هنا…";field.maxLength=3000;dialog.appendChild(field);}
- const actions=document.createElement("div");actions.className="dialog-actions";
- const close=document.createElement("button");close.textContent="إغلاق";close.onclick=()=>backdrop.remove();actions.appendChild(close);
- if(withForm){const copy=document.createElement("button");copy.className="primary";copy.textContent="نسخ الرسالة";copy.onclick=()=>{if(!field.value.trim()){field.focus();return;}navigator.clipboard?.writeText(field.value).then(()=>{copy.textContent="تم النسخ";}).catch(()=>{field.select();});};actions.appendChild(copy);}
- dialog.appendChild(actions);backdrop.appendChild(dialog);document.body.appendChild(backdrop);(field||close).focus();backdrop.addEventListener("click",e=>{if(e.target===backdrop)backdrop.remove();});
-}
-chatMenu.addEventListener("click",event=>{
- const action=event.target.closest("button")?.dataset.action;if(!action)return;chatMenu.hidden=true;
- if(action==="contact")openInfoDialog("التواصل مع مالك المنصة","يمكنك كتابة رسالتك للمالك ونسخها لإرسالها عبر قناة التواصل الرسمية عند توفيرها. لم يتم ربط قناة الإرسال بعد.",true);
- if(action==="report")openInfoDialog("الإبلاغ عن مشكلة","صف المشكلة دون مشاركة كلمات مرور أو بيانات حساسة. نموذج البلاغ ظاهر حالياً كواجهة أولية، وسيتم ربط حفظ البلاغات بلوحة المالك لاحقاً.",true);
- if(action==="privacy")openInfoDialog("الخصوصية وأمان المحادثة","لا ترسل كلمات المرور أو مفاتيح API أو معلومات الدفع. ستُضاف سياسة الخصوصية التفصيلية وآلية إدارة البيانات قبل فتح الخدمة للجمهور.");
- if(action==="about")openInfoDialog("عن مساعد WISSAM AL-OMARI AI","أنا المساعد الذكي الرسمي لمنصة WISSAM AL-OMARI AI. أساعد في الأسئلة والكتابة والتعلّم والبرمجة ضمن الخدمات المفعّلة. لا أنفذ إجراءات إدارية أو أدّعي صلاحيات غير متاحة.");
- if(action==="copy-chat"){const transcript=[...messages.querySelectorAll(".msg")].map(node=>node.innerText).join("\\n\\n");if(navigator.clipboard?.writeText){navigator.clipboard.writeText(transcript).then(()=>openInfoDialog("تم نسخ المحادثة","أصبحت نسخة نصية من المحادثة جاهزة للصق." )).catch(()=>openInfoDialog("تعذر النسخ","تحقق من إذن الحافظة في المتصفح."));}else{openInfoDialog("النسخ غير متاح","المتصفح الحالي لا يتيح الوصول إلى الحافظة.");}}
- if(action==="clear-chat"){if(confirm("هل تريد مسح المحادثة الظاهرة وسجلها المؤقت من هذه الصفحة؟")){history.length=0;messages.innerHTML='<div class="msg assistant"><div class="meta">WISSAM AL-OMARI AI · مساعد المنصة</div>تفضل، أنا مساعدك اليوم. كيف أستطيع مساعدتك؟</div>';statusText.textContent="بدأت محادثة جديدة";}}
-
-});
 function addMessage(role,text){
  const item=document.createElement("div");
  item.className="msg "+(role==="user"?"user":"assistant");
