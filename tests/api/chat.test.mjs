@@ -63,6 +63,8 @@ test("GET reports whether the AI binding is configured without running a model",
   let calls = 0;
   const response = await onRequestGet({ env: { CHAT_ENABLED: "true", AI: { run: async () => { calls += 1; } } } });
   assert.equal(response.status, 200);
+  assert.equal(response.headers.get("Referrer-Policy"), "no-referrer");
+  assert.equal(response.headers.get("X-Frame-Options"), "DENY");
   assert.deepEqual(await responseJson(response), {
     status: "needs_configuration",
     aiBindingConfigured: true,
@@ -107,6 +109,8 @@ test("OPTIONS responds without invoking Workers AI", async () => {
   const response = await onRequestOptions();
   assert.equal(response.status, 204);
   assert.match(response.headers.get("Allow"), /POST/);
+  assert.equal(response.headers.get("Referrer-Policy"), "no-referrer");
+  assert.equal(response.headers.get("X-Frame-Options"), "DENY");
 });
 
 test("POST rejects a cross-origin browser request", async () => {
