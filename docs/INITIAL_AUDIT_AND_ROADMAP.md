@@ -77,3 +77,18 @@ Continue manual/source-level accessibility review of all clickable cards and res
 - The branch comparison currently reports `development/phase-1-foundation` as 44 commits ahead and 25 behind `main`; do not merge or rebase automatically.
 - `main` advanced independently to commit `c39fa1dcc5775ff34fca74db09c9efebfa70d67e` during this run, adding a Cloudflare readiness audit. This run did not modify `main`.
 - The main line documents a different, disabled-by-default OpenAI integration, while this development branch retains the requested Workers AI implementation. Resolve the provider choice explicitly before any future integration; no cross-branch synchronization was attempted.
+
+
+## Progress update — 2026-12-02
+
+- Re-checked repository metadata, the development branch head, recent repository history, and the branch comparison before editing. The verified development head at the start of this run was `a798ae04f0b539251efbfc31b284a10a93c1b27c`; the branch remains intentionally divergent from `main`.
+- Re-read `chat.html`, `functions/api/chat.js`, `wrangler.toml`, `docs/AI_CHAT_SETUP.md`, the API tests, the chat UI tests, the homepage accessibility tests, the deployment-safety tests, and the project README/roadmap.
+- Bounded the browser's in-memory conversation history to the most recent 12 messages, matching the API request window. This prevents unbounded growth during a long open session while retaining the existing message context limit.
+- Added one chat UI regression test for the bounded history behavior. The source inventory is now 40 tests: 26 API, 5 chat UI, 5 homepage accessibility, and 4 deployment-safety checks.
+- Updated the README and chat setup guide so their test inventories agree with the actual test files.
+- Verified by re-fetching the branch files that the history helper and new test are present. The tests were not executed in this run because a local checkout/runtime was not available; no passing test result is claimed, and no GitHub Actions run was found for the inspected branch head.
+- `CHAT_ENABLED` remains `false`; no Workers AI binding was added, no model or `AI.run` was invoked, and no Cloudflare account setting, preview, deployment, secret, payment, or production branch was touched.
+
+### Next independent safe work
+
+Continue keyboard-accessibility improvements for the homepage's clickable service cards and add source-level regression coverage. Keep all Cloudflare account controls, user authentication, AI binding activation, cost-bearing tests, branch synchronization, and production release blocked pending explicit owner approval.
