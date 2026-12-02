@@ -79,6 +79,35 @@ body{background-image:linear-gradient(90deg,rgba(3,3,3,.30),rgba(3,3,3,.48)),url
 .user{background:linear-gradient(135deg,rgba(83,58,25,.94),rgba(29,21,13,.96));border-color:#d0a85d}
 @media(max-width:560px){body{background-attachment:scroll}.hero .falcon{width:76px;height:76px}}
 
+
+/* Expanded conversation workspace: desktop and mobile */
+.shell{width:100%;max-width:1560px;min-height:100vh;padding:10px clamp(10px,2vw,28px)}
+.hero{padding:10px 12px 8px}
+.hero .falcon{width:68px;height:68px}
+.hero h1{margin:5px 0;font-size:clamp(19px,3vw,26px)}
+.subtitle{font-size:12px;line-height:1.55}
+.chat{flex:1 0 auto;width:100%;height:70vh;min-height:520px;max-height:none;margin-top:8px;padding:clamp(14px,2vw,26px);overflow-y:auto;overscroll-behavior:contain}
+.composer{width:100%;margin-top:9px}
+#prompt{min-height:76px;max-height:220px}
+@media(max-width:560px){
+ .shell{width:100%;min-height:100svh;padding:6px}
+ header{padding:9px 10px}
+ .hero{padding:5px 4px}
+ .hero .falcon{width:54px;height:54px;padding:8px}
+ .hero h1{font-size:18px;margin:3px 0}
+ .subtitle{font-size:11px;line-height:1.4}
+ #connection{margin-top:5px;padding:5px 9px}
+ .quick-prompts{padding:6px 1px 2px;margin:5px 0;gap:6px}
+ .chat{height:70svh;min-height:440px;max-height:none;padding:12px;margin-top:5px}
+ .msg{max-width:96%;font-size:14px;line-height:1.75}
+ .sticker-row{margin:6px 0 0;padding:6px;gap:5px}
+ .sticker-row .sticker{min-width:36px;height:36px;font-size:19px}
+ .composer{margin-top:7px;padding:7px;gap:6px}
+ #prompt{min-height:68px;max-height:180px;padding:11px}
+ #send{padding:0 13px}
+ .note{padding:6px 4px;font-size:10px}
+}
+
 </style>
 </head>
 <body>
