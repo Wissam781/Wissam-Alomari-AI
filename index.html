@@ -198,35 +198,35 @@ button{cursor:pointer}
    <span>YOUR AI TEAM</span>
   </div>
   <section class="grid">
-   <div class="card" onclick="showSection('Wissam Cyber')">
+   <div class="card" role="button" tabindex="0" onclick="showSection('Wissam Cyber')">
     <div class="symbol">⌘</div><h3>Wissam Cyber</h3>
     <p>الأمن السيبراني والحماية الرقمية.</p>
    </div>
-   <div class="card" onclick="showSection('Wissam Coder')">
+   <div class="card" role="button" tabindex="0" onclick="showSection('Wissam Coder')">
     <div class="symbol">⌨</div><h3>Wissam Coder</h3>
     <p>البرمجة وصناعة التطبيقات.</p>
    </div>
-   <div class="card" onclick="showSection('Wissam Creator')">
+   <div class="card" role="button" tabindex="0" onclick="showSection('Wissam Creator')">
     <div class="symbol">✎</div><h3>Wissam Creator</h3>
     <p>الكتابة وصناعة المحتوى.</p>
    </div>
-   <div class="card" onclick="showSection('Wissam Designer')">
+   <div class="card" role="button" tabindex="0" onclick="showSection('Wissam Designer')">
     <div class="symbol">✧</div><h3>Wissam Designer</h3>
     <p>التصميم والأفكار البصرية.</p>
    </div>
-   <div class="card" onclick="showSection('Wissam Teacher')">
+   <div class="card" role="button" tabindex="0" onclick="showSection('Wissam Teacher')">
     <div class="symbol">◇</div><h3>Wissam Teacher</h3>
     <p>التعليم والتدريب والتطوير.</p>
    </div>
-   <div class="card" onclick="showSection('Wissam Researcher')">
+   <div class="card" role="button" tabindex="0" onclick="showSection('Wissam Researcher')">
     <div class="symbol">⌕</div><h3>Wissam Researcher</h3>
     <p>البحث والتحليل والمعلومات.</p>
    </div>
-   <div class="card" onclick="showSection('Wissam Business')">
+   <div class="card" role="button" tabindex="0" onclick="showSection('Wissam Business')">
     <div class="symbol">♜</div><h3>Wissam Business</h3>
     <p>الأعمال والتخطيط والإدارة.</p>
    </div>
-   <div class="card" onclick="showSection('WISSAM AI COMMANDER')">
+   <div class="card" role="button" tabindex="0" onclick="showSection('WISSAM AI COMMANDER')">
     <div class="symbol">♛</div><h3>AI Commander</h3>
     <p>القائد الذكي لإدارة المهام.</p>
    </div>
@@ -237,35 +237,35 @@ button{cursor:pointer}
    <span>EXPLORE SERVICES</span>
   </div>
   <section class="grid tools">
-   <div class="card" onclick="showSection('WISSAM HACKING LAB')">
+   <div class="card" role="button" tabindex="0" onclick="showSection('WISSAM HACKING LAB')">
     <div class="symbol">⌘</div><h3>WISSAM HACKING LAB</h3>
     <p>مختبر الأمن السيبراني والتدريب الأخلاقي.</p>
    </div>
-   <div class="card" onclick="showSection('WISSAM SOCIAL')">
+   <div class="card" role="button" tabindex="0" onclick="showSection('WISSAM SOCIAL')">
     <div class="symbol">◎</div><h3>WISSAM SOCIAL</h3>
     <p>مجتمعك الرقمي وغرف التواصل.</p>
    </div>
-   <div class="card" onclick="showSection('WISSAM CHAMPIONS')">
+   <div class="card" role="button" tabindex="0" onclick="showSection('WISSAM CHAMPIONS')">
     <div class="symbol">♛</div><h3>WISSAM CHAMPIONS</h3>
     <p>البطولات والتصنيفات والجوائز.</p>
    </div>
-   <div class="card" onclick="showSection('WISSAM AUTOPILOT AI')">
+   <div class="card" role="button" tabindex="0" onclick="showSection('WISSAM AUTOPILOT AI')">
     <div class="symbol">◈</div><h3>WISSAM AUTOPILOT</h3>
     <p>المساعد التلقائي الذكي.</p>
    </div>
-   <div class="card" onclick="showSection('مصنع التطبيقات')">
+   <div class="card" role="button" tabindex="0" onclick="showSection('مصنع التطبيقات')">
     <div class="symbol">▣</div><h3>APP FACTORY</h3>
     <p>إنشاء التطبيقات والبرامج.</p>
    </div>
-   <div class="card" onclick="showSection('IMAGE LAB')">
+   <div class="card" role="button" tabindex="0" onclick="showSection('IMAGE LAB')">
     <div class="symbol">▧</div><h3>IMAGE LAB</h3>
     <p>إنشاء الصور والتصميمات.</p>
    </div>
-   <div class="card" onclick="showSection('VIDEO PRO')">
+   <div class="card" role="button" tabindex="0" onclick="showSection('VIDEO PRO')">
     <div class="symbol">▷</div><h3>VIDEO PRO</h3>
     <p>إنتاج وتحرير الفيديو.</p>
    </div>
-   <div class="card" onclick="showSection('WISSAM CLOUD')">
+   <div class="card" role="button" tabindex="0" onclick="showSection('WISSAM CLOUD')">
     <div class="symbol">☁</div><h3>WISSAM CLOUD</h3>
     <p>الملفات والمشاريع والتخزين.</p>
    </div>
@@ -292,6 +292,17 @@ function toggleMenu(){
  const isOpen=sidebar.classList.toggle('open');
  document.querySelector('.mobile-menu').setAttribute('aria-expanded',String(isOpen));
 }
+
+// Give the non-link service cards native button keyboard behavior.
+document.querySelectorAll(".grid .card[role='button']").forEach(card=>{
+ card.addEventListener("keydown",event=>{
+  if(event.key==="Enter"||event.key===" "){
+   event.preventDefault();
+   card.click();
+  }
+ });
+});
+
 function showSection(name){
  alert('قسم '+name+' قيد التطوير. سيتم ربطه في المراحل القادمة.');
 }
