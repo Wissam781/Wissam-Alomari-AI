@@ -184,7 +184,7 @@ body{height:100dvh}
   <textarea id="prompt" maxlength="4000" rows="2" placeholder="اكتب رسالتك هنا…" required></textarea>
   <div class="composer-tools">
     <button id="emojiToggle" class="tool-btn" type="button" aria-label="فتح الإيموجي والملصقات" aria-expanded="false">😊</button>
-    <button id="voiceToggle" class="tool-btn" type="button" aria-label="بدء المحادثة الصوتية" aria-pressed="false">🎙️</button>
+    <button id="voiceToggle" class="tool-btn" type="button" aria-label="بدء محادثة صوتية مع الذكاء الاصطناعي" aria-pressed="false">🎧</button>
     <button id="send" type="submit">إرسال</button>
   </div>
 </form>
@@ -207,8 +207,48 @@ emojiToggle.addEventListener("click",()=>{const opening=emojiPanel.hidden;emojiP
 document.getElementById("emojiGrid").addEventListener("click",event=>{const button=event.target.closest("[data-emoji]");if(!button)return;const start=promptBox.selectionStart,end=promptBox.selectionEnd;promptBox.setRangeText(button.dataset.emoji,start,end,"end");promptBox.focus();});
 document.addEventListener("click",event=>{if(!emojiPanel.contains(event.target)&&!emojiToggle.contains(event.target)){emojiPanel.hidden=true;emojiToggle.setAttribute("aria-expanded","false");}});
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(SpeechRecognition){recognition=new SpeechRecognition();recognition.lang="ar";recognition.interimResults=false;recognition.continuous=false;recognition.onresult=event=>{const spoken=event.results?.[0]?.[0]?.transcript?.trim();if(spoken){promptBox.value=(promptBox.value+" "+spoken).trim();sendMessage(spoken);}};recognition.onend=()=>{voiceToggle.setAttribute("aria-pressed","false");voiceToggle.textContent="🎙️";};recognition.onerror=()=>{voiceToggle.setAttribute("aria-pressed","false");voiceToggle.textContent="🎙️";};}
-voiceToggle.addEventListener("click",()=>{if(!recognition){addMessage("assistant","ميزة الإدخال الصوتي غير مدعومة في هذا المتصفح. جرّب متصفحاً يدعم التعرف على الكلام.");return;}try{if(voiceToggle.getAttribute("aria-pressed")==="true"){recognition.stop();voiceMode=false;}else{voiceMode=true;recognition.start();voiceToggle.setAttribute("aria-pressed","true");voiceToggle.textContent="⏹️";}}catch(error){addMessage("assistant","تعذر بدء الميكروفون. تأكد من السماح باستخدام الميكروفون للموقع.");}});
+function updateVoiceButton(active){
+ voiceToggle.setAttribute("aria-pressed",String(active));
+ voiceToggle.textContent=active?"⏹️":"🎧";
+ voiceToggle.setAttribute("aria-label",active?"إنهاء المحادثة الصوتية":"بدء محادثة صوتية مع الذكاء الاصطناعي");
+}
+function startVoiceListening(){
+ if(!recognition||!voiceMode)return;
+ try{recognition.start();}catch(error){}
+}
+if(SpeechRecognition){
+ recognition=new SpeechRecognition();
+ recognition.lang="ar";
+ recognition.interimResults=false;
+ recognition.continuous=false;
+ recognition.onresult=event=>{
+  const spoken=event.results?.[0]?.[0]?.transcript?.trim();
+  if(spoken&&voiceMode){
+   recognition.stop();
+   sendMessage(spoken);
+  }
+ };
+ recognition.onend=()=>{if(voiceMode&&!(window.speechSynthesis&&window.speechSynthesis.speaking)){setTimeout(startVoiceListening,450);}else if(!voiceMode){updateVoiceButton(false);}};
+ recognition.onerror=event=>{
+  if(event.error==="not-allowed"||event.error==="service-not-allowed"){
+   voiceMode=false;updateVoiceButton(false);
+   addMessage("assistant","يرجى السماح للمتصفح باستخدام الميكروفون لبدء المحادثة الصوتية.");
+  }
+ };
+}
+voiceToggle.addEventListener("click",()=>{
+ if(!recognition){addMessage("assistant","المحادثة الصوتية غير مدعومة في هذا المتصفح. افتح المنصة بمتصفح يدعم الميكروفون والتعرف على الكلام.");return;}
+ if(voiceMode){
+  voiceMode=false;
+  recognition.stop();
+  if("speechSynthesis" in window)window.speechSynthesis.cancel();
+  updateVoiceButton(false);
+  return;
+ }
+ voiceMode=true;
+ updateVoiceButton(true);
+ startVoiceListening();
+});
 document.querySelectorAll("[data-sticker]").forEach(button=>button.addEventListener("click",()=>{promptBox.value=(promptBox.value+" "+button.dataset.sticker).trim();promptBox.focus();}));
 document.querySelectorAll("[data-prompt]").forEach(button=>button.addEventListener("click",()=>{promptBox.value=button.dataset.prompt;promptBox.focus();}));
 
@@ -231,13 +271,24 @@ async function sendMessage(text){
   if(!response.ok)throw new Error(data.error||"تعذر الاتصال بالخادم.");
   const answer=typeof data.reply==="string"?data.reply:"لم يصل رد مفهوم من الخادم.";
   addMessage("assistant",answer);history.push({role:"assistant",content:answer});
-  if(voiceMode&&"speechSynthesis" in window){window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(answer);utterance.lang="ar";window.speechSynthesis.speak(utterance);}
+  if(voiceMode&&"speechSynthesis" in window){
+   window.speechSynthesis.cancel();
+   const utterance=new SpeechSynthesisUtterance(answer);
+   utterance.lang="ar";
+   utterance.onend=()=>{if(voiceMode)startVoiceListening();};
+   utterance.onerror=()=>{if(voiceMode)startVoiceListening();};
+   window.speechSynthesis.speak(utterance);
+  }
   if(statusText)statusText.textContent="تم استلام رد من الخادم";
  }catch(error){
   const message=error.message==="Failed to fetch"?"خدمة الذكاء الاصطناعي غير متصلة بهذا الموقع بعد. يلزم نشر واجهة الخادم على Cloudflare Pages وربط إعدادات API الآمنة.":error.message;
   addMessage("assistant",message);
   statusText.textContent="الخادم غير متصل حالياً";
- }finally{sendButton.disabled=false;sendButton.textContent="إرسال";promptBox.focus();}
+ }finally{
+  sendButton.disabled=false;sendButton.textContent="إرسال";
+  if(voiceMode&&!("speechSynthesis" in window))startVoiceListening();
+  promptBox.focus();
+ }
 }
 
 /* Keep the composer compact and grow it only while typing */
