@@ -72,3 +72,16 @@ Completed one independent frontend safety improvement: URL query text is now pre
 5. Approve the model usage budget and a single preview test before changing `CHAT_ENABLED` to `true` in Preview. Keep production closed until reviewed.
 
 The branch remains separate from `main`; no merge, rebase, or production release was made.
+
+
+## Follow-up review — 2026-12-02
+
+- The chat header now says this is a preview with the API disabled by default; it no longer labels the page as a private authenticated conversation.
+- The connection indicator is a polite live status region for screen readers.
+- Form submission now preserves the typed prompt if the challenge or service is not ready and ignores duplicate submits while a request is in progress.
+- The GET status now distinguishes a disabled chat from missing provider/challenge configuration. A configured provider and Turnstile challenge still do not establish user authentication or account-level protection.
+- The API rejects non-decimal `Content-Length` values before numeric conversion.
+- Added one API mock regression case and two static chat UI regression cases. The source inventory is 44 cases (27 API, 7 chat UI, 6 homepage accessibility, 4 deployment safety).
+- The test regular expressions in the chat UI suite were corrected to match actual source syntax. Tests were not executed in this run because the execution container could not resolve GitHub to obtain a local checkout. No passing test result is claimed.
+- No live Siteverify call, Workers AI call, Cloudflare setting, binding, secret, preview, or deployment was used.
+- Decision remains unchanged: keep `CHAT_ENABLED=false` and do not open the chat publicly until real authentication, account-level abuse controls, quotas, and cost limits are owner-configured and verified.
