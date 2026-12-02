@@ -283,7 +283,7 @@ async function sendMessage(text){
  }catch(error){
   const message=error.message==="Failed to fetch"?"خدمة الذكاء الاصطناعي غير متصلة بهذا الموقع بعد. يلزم نشر واجهة الخادم على Cloudflare Pages وربط إعدادات API الآمنة.":error.message;
   addMessage("assistant",message);
-  statusText.textContent="الخادم غير متصل حالياً";
+  if(statusText)statusText.textContent="الخادم غير متصل حالياً";
  }finally{
   sendButton.disabled=false;sendButton.textContent="إرسال";
   if(voiceMode&&!("speechSynthesis" in window))startVoiceListening();
