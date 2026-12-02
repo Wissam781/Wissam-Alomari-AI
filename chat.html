@@ -206,48 +206,96 @@ document.getElementById("attachment").addEventListener("change",event=>{const fi
 emojiToggle.addEventListener("click",()=>{const opening=emojiPanel.hidden;emojiPanel.hidden=!opening;emojiToggle.setAttribute("aria-expanded",String(opening));if(opening)document.querySelector("#emojiGrid button")?.focus();});
 document.getElementById("emojiGrid").addEventListener("click",event=>{const button=event.target.closest("[data-emoji]");if(!button)return;const start=promptBox.selectionStart,end=promptBox.selectionEnd;promptBox.setRangeText(button.dataset.emoji,start,end,"end");promptBox.focus();});
 document.addEventListener("click",event=>{if(!emojiPanel.contains(event.target)&&!emojiToggle.contains(event.target)){emojiPanel.hidden=true;emojiToggle.setAttribute("aria-expanded","false");}});
-const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+let voiceMode=false;
+let voicePeer=null;
+let voiceStream=null;
+let voiceChannel=null;
+let voiceAudio=null;
 function updateVoiceButton(active){
  voiceToggle.setAttribute("aria-pressed",String(active));
  voiceToggle.textContent=active?"⏹️":"🎧";
- voiceToggle.setAttribute("aria-label",active?"إنهاء المحادثة الصوتية":"بدء محادثة صوتية مع الذكاء الاصطناعي");
+ voiceToggle.setAttribute("aria-label",active?"إنهاء المكالمة الصوتية":"بدء مكالمة صوتية مع الذكاء الاصطناعي");
 }
-function startVoiceListening(){
- if(!recognition||!voiceMode)return;
- try{recognition.start();}catch(error){}
+function closeVoiceCall(){
+ voiceMode=false;
+ if(voiceChannel){try{voiceChannel.close();}catch(error){} voiceChannel=null;}
+ if(voicePeer){try{voicePeer.close();}catch(error){} voicePeer=null;}
+ if(voiceStream){voiceStream.getTracks().forEach(track=>track.stop());voiceStream=null;}
+ if(voiceAudio){voiceAudio.pause();voiceAudio.srcObject=null;voiceAudio.remove();voiceAudio=null;}
+ updateVoiceButton(false);
 }
-if(SpeechRecognition){
- recognition=new SpeechRecognition();
- recognition.lang="ar";
- recognition.interimResults=false;
- recognition.continuous=false;
- recognition.onresult=event=>{
-  const spoken=event.results?.[0]?.[0]?.transcript?.trim();
-  if(spoken&&voiceMode){
-   recognition.stop();
-   sendMessage(spoken);
-  }
- };
- recognition.onend=()=>{if(voiceMode&&!(window.speechSynthesis&&window.speechSynthesis.speaking)){setTimeout(startVoiceListening,450);}else if(!voiceMode){updateVoiceButton(false);}};
- recognition.onerror=event=>{
-  if(event.error==="not-allowed"||event.error==="service-not-allowed"){
-   voiceMode=false;updateVoiceButton(false);
-   addMessage("assistant","يرجى السماح للمتصفح باستخدام الميكروفون لبدء المحادثة الصوتية.");
-  }
- };
+function waitForIceGathering(peer){
+ if(peer.iceGatheringState==="complete")return Promise.resolve();
+ return new Promise(resolve=>{
+  const done=()=>{if(peer.iceGatheringState==="complete"){peer.removeEventListener("icegatheringstatechange",done);resolve();}};
+  peer.addEventListener("icegatheringstatechange",done);
+  setTimeout(()=>{peer.removeEventListener("icegatheringstatechange",done);resolve();},3500);
+ });
 }
-voiceToggle.addEventListener("click",()=>{
- if(!recognition){addMessage("assistant","المحادثة الصوتية غير مدعومة في هذا المتصفح. افتح المنصة بمتصفح يدعم الميكروفون والتعرف على الكلام.");return;}
- if(voiceMode){
-  voiceMode=false;
-  recognition.stop();
-  if("speechSynthesis" in window)window.speechSynthesis.cancel();
-  updateVoiceButton(false);
+async function startVoiceCall(){
+ if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){
+  addMessage("assistant","المتصفح الحالي لا يدعم المكالمات الصوتية. استخدم متصفحاً حديثاً واتصال HTTPS.");
   return;
  }
- voiceMode=true;
- updateVoiceButton(true);
- startVoiceListening();
+ voiceMode=true;updateVoiceButton(true);
+ voiceToggle.disabled=true;
+ try{
+  voiceStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  voicePeer=new RTCPeerConnection();
+  voiceAudio=document.createElement("audio");
+  voiceAudio.autoplay=true;voiceAudio.playsInline=true;voiceAudio.setAttribute("aria-label","صوت مساعد المنصة");
+  document.body.appendChild(voiceAudio);
+  voicePeer.ontrack=event=>{
+   voiceAudio.srcObject=event.streams[0];
+   voiceAudio.play().catch(()=>addMessage("assistant","إذا لم تسمع الصوت، اضغط تشغيل الصوت في مشغل المتصفح."));
+  };
+  voiceStream.getTracks().forEach(track=>voicePeer.addTrack(track,voiceStream));
+  voiceChannel=voicePeer.createDataChannel("oai-events");
+  voiceChannel.addEventListener("message",event=>{
+   let data;try{data=JSON.parse(event.data);}catch(error){return;}
+   if(data.type==="conversation.item.input_audio_transcription.completed"&&data.transcript){
+    addMessage("user",data.transcript);history.push({role:"user",content:data.transcript});
+   }
+   if((data.type==="response.output_audio_transcript.done"||data.type==="response.audio_transcript.done")&&data.transcript){
+    addMessage("assistant",data.transcript);history.push({role:"assistant",content:data.transcript});
+   }
+   if(data.type==="error"){
+    const message=data.error?.message||"حدث خطأ أثناء المكالمة الصوتية.";
+    addMessage("assistant",message);
+   }
+  });
+  voicePeer.onconnectionstatechange=()=>{
+   if(voicePeer&&["failed","closed"].includes(voicePeer.connectionState)&&voiceMode){
+    addMessage("assistant","انقطع اتصال المكالمة الصوتية.");
+    closeVoiceCall();
+   }
+  };
+  const offer=await voicePeer.createOffer();
+  await voicePeer.setLocalDescription(offer);
+  await waitForIceGathering(voicePeer);
+  const payload=new FormData();
+  payload.set("sdp",voicePeer.localDescription.sdp);
+  payload.set("context",JSON.stringify(history.slice(-8).map(item=>({role:item.role,content:String(item.content).slice(0,600)}))));
+  const response=await fetch("/api/voice-session",{method:"POST",body:payload,cache:"no-store"});
+  if(!response.ok){
+   const data=await response.json().catch(()=>({}));
+   throw new Error(data.error||"تعذر بدء المكالمة. تأكد من نشر خادم الصوت وتفعيل الخدمة بأمان.");
+  }
+  const answer=await response.text();
+  if(!answer.startsWith("v=0"))throw new Error("لم يصل رد اتصال صوتي صالح من الخادم.");
+  await voicePeer.setRemoteDescription({type:"answer",sdp:answer});
+  addMessage("assistant","تم بدء المكالمة الصوتية. تحدث الآن، ويمكنك إنهاؤها بالضغط على زر الإنهاء.");
+ }catch(error){
+  const message=error.name==="NotAllowedError"?"لم تسمح للمنصة باستخدام الميكروفون. فعّل إذن الميكروفون ثم حاول مجدداً.":error.message;
+  addMessage("assistant",message);
+  closeVoiceCall();
+ }finally{
+  voiceToggle.disabled=false;
+ }
+}
+voiceToggle.addEventListener("click",()=>{
+ if(voiceMode){closeVoiceCall();return;}
+ startVoiceCall();
 });
 document.querySelectorAll("[data-sticker]").forEach(button=>button.addEventListener("click",()=>{promptBox.value=(promptBox.value+" "+button.dataset.sticker).trim();promptBox.focus();}));
 document.querySelectorAll("[data-prompt]").forEach(button=>button.addEventListener("click",()=>{promptBox.value=button.dataset.prompt;promptBox.focus();}));
@@ -283,7 +331,7 @@ async function sendMessage(text){
  }catch(error){
   const message=error.message==="Failed to fetch"?"خدمة الذكاء الاصطناعي غير متصلة بهذا الموقع بعد. يلزم نشر واجهة الخادم على Cloudflare Pages وربط إعدادات API الآمنة.":error.message;
   addMessage("assistant",message);
-  statusText.textContent="الخادم غير متصل حالياً";
+  if(statusText)statusText.textContent="الخادم غير متصل حالياً";
  }finally{
   sendButton.disabled=false;sendButton.textContent="إرسال";
   if(voiceMode&&!("speechSynthesis" in window))startVoiceListening();
@@ -310,12 +358,12 @@ async function checkBackendStatus(){
   const data=await response.json().catch(()=>({}));
   if(!response.ok||data.status!=="ok")throw new Error("health endpoint unavailable");
   if(data.ai_enabled===true){
-   statusText.textContent="الخادم متصل — الذكاء الاصطناعي مفعّل";
+   if(statusText)statusText.textContent="الخادم متصل — الذكاء الاصطناعي مفعّل";
   }else{
-   statusText.textContent="الخادم متصل — تشغيل الذكاء الاصطناعي متوقف لحماية الرصيد";
+   if(statusText)statusText.textContent="الخادم متصل — تشغيل الذكاء الاصطناعي متوقف لحماية الرصيد";
   }
  }catch{
-  statusText.textContent="لم يتم الوصول إلى خادم Cloudflare Pages بعد";
+  if(statusText)statusText.textContent="لم يتم الوصول إلى خادم Cloudflare Pages بعد";
  }
 }
 checkBackendStatus();
