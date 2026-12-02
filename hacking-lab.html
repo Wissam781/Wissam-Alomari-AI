@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050505">
+<meta name="description" content="WISSAM HACKING LAB — مختبر تعليمي للأمن السيبراني والاختبار الأخلاقي في بيئات آمنة ومصرح بها.">
+<title>WISSAM HACKING LAB | وسام العمري AI</title>
+<style>
+:root{--bg:#050505;--panel:#111;--panel2:#17130d;--gold:#d8b365;--gold2:#f3dda7;--line:#594522;--muted:#b5aa95;--green:#9bd3a1;--red:#e0a09a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -12%,#30220d,transparent 42%),#050505;color:#f7f2e7;font-family:Tahoma,Arial,sans-serif}a{color:inherit;text-decoration:none}button,input,textarea{font:inherit}
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px max(16px,calc((100vw - 1200px)/2));background:#090909ed;border-bottom:1px solid #765a2b;backdrop-filter:blur(12px)}
+.brand{font-weight:900;color:var(--gold2);font-size:16px}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:1.5px;margin-top:4px}.back{border:1px solid var(--line);border-radius:9px;padding:9px 12px;color:var(--gold2);font-size:12px}
+.wrap{max-width:1200px;margin:auto;padding:22px}.hero{text-align:center;padding:34px 12px 24px}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:2px}.hero h1{font-size:clamp(28px,5vw,46px);color:var(--gold2);margin:12px 0}.hero p{max-width:760px;margin:auto;color:#c7b99f;font-size:13px;line-height:2}
+.notice{margin:8px 0 20px;padding:13px 16px;border:1px solid #765a2b;border-radius:12px;background:#171108;color:#e5d3a8;font-size:12px;line-height:1.9}
+.toolbar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin:18px 0}.switches{display:flex;gap:8px;flex-wrap:wrap}.switch{border:1px solid var(--line);border-radius:10px;background:#111;color:#d9c69b;padding:10px 14px;cursor:pointer}.switch[aria-pressed=true]{background:linear-gradient(120deg,#9b6d26,#ecd18e);color:#171006;border-color:#f1d99c;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.panel{background:linear-gradient(145deg,#19150f,#0c0c0c 72%);border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 12px 28px #0007}.panel h2{font-size:17px;color:var(--gold2);margin:0 0 8px}.panel p,.panel li{font-size:12px;color:#c2b69e;line-height:1.9}.panel ul{padding-right:20px;margin:8px 0}.tag{display:inline-block;border:1px solid #6a532b;border-radius:20px;color:#e9d39e;font-size:10px;padding:5px 9px;margin:0 0 10px}
+.tool{margin-top:12px;padding:13px;border:1px solid #3f321d;border-radius:11px;background:#0b0b0b}.tool label{display:block;color:#e6d4a7;font-size:12px;margin-bottom:8px}.tool input,.tool textarea{width:100%;background:#050505;color:#fff;border:1px solid #594522;border-radius:8px;padding:11px;outline:none}.tool input:focus,.tool textarea:focus{border-color:var(--gold)}.tool button,.action{border:1px solid #8a672f;border-radius:9px;padding:9px 13px;background:#241b0c;color:var(--gold2);cursor:pointer;margin-top:9px}.result{font-size:12px;line-height:1.9;color:#d6c69f;white-space:pre-wrap;margin-top:10px}.good{color:var(--green)}.warn{color:#f0ce8d}.bad{color:var(--red)}
+.lesson{border-top:1px solid #302718;padding:12px 0}.lesson:first-of-type{border-top:0}.lesson b{color:#f0dcae;font-size:13px}.lesson small{display:block;color:#a99e89;font-size:11px;line-height:1.8;margin-top:5px}
+.terminal{direction:ltr;text-align:left;background:#050505;border:1px solid #40321c;border-radius:10px;padding:13px;color:#c9e0bd;font:12px/2.1 ui-monospace,monospace;overflow:auto}.terminal code{display:block;white-space:pre}
+.quiz-options{display:grid;gap:7px;margin-top:10px}.quiz-options button{text-align:right;border:1px solid #594522;border-radius:8px;background:#0d0d0d;color:#e5d5b4;padding:10px;cursor:pointer}.quiz-options button:hover{border-color:var(--gold)}
+footer{text-align:center;color:#8f836e;border-top:1px solid #302718;margin-top:24px;padding:18px;font-size:10px;line-height:2}
+[hidden]{display:none!important}
+@media(max-width:760px){.wrap{padding:13px}.grid{grid-template-columns:1fr}.hero{padding-top:25px}header{padding:11px 13px}.brand{font-size:13px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="index.html"><span lang="ar" dir="rtl">وسام العمري AI</span><small>WISSAM AL-OMARI AI</small></a><a class="back" href="index.html">العودة إلى المنصة ←</a></header>
+<main class="wrap">
+<section class="hero"><div class="eyebrow">LEARN · PRACTICE · DEFEND</div><h1>WISSAM HACKING LAB</h1><p>مختبر تعليمي لتعلّم الأمن السيبراني من الأساسيات إلى المستوى المتقدم، مع مسارين للتدريب: أدوات آمنة داخل المتصفح، وبيئة Termux / Kali على أجهزتك أو مختبرات تملك تصريحاً لاختبارها.</p></section>
+<div class="notice"><b>قواعد المختبر:</b> جميع التدريبات هنا تعليمية ومحلية أو محاكاة. لا تختبر مواقع أو شبكات أو حسابات الآخرين، ولا تستخدم الأدوات إلا على أجهزتك أو ضمن تصريح واضح. هذه النسخة لا تنفّذ فحصاً على الإنترنت ولا ترسل بياناتك إلى خادم.</div>
+<div class="toolbar">
+ <div class="switches" aria-label="اختيار المستوى"><button class="switch" id="beginner" aria-pressed="true">المستوى المبتدئ</button><button class="switch" id="expert" aria-pressed="false">المستوى المتقدم</button></div>
+ <div class="switches" aria-label="بيئة التدريب"><button class="switch" id="browser" aria-pressed="true">مختبر المتصفح</button><button class="switch" id="terminalMode" aria-pressed="false">Termux / Kali</button></div>
+</div>
+<section class="grid">
+ <article class="panel" id="pathPanel"><span class="tag" id="levelTag">مسار البداية</span><h2 id="pathTitle">ابدأ بحماية نفسك</h2><p id="pathIntro">تعلّم كيف تحمي حساباتك وأجهزتك، ثم انتقل إلى تحليل المخاطر والتدريب العملي.</p><div id="lessons">
+  <div class="lesson"><b>1. أساسيات الأمن الرقمي</b><small>السرية والسلامة والتوافر، التحديثات، النسخ الاحتياطية، وتقليل الصلاحيات.</small></div>
+  <div class="lesson"><b>2. كلمات المرور والمصادقة</b><small>استخدم كلمة مرور فريدة لكل خدمة، ومدير كلمات مرور، ومصادقة متعددة العوامل.</small></div>
+  <div class="lesson"><b>3. اكتشاف التصيّد</b><small>افحص اسم النطاق والمرسل والطلب المستعجل قبل فتح الروابط أو المرفقات.</small></div>
+ </div></article>
+ <article class="panel" id="environmentPanel"><span class="tag" id="envTag">تدريب محلي داخل الصفحة</span><h2 id="envTitle">أدوات المتصفح التعليمية</h2><p id="envIntro">جرّب الأدوات التالية. تتم المعالجة على جهازك فقط ولا يتم حفظ ما تكتبه.</p>
+  <div class="tool" id="passwordTool"><label for="passwordInput">مقياس قوة كلمة المرور — لا تكتب كلمة مرورك الحقيقية</label><input id="passwordInput" type="password" autocomplete="off" placeholder="اكتب مثالاً تجريبياً فقط"><div class="result" id="passwordResult" aria-live="polite">أدخل مثالاً غير مستخدم لعرض التقييم.</div></div>
+  <div class="tool" id="urlTool"><label for="urlInput">فحص مؤشرات رابط مشبوه — تحليل محلي فقط</label><input id="urlInput" type="text" placeholder="مثال: http://secure-login.example.test"><button id="checkUrl" type="button">حلّل الرابط</button><div class="result" id="urlResult" aria-live="polite">لن يتم فتح الرابط أو الاتصال به.</div></div>
+ </article>
+ <article class="panel" id="practicePanel"><span class="tag">اختبار سريع</span><h2>هل تستطيع اكتشاف التصيّد؟</h2><p>وصلتك رسالة تطلب تحديث بيانات حسابك خلال عشر دقائق عبر رابط مختصر. ما التصرف الأكثر أماناً؟</p><div class="quiz-options" id="quizOptions"><button data-correct="false">أفتح الرابط بسرعة حتى لا يتوقف الحساب.</button><button data-correct="true">أتجاهل الرابط وأدخل إلى الموقع الرسمي بنفسي للتحقق.</button><button data-correct="false">أرسل كلمة المرور للمرسل ليتأكد من هويتي.</button></div><div class="result" id="quizResult" aria-live="polite">اختر إجابة لعرض التفسير.</div></article>
+ <article class="panel" id="terminalPanel" hidden><span class="tag">بيئة جهازك — أوامر قراءة آمنة</span><h2>بداية Termux / Kali</h2><p>نفّذ الأوامر على جهازك أنت فقط. هذه الأوامر تعرض معلومات محلية ولا تستهدف أي جهاز خارجي.</p><div class="terminal"><code>whoami
+pwd
+uname -a
+ip addr
+ss -tuln</code></div><ul><li><b>whoami</b>: يعرض اسم المستخدم الحالي.</li><li><b>pwd</b>: يعرض مجلد العمل الحالي.</li><li><b>uname -a</b>: يعرض معلومات النظام والنواة.</li><li><b>ip addr</b>: يعرض واجهات الشبكة المحلية.</li><li><b>ss -tuln</b>: يعرض منافذ الاستماع المحلية.</li></ul><p>لا تستخدم أوامر الفحص أو المسح على شبكات عامة أو أجهزة لا تملكها.</p></article>
+ <article class="panel" id="expertPanel" hidden><span class="tag">المستوى المتقدم</span><h2>مسار المحلل الأمني</h2><p>بعد إتقان الأساسيات، تدرب على قراءة الأدلة وتحديد الأثر ثم كتابة توصية إصلاح قابلة للتحقق.</p><div class="lesson"><b>تحليل سجلات الدخول</b><small>ابحث عن محاولات متكررة، أوقات غير معتادة، وعناوين مصدر غير مألوفة في سجلات تدريبية مصطنعة.</small></div><div class="lesson"><b>مراجعة إعدادات الويب</b><small>افهم دور HTTPS وContent-Security-Policy وX-Content-Type-Options وStrict-Transport-Security.</small></div><div class="lesson"><b>إدارة الثغرات</b><small>رتّب النتائج حسب الأثر وإمكانية الاستغلال، ثم وثّق خطوات الإصلاح وإعادة الاختبار في نطاق مصرح.</small></div><div class="tool"><label for="logInput">تحليل سجل تدريبي مصطنع (لا تلصق سجلات حقيقية أو بيانات شخصية)</label><textarea id="logInput" rows="4" placeholder="مثال تدريبي: 2026-12-01 10:02 login failed user=test"></textarea><button id="analyzeLog" type="button">حلّل النص التدريبي</button><div class="result" id="logResult" aria-live="polite">سيتم تصنيف مؤشرات عامة داخل النص فقط.</div></div></article>
+</section>
+<div class="notice" style="margin-top:18px"><b>ما هو جاهز الآن؟</b> صفحة المختبر، مسارات التعلم، تبديل المستويات والبيئات، مقياس كلمات المرور، محلل مؤشرات الروابط، والاختبار التفاعلي تعمل داخل المتصفح. أما الحسابات، حفظ تقدمك بين الأجهزة، الدروس المرئية، تشغيل Kali داخل الموقع، وأي فحص شبكي حقيقي فتحتاج خادماً وقاعدة بيانات وخدمات إضافية، لذلك لم أدّعِ أنها متصلة.</div>
+</main>
+<footer>WISSAM HACKING LAB · جزء من WISSAM AL-OMARI AI<br>التعلم المسؤول يبدأ بتصريح واضح ويحترم خصوصية الآخرين.</footer>
+<script>
+const $=id=>document.getElementById(id);
+let level="beginner",environment="browser";
+function setMode(nextLevel=level,nextEnvironment=environment){
+ level=nextLevel;environment=nextEnvironment;
+ $("beginner").setAttribute("aria-pressed",String(level==="beginner"));
+ $("expert").setAttribute("aria-pressed",String(level==="expert"));
+ $("browser").setAttribute("aria-pressed",String(environment==="browser"));
+ $("terminalMode").setAttribute("aria-pressed",String(environment==="terminal"));
+ $("levelTag").textContent=level==="beginner"?"مسار البداية":"مسار المحلل الأمني";
+ $("pathTitle").textContent=level==="beginner"?"ابدأ بحماية نفسك":"حلّل الأدلة وأصلح المخاطر";
+ $("pathIntro").textContent=level==="beginner"?"تعلّم كيف تحمي حساباتك وأجهزتك، ثم انتقل إلى تحليل المخاطر والتدريب العملي.":"تدرّب على جمع الأدلة وتحليلها وتحديد الأولوية وكتابة توصيات إصلاح قابلة للتحقق ضمن نطاق مصرح.";
+ $("lessons").innerHTML=level==="beginner"
+ ?'<div class="lesson"><b>1. أساسيات الأمن الرقمي</b><small>السرية والسلامة والتوافر، التحديثات، النسخ الاحتياطية، وتقليل الصلاحيات.</small></div><div class="lesson"><b>2. كلمات المرور والمصادقة</b><small>استخدم كلمة مرور فريدة لكل خدمة، ومدير كلمات مرور، ومصادقة متعددة العوامل.</small></div><div class="lesson"><b>3. اكتشاف التصيّد</b><small>افحص اسم النطاق والمرسل والطلب المستعجل قبل فتح الروابط أو المرفقات.</small></div>'
+ :'<div class="lesson"><b>1. تحليل السجلات</b><small>اربط التوقيت والهوية والمصدر والنتيجة، وابحث عن الأنماط غير الطبيعية.</small></div><div class="lesson"><b>2. تقوية إعدادات الويب</b><small>راجع الترويسات الأمنية وسياسات الوصول وإدارة الجلسات والتحديثات.</small></div><div class="lesson"><b>3. كتابة تقرير ثغرة</b><small>وثّق النطاق والأثر والدليل وخطوات إعادة الإنتاج الآمنة والإصلاح وإعادة الاختبار.</small></div>';
+ $("envTag").textContent=environment==="browser"?"تدريب محلي داخل الصفحة":"إرشادات محلية لـ Termux / Kali";
+ $("envTitle").textContent=environment==="browser"?"أدوات المتصفح التعليمية":"بيئة جهازك الطرفية";
+ $("envIntro").textContent=environment==="browser"?"جرّب الأدوات التالية. تتم المعالجة على جهازك فقط ولا يتم حفظ ما تكتبه.":"تعرّف إلى بيئة جهازك بأوامر قراءة محلية. لا يتم تنفيذ الأوامر من الموقع.";
+ $("passwordTool").hidden=environment!=="browser";
+ $("urlTool").hidden=environment!=="browser";
+ $("terminalPanel").hidden=environment!=="terminal";
+ $("expertPanel").hidden=level!=="expert";
+ $("practicePanel").hidden=level!=="beginner";
+}
+$("beginner").addEventListener("click",()=>setMode("beginner",environment));
+$("expert").addEventListener("click",()=>setMode("expert",environment));
+$("browser").addEventListener("click",()=>setMode(level,"browser"));
+$("terminalMode").addEventListener("click",()=>setMode(level,"terminal"));
+$("passwordInput").addEventListener("input",()=>{
+ const value=$("passwordInput").value;
+ if(!value){$("passwordResult").textContent="أدخل مثالاً غير مستخدم لعرض التقييم.";return;}
+ let score=0;
+ if(value.length>=12)score++;
+ if(/[a-z]/.test(value)&&/[A-Z]/.test(value))score++;
+ if(/[0-9]/.test(value))score++;
+ if(/[^A-Za-z0-9]/.test(value))score++;
+ const text=["ضعيفة جداً","ضعيفة","متوسطة","جيدة","أقوى نسبياً"][score];
+ $("passwordResult").textContent="النتيجة التقريبية: "+text+" — استخدم عبارة طويلة وفريدة ولا تعِد استخدامها. هذا المقياس تعليمي ولا يضمن مقاومة التخمين.";
+});
+$("checkUrl").addEventListener("click",()=>{
+ const raw=$("urlInput").value.trim();
+ if(!raw){$("urlResult").textContent="أدخل رابطاً تجريبياً أولاً.";return;}
+ let parsed;
+ try{parsed=new URL(raw.includes("://")?raw:"https://"+raw);}catch{$("urlResult").textContent="صيغة الرابط غير واضحة. لا تفتحه لمجرد أن التحليل لم ينجح.";return;}
+ const flags=[];
+ if(parsed.protocol!=="https:")flags.push("الرابط لا يستخدم HTTPS.");
+ if(parsed.username||parsed.password)flags.push("يحتوي على بيانات دخول مضمنة قبل اسم النطاق.");
+ if(parsed.hostname.startsWith("xn--")||parsed.hostname.includes(".xn--"))flags.push("يحتوي على نطاق بصيغة IDN/Punycode؛ تحقق من الحروف المتشابهة.");
+ if(/^\d{1,3}(\.\d{1,3}){3}$/.test(parsed.hostname))flags.push("يستخدم عنوان IP بدلاً من اسم نطاق مألوف.");
+ if(parsed.hostname.split(".").length>4)flags.push("اسم النطاق طويل أو متعدد المستويات.");
+ if(/login|verify|secure|account|wallet|update|gift|free/i.test(parsed.pathname+" "+parsed.hostname))flags.push("يحتوي على كلمات شائعة في رسائل الاستدراج؛ ليست دليلاً وحدها.");
+ $("urlResult").textContent=flags.length?"مؤشرات تستحق التحقق:\n• "+flags.join("\n• ")+"\n\nهذا فحص أولي لا يحكم بأن الرابط آمن أو ضار. لا تفتح الروابط المشبوهة.":"لم تظهر المؤشرات البسيطة التي يفحصها هذا النموذج. هذا لا يعني أن الرابط آمن؛ تحقق من النطاق عبر مصدر مستقل.";
+});
+$("quizOptions").addEventListener("click",event=>{
+ const button=event.target.closest("button[data-correct]");
+ if(!button)return;
+ $("quizResult").textContent=button.dataset.correct==="true"?"إجابة صحيحة. افتح الموقع الرسمي بنفسك أو تواصل مع الجهة عبر قناة موثوقة، ولا تستخدم الرابط الوارد في الرسالة.":"ليست آمنة. الاستعجال والروابط المختصرة وطلب بيانات الحساب إشارات تستدعي التوقف والتحقق.";
+ $("quizResult").className="result "+(button.dataset.correct==="true"?"good":"warn");
+});
+$("analyzeLog").addEventListener("click",()=>{
+ const value=$("logInput").value;
+ if(!value.trim()){$("logResult").textContent="أدخل سطراً تدريبياً أولاً.";return;}
+ const findings=[];
+ if(/failed|denied|invalid/i.test(value))findings.push("ظهر نص يشير إلى فشل أو رفض محاولة.");
+ if(/login|auth|signin/i.test(value))findings.push("يبدو أن السطر متعلق بعملية دخول أو مصادقة.");
+ if(/admin|root/i.test(value))findings.push("ذُكر حساب ذو صلاحية مرتفعة؛ راجع ضرورة استخدامه.");
+ if(/\b\d{1,3}(\.\d{1,3}){3}\b/.test(value))findings.push("يحتوي السطر على عنوان IPv4؛ تعامل معه كبيان قد يكون حساساً.");
+ $("logResult").textContent=findings.length?findings.join("\n"):"لم تظهر مؤشرات من قواعد النموذج المحدودة. راجع السجل ضمن سياقه ولا تعتمد على هذا التحليل وحده.";
+});
+setMode();
+</script>
+</body>
+</html>
