@@ -101,3 +101,22 @@ Continue keyboard-accessibility improvements for the homepage's clickable servic
 - Added a homepage accessibility regression test for the 16 card roles, tab stops, and keyboard activation. The suite inventory is now 41 tests: 26 API, 5 chat UI, 6 homepage accessibility, and 4 deployment-safety checks.
 - Re-fetched the updated homepage and test file and verified that all 16 card tags have the expected attributes and that the keyboard handler and matching source patterns are present. This was source-level verification only; the Node test suite was not executed.
 - Updated the README and AI chat setup guide to report the accurate 41-test inventory. The homepage remains a static prototype; the cards still show the existing “under development” behavior for unimplemented sections.
+
+
+## Progress update — 2026-12-02 (chat submission safety)
+
+- Re-checked repository metadata, the exact development branch head, recent commit metadata, and the comparison with `main` before editing. The verified development head at the start of this run was `968aeaaf0338087d7141a99ad6a41f54045773bc`; the branch remains intentionally divergent (58 commits ahead and 27 behind `main`). No branch synchronization or merge was performed.
+- Re-read `chat.html`, `functions/api/chat.js`, `wrangler.toml`, `docs/AI_CHAT_SETUP.md`, the API/UI/accessibility/deployment tests, the README, the security review, and the roadmap.
+- Corrected the chat page's small identity label so it no longer implies that a private authenticated conversation already exists; it now identifies the page as a preview with the API disabled by default.
+- Made the connection status a polite, atomic status region for assistive technology.
+- Fixed a form-state issue: submitting with Enter while Turnstile is not ready no longer clears the user's typed prompt. Duplicate submissions are ignored while a request is in progress, both in the form handler and the send function.
+- Made the GET status value precise: `disabled`, `needs_configuration`, or `provider_and_challenge_configured`. The last value only describes the AI binding and Turnstile settings; it does not imply that authentication, account-level WAF/rate limits, or public-release controls are complete.
+- Tightened `Content-Length` parsing to reject non-decimal values before converting the declared size.
+- Added 3 regression cases (one API validation case and two chat UI cases). The documented source inventory is now 44 cases: 27 API, 7 chat UI, 6 homepage accessibility, and 4 deployment-safety checks.
+- Corrected over-escaped regular expressions in the chat UI test file so the source-level assertions target actual JavaScript syntax rather than literal backslashes.
+- No local Node checkout was available: the attempt to clone the public repository from the execution container failed because that environment could not resolve `github.com`. The tests were inspected but not executed; no passing test result is claimed. GitHub reports no workflow run or combined status checks for the inspected development head.
+- `CHAT_ENABLED` remains `false`; no Workers AI binding was added, no `AI.run` was invoked, and no Cloudflare account setting, Turnstile secret, preview, deployment, payment, or production branch was touched.
+
+### Remaining owner-controlled prerequisites
+
+Keep the chat closed until the owner configures and verifies account-level WAF/Rate Limiting, a real authentication/Access policy with server-side identity validation, per-account quotas, preview-only Turnstile settings, and approved AI cost limits. The current branch still does not implement a verified user identity layer.
