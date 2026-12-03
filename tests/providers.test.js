@@ -76,3 +76,65 @@ test("does not use a provider unless its own enable flag and key are present", a
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("formats Gemini requests and extracts its generated text", async () => {
+  const originalFetch = globalThis.fetch;
+  let captured;
+  globalThis.fetch = async (url, options) => {
+    captured = { url, options };
+    return Response.json({
+      candidates: [{ content: { parts: [{ text: "رد Gemini" }] } }]
+    });
+  };
+
+  try {
+    const response = await onRequestPost({
+      request: request([{ role: "user", content: "مرحبا" }]),
+      env: {
+        GEMINI_ENABLED: "true",
+        GEMINI_API_KEY: "test-gemini-key",
+        GEMINI_MODEL: "test-gemini-model",
+        AI_PROVIDER_ORDER: "gemini"
+      }
+    });
+    const result = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(result.provider, "gemini");
+    assert.equal(result.reply, "رد Gemini");
+    assert.match(captured.url, /test-gemini-model:generateContent$/);
+    assert.equal(captured.options.headers["x-goog-api-key"], "test-gemini-key");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("formats Anthropic requests and extracts its generated text", async () => {
+  const originalFetch = globalThis.fetch;
+  let captured;
+  globalThis.fetch = async (url, options) => {
+    captured = { url, options };
+    return Response.json({ content: [{ type: "text", text: "رد Claude" }] });
+  };
+
+  try {
+    const response = await onRequestPost({
+      request: request([{ role: "user", content: "مرحبا" }]),
+      env: {
+        ANTHROPIC_ENABLED: "true",
+        ANTHROPIC_API_KEY: "test-anthropic-key",
+        ANTHROPIC_MODEL: "test-anthropic-model",
+        AI_PROVIDER_ORDER: "anthropic"
+      }
+    });
+    const result = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(result.provider, "anthropic");
+    assert.equal(result.reply, "رد Claude");
+    assert.equal(captured.url, "https://api.anthropic.com/v1/messages");
+    assert.equal(captured.options.headers["x-api-key"], "test-anthropic-key");
+    assert.equal(JSON.parse(captured.options.body).max_tokens, 800);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
