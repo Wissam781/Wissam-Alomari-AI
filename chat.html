@@ -281,6 +281,9 @@ async function sendMessage(text){
   }
   if(statusText)statusText.textContent="تم استلام رد من الخادم";
  }catch(error){
+  // Keep failed requests out of the conversation context so the next retry
+  // does not send consecutive user turns to providers that expect turn pairs.
+  if(history.length&&history[history.length-1].role==="user"&&history[history.length-1].content===text)history.pop();
   const message=error.message==="Failed to fetch"?"خدمة الذكاء الاصطناعي غير متصلة بهذا الموقع بعد. يلزم نشر واجهة الخادم على Cloudflare Pages وربط إعدادات API الآمنة.":error.message;
   addMessage("assistant",message);
   if(statusText)statusText.textContent="الخادم غير متصل حالياً";
