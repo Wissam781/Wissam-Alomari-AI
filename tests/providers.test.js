@@ -138,3 +138,77 @@ test("formats Anthropic requests and extracts its generated text", async () => {
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("Gemini receives the prior conversation with assistant turns mapped to model", async () => {
+  const originalFetch = globalThis.fetch;
+  let captured;
+  globalThis.fetch = async (url, options) => {
+    captured = { url, options };
+    return Response.json({
+      candidates: [{ content: { parts: [{ text: "رد Gemini التجريبي" }] } }]
+    });
+  };
+
+  try {
+    const response = await onRequestPost({
+      request: request([
+        { role: "user", content: "السؤال الأول" },
+        { role: "assistant", content: "الرد الأول" },
+        { role: "user", content: "السؤال التالي" }
+      ]),
+      env: {
+        GEMINI_ENABLED: "true",
+        GEMINI_API_KEY: "test-gemini-key",
+        GEMINI_MODEL: "test-gemini-model",
+        AI_PROVIDER_ORDER: "gemini"
+      }
+    });
+    const result = await response.json();
+    const sent = JSON.parse(captured.options.body);
+    assert.equal(response.status, 200);
+    assert.equal(result.provider, "gemini");
+    assert.equal(result.reply, "رد Gemini التجريبي");
+    assert.match(captured.url, /models\/test-gemini-model:generateContent$/);
+    assert.equal(sent.contents[1].role, "model");
+    assert.equal(sent.contents[1].parts[0].text, "الرد الأول");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("Anthropic receives a system instruction and preserves alternating conversation turns", async () => {
+  const originalFetch = globalThis.fetch;
+  let captured;
+  globalThis.fetch = async (url, options) => {
+    captured = { url, options };
+    return Response.json({ content: [{ type: "text", text: "رد Claude التجريبي" }] });
+  };
+
+  try {
+    const response = await onRequestPost({
+      request: request([
+        { role: "user", content: "مرحبا" },
+        { role: "assistant", content: "أهلاً" },
+        { role: "user", content: "تابع" }
+      ]),
+      env: {
+        ANTHROPIC_ENABLED: "true",
+        ANTHROPIC_API_KEY: "test-anthropic-key",
+        ANTHROPIC_MODEL: "test-anthropic-model",
+        AI_PROVIDER_ORDER: "anthropic"
+      }
+    });
+    const result = await response.json();
+    const sent = JSON.parse(captured.options.body);
+    assert.equal(response.status, 200);
+    assert.equal(result.provider, "anthropic");
+    assert.equal(result.reply, "رد Claude التجريبي");
+    assert.equal(captured.url, "https://api.anthropic.com/v1/messages");
+    assert.ok(sent.system.includes("WISSAM AL-OMARI AI"));
+    assert.equal(sent.messages[1].role, "assistant");
+    assert.equal(sent.messages[2].content, "تابع");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
