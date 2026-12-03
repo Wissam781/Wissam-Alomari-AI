@@ -1,4 +1,3 @@
-const DEFAULT_OPENAI_MODEL = "gpt-6-luna";
 const MAX_BODY_BYTES = 24000;
 const MAX_MESSAGES = 12;
 const MAX_MESSAGE_CHARS = 4000;
@@ -125,7 +124,8 @@ async function requestProvider(name, messages, env) {
   const apiKey = env[config.key];
 
   if (name === "openai") {
-    const model = env.OPENAI_MODEL || DEFAULT_OPENAI_MODEL;
+    const model = env.OPENAI_MODEL;
+    if (!model) throw providerError(404, "OPENAI_MODEL_NOT_CONFIGURED");
     const response = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
       headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
