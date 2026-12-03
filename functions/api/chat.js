@@ -24,6 +24,21 @@ const PROVIDERS = {
 };
 
 export async function onRequestPost({ request, env }) {
+  const configuredOrder = typeof env.AI_PROVIDER_ORDER === "string"
+    ? env.AI_PROVIDER_ORDER.split(",").map(value => value.trim().toLowerCase()).filter(Boolean)
+    : ["openai", "gemini", "groq", "anthropic"];
+  const order = [...new Set(configuredOrder)].filter(name => PROVIDERS[name]);
+  const available = order.filter(name => {
+    const provider = PROVIDERS[name];
+    return env[provider.enabled] === "true" && typeof env[provider.key] === "string" && env[provider.key].length > 0;
+  });
+
+  if (available.length === 0) {
+    return json({
+      error: "لم يتم تفعيل أي مزود ذكاء اصطناعي. جميع المزودين متوقفون افتراضياً لحماية الرصيد."
+    }, 503);
+  }
+
   if (!(request.headers.get("content-type") || "").toLowerCase().includes("application/json")) {
     return json({ error: "يجب إرسال الطلب بصيغة JSON." }, 415);
   }
@@ -79,21 +94,6 @@ export async function onRequestPost({ request, env }) {
   }
   if (messages[messages.length - 1].role !== "user") {
     return json({ error: "يجب أن تكون آخر رسالة من المستخدم." }, 400);
-  }
-
-  const configuredOrder = typeof env.AI_PROVIDER_ORDER === "string"
-    ? env.AI_PROVIDER_ORDER.split(",").map(value => value.trim().toLowerCase()).filter(Boolean)
-    : ["openai", "gemini", "groq", "anthropic"];
-  const order = [...new Set(configuredOrder)].filter(name => PROVIDERS[name]);
-  const available = order.filter(name => {
-    const provider = PROVIDERS[name];
-    return env[provider.enabled] === "true" && typeof env[provider.key] === "string" && env[provider.key].length > 0;
-  });
-
-  if (available.length === 0) {
-    return json({
-      error: "لم يتم تفعيل أي مزود ذكاء اصطناعي. جميع المزودين متوقفون افتراضياً لحماية الرصيد."
-    }, 503);
   }
 
   const failures = [];
