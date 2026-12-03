@@ -10,15 +10,16 @@
 - WISSAM SOCIAL (نموذج محلي تجريبي): https://wissam781.github.io/Wissam-Alomari-AI/social.html
 
 ## حالة التشغيل
-- GitHub Pages ينشر الواجهة الثابتة.
-- وظائف الخادم الموجودة في `functions/api` تحتاج نشر المشروع على Cloudflare Pages؛ لا تعمل على GitHub Pages.
-- المحادثة تستخدم OpenAI Responses API عبر سر خادمي.
-- تشغيل استدعاءات OpenAI مغلق افتراضياً عبر `OPENAI_ENABLED=false` لحماية الرصيد.
+- GitHub Pages ينشر الواجهة الثابتة فقط.
+- وظائف الخادم في `functions/api` تحتاج نشر المشروع على Cloudflare Pages؛ لا تعمل على GitHub Pages.
+- فرع التطوير يجهّز توجيه المحادثة بين OpenAI وGemini وGroq وAnthropic (Claude).
+- جميع مزودي الذكاء الاصطناعي متوقفون افتراضياً، ولا يُرسل أي طلب API قبل تفعيل المزود صراحةً وإضافة مفتاحه واسم النموذج.
+- سجل المحادثة الحالي محفوظ مؤقتاً في صفحة المتصفح؛ لا توجد ذاكرة دائمة أو مزامنة بين الأجهزة حتى الآن.
 - صفحة WISSAM SOCIAL الحالية نموذج محلي تجريبي؛ المنشورات والتفاعلات محفوظة على الجهاز فقط.
 - لا توجد حتى الآن مصادقة مستخدمين أو قاعدة بيانات أو مدفوعات أو إدارة مالك حقيقية.
 
 ## دليل الإعداد
-راجع [دليل تشغيل المحادثة على Cloudflare Pages](docs/AI_CHAT_SETUP.md).
+راجع [دليل تشغيل المحادثة متعددة المزودين على Cloudflare Pages](docs/AI_CHAT_SETUP.md).
 
 راجع [حالة النشر وخطوات Cloudflare](docs/DEPLOYMENT_STATUS_AND_CLOUDFLARE.md).
 

@@ -4,7 +4,8 @@ import { onRequestPost } from "../functions/api/chat.js";
 
 const enabledEnv = {
   OPENAI_ENABLED: "true",
-  OPENAI_API_KEY: "test-key-that-is-never-sent"
+  OPENAI_API_KEY: "test-key-that-is-never-sent",
+  OPENAI_MODEL: "test-openai-model"
 };
 
 function request(body, headers = {}) {

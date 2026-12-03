@@ -2,9 +2,15 @@ name = "wissam-alomari-ai"
 pages_build_output_dir = "."
 compatibility_date = "2026-11-30"
 
-# Paid OpenAI requests remain disabled by default.
+# Every provider is opt-in. No AI API call is made until its own flag is true.
 [vars]
 OPENAI_ENABLED = "false"
+GEMINI_ENABLED = "false"
+GROQ_ENABLED = "false"
+ANTHROPIC_ENABLED = "false"
+AI_PROVIDER_ORDER = "openai,gemini,groq,anthropic"
 
-# Store OPENAI_API_KEY as an encrypted Cloudflare secret.
-# Never place the key in this file or in the GitHub repository.
+# Store provider keys as encrypted Cloudflare secrets, never in this file:
+# OPENAI_API_KEY, GEMINI_API_KEY, GROQ_API_KEY, ANTHROPIC_API_KEY
+# Set the matching model variables only after checking the account's available models:
+# OPENAI_MODEL, GEMINI_MODEL, GROQ_MODEL, ANTHROPIC_MODEL
