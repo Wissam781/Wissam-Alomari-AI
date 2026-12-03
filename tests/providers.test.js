@@ -31,6 +31,7 @@ test("fails over to explicitly enabled Groq after OpenAI rate limiting", async (
       env: {
         OPENAI_ENABLED: "true",
         OPENAI_API_KEY: "test-openai-key",
+        OPENAI_MODEL: "test-openai-model",
         GROQ_ENABLED: "true",
         GROQ_API_KEY: "test-groq-key",
         GROQ_MODEL: "test-model",
