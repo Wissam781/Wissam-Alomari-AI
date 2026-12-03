@@ -16,4 +16,4 @@ jobs:
           node-version: 20
       - run: npm test
       - name: Validate D1 migrations
-        run: python -m unittest tests/test_migrations.py
+        run: python tests/test_migrations.py
