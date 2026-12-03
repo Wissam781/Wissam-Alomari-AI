@@ -22,8 +22,8 @@
 
 ## خطوات Cloudflare المطلوبة
 1. أنشئ قاعدة D1 باسم `wissam-alomari-db`.
-2. اربط قاعدة D1 بالمشروع باسم Binding هو `DB`.
-3. نفّذ ملف `migrations/0001_identity.sql` على قاعدة البيانات.
+2. من إعدادات Cloudflare Pages > Settings > Functions > D1 database bindings، اربط قاعدة البيانات باسم Binding هو `DB`.
+3. افتح وحدة تحكم D1 ونفّذ محتوى الملف `migrations/0001_identity.sql` على قاعدة البيانات.
 4. أضف `OWNER_BOOTSTRAP_TOKEN` كـ Secret في إعدادات Cloudflare Pages. استخدم قيمة عشوائية طويلة (32 بايت على الأقل)، ولا تضعها في GitHub أو ملفات الموقع.
 5. انشر فرع المعاينة على Cloudflare Pages، ثم اختبر نقاط API على نطاق المعاينة فقط.
 6. أنشئ حسابك الشخصي من صفحة التسجيل، ثم أرسل طلب تهيئة المالك مرة واحدة بالرمز السري. احذف السر بعد نجاح التهيئة.
