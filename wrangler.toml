@@ -4,7 +4,7 @@ compatibility_date = "2026-11-30"
 
 # Paid OpenAI requests remain disabled by default.
 [vars]
-OPENAI_ENABLED = "false"
+OPENAI_ENABLED = "false"\nREALTIME_VOICE_ENABLED = "false"
 
 # Store OPENAI_API_KEY as an encrypted Cloudflare secret.
 # Never place the key in this file or in the GitHub repository.
