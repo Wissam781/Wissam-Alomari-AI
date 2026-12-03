@@ -22,6 +22,12 @@
 - POST /api/auth/claim-owner — { "token" }، بعد تسجيل الدخول.
 - GET /api/admin/users
 - PATCH /api/admin/users — { "userId", "status" } أو { "userId", "role" }
+- GET /api/admin/audit — آخر 100 إجراء إداري
+- GET /api/social/posts وPOST /api/social/posts — عرض الخلاصة ونشر منشور
+- POST /api/social/follow — { "userId", "action": "follow"|"unfollow" }
+- POST /api/dm/permissions — { "targetUserId", "action": "request"|"accept"|"reject"|"block" }
+- POST /api/dm/conversations — { "targetUserId" }، لا ينشئ محادثة إلا بعد قبول الطرفين
+- GET /api/wallet/balance — رصيد النقاط المحسوب من دفتر الحركات
 
 ## خطوات Cloudflare المطلوبة
 1. أنشئ قاعدة D1 باسم `wissam-alomari-db`.
