@@ -29,14 +29,14 @@
 3. افتح Secrets and variables ثم Actions.
 4. أضف Repository Secrets: `OPENAI_API_KEY` و`GEMINI_API_KEY` و`GH_AUTOMATION_TOKEN`.
    - أنشئ `GH_AUTOMATION_TOKEN` كـ Fine-grained personal access token مخصصاً لهذا المستودع فقط، بصلاحية Contents: Read وPull requests: Read and write. نحتاجه لأن الأحداث التي ينشئها GITHUB_TOKEN لا تطلق workflows أخرى تلقائياً.
-5. اترك قيم النماذج الافتراضية أولاً، أو أضف Repository Variables عند الحاجة.
+5. أضف Repository Variables باسم `OPENAI_MODEL` و`GEMINI_MODEL`، واختر معرّفات نماذج مدعومة حالياً من لوحتي المزودين. يتوقف workflow برسالة واضحة إذا لم تُضبط هذه القيم؛ لا توجد أسماء نماذج افتراضية مفترضة.
 6. تأكد أن Actions مفعّلة وأن Workflow permissions تسمح بصلاحيات الكتابة المحددة داخل كل workflow؛ لا تمنح المستودع صلاحيات عامة غير لازمة.
 7. أضف وسم `ai-task` إلى Issue تجريبية غير حساسة، بعد إضافة الأسرار.
 8. لا تدمج أي PR آلي قبل مراجعة الملفات والتقارير ونتائج الاختبارات.
 
-## النماذج الافتراضية والخصوصية
-- OpenAI الافتراضي: `gpt-6-luna` للمهام المركزة منخفضة التكلفة، ويمكن تغييره عبر `OPENAI_MODEL`.
-- Gemini الافتراضي: `gemini-3.5-flash-lite` للمراجعة منخفضة التكلفة، ويمكن تغييره عبر `GEMINI_MODEL`.
+## إعداد النماذج والخصوصية
+- لا يضع المستودع أسماء نماذج افتراضية؛ يجب ضبط `OPENAI_MODEL` و`GEMINI_MODEL` بمعرّفات صحيحة ومدعومة في حسابك.
+- إذا غاب معرّف أي نموذج، يتوقف workflow قبل إرسال طلب إلى المزود.
 - وفق صفحة تسعير Gemini، قد تُستخدم بيانات مستوى Gemini المجاني لتحسين منتجات Google؛ لذلك لا ترسل أسراراً أو بيانات خاصة، وراجع شروط مستوى الخدمة قبل تشغيله. لا تُرسل مفاتيح API مطلقاً إلى النموذج.
 
 ## التكلفة

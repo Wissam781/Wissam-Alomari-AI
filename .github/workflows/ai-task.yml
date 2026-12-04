@@ -35,7 +35,7 @@ jobs:
       - name: Generate bounded patch and open draft PR
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-6-luna' }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
           GITHUB_TOKEN: ${{ github.token }}
           GH_TOKEN: ${{ secrets.GH_AUTOMATION_TOKEN }}
           GITHUB_EVENT_PATH: ${{ github.event_path }}

@@ -70,7 +70,9 @@ def openai_json(prompt):
     key = os.environ.get("OPENAI_API_KEY")
     if not key:
         raise RuntimeError("Missing OPENAI_API_KEY. Add it in GitHub Actions Secrets.")
-    model = os.environ.get("OPENAI_MODEL", "gpt-6-luna")
+    model = os.environ.get("OPENAI_MODEL", "").strip()
+    if not model:
+        raise RuntimeError("OPENAI_MODEL is missing. Set it to a currently supported model ID in GitHub Actions Variables.")
     payload = {
         "model": model, "input": prompt, "max_output_tokens": 14000, "store": False,
         "text": {"format": {"type": "json_schema", "name": "wissam_patch",
