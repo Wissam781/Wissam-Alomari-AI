@@ -410,3 +410,22 @@ test("POST rejects malformed UTF-8 without invoking Workers AI", async () => {
   assert.equal(response.status, 400);
   assert.equal(calls, 0);
 });
+
+
+test("GET status responses are not cacheable and include baseline security headers", async () => {
+  const response = await onRequestGet({ env: {} });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("Cache-Control"), "no-store");
+  assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff");
+  assert.equal(response.headers.get("Referrer-Policy"), "no-referrer");
+  assert.equal(response.headers.get("X-Frame-Options"), "DENY");
+});
+
+test("OPTIONS preflight advertises only the supported API methods and security headers", async () => {
+  const response = await onRequestOptions();
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get("Allow"), "GET, POST, OPTIONS");
+  assert.equal(response.headers.get("Cache-Control"), "no-store");
+  assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff");
+  assert.equal(response.headers.get("X-Frame-Options"), "DENY");
+});
