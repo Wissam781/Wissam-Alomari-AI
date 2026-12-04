@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Wissam AI Review",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verdict", "summary", "critical_issues", "major_issues", "minor_issues"],
+  "properties": {
+    "verdict": { "type": "string", "enum": ["pass", "changes_requested"] },
+    "summary": { "type": "string", "maxLength": 4000 },
+    "critical_issues": { "type": "array", "items": { "type": "string" }, "maxItems": 10 },
+    "major_issues": { "type": "array", "items": { "type": "string" }, "maxItems": 20 },
+    "minor_issues": { "type": "array", "items": { "type": "string" }, "maxItems": 20 }
+  }
+}

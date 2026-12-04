@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Wissam AI Task",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["task_id", "title", "description", "acceptance_criteria"],
+  "properties": {
+    "task_id": { "type": "string" },
+    "title": { "type": "string", "maxLength": 160 },
+    "description": { "type": "string", "maxLength": 12000 },
+    "acceptance_criteria": {
+      "type": "array",
+      "items": { "type": "string", "maxLength": 1000 },
+      "maxItems": 12
+    },
+    "constraints": {
+      "type": "array",
+      "items": { "type": "string", "maxLength": 1000 },
+      "maxItems": 20
+    }
+  }
+}
