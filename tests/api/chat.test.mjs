@@ -420,7 +420,7 @@ test("POST success and validation errors include baseline security headers", asy
     assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff");
     assert.equal(response.headers.get("Referrer-Policy"), "no-referrer");
     assert.equal(response.headers.get("X-Frame-Options"), "DENY");
-    assert.match(response.headers.get("Content-Type"), /application\\/json/i);
+    assert.match(response.headers.get("Content-Type"), /application\/json/i);
   }
 });
 
