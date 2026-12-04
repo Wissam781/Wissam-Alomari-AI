@@ -1,0 +1,63 @@
+name: Gemini independent review
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_ref:
+        description: "Base branch to compare against"
+        required: true
+        default: "main"
+        type: string
+      head_ref:
+        description: "Feature branch to review"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gemini-review-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  review:
+    name: Review changes with Gemini
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.head_ref }}
+          fetch-depth: 0
+
+      - name: Fetch comparison refs
+        env:
+          BASE_REF: ${{ inputs.base_ref }}
+          HEAD_REF: ${{ inputs.head_ref }}
+        run: |
+          set -euo pipefail
+          git check-ref-format "refs/heads/$BASE_REF"
+          git check-ref-format "refs/heads/$HEAD_REF"
+          git fetch --no-tags origin "$BASE_REF" "$HEAD_REF"
+
+      - name: Run read-only Gemini review
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: gemini-2.5-flash
+          BASE_REF: ${{ inputs.base_ref }}
+          HEAD_REF: ${{ inputs.head_ref }}
+        run: node ai-team/scripts/gemini-review.mjs
+
+      - name: Upload review report
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-review-report
+          path: ai-team/reports/gemini-review.md
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Add report to workflow summary
+        if: always() && hashFiles('ai-team/reports/gemini-review.md') != ''
+        run: cat ai-team/reports/gemini-review.md >> "$GITHUB_STEP_SUMMARY"
