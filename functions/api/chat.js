@@ -4,29 +4,13 @@ const MAX_MESSAGE_CHARS = 4000;
 const REQUEST_TIMEOUT_MS = 20000;
 const SYSTEM_INSTRUCTIONS = "أنت المساعد الذكي لمنصة WISSAM AL-OMARI AI. أجب بلغة المستخدم بوضوح وصدق. لا تدّع تنفيذ إجراءات أو الوصول إلى بيانات غير متاحة. في الأمن السيبراني التزم بالتعليم الدفاعي والاختبارات المصرح بها فقط.";
 
-// Model IDs are deliberately supplied as environment variables. This avoids
-// silently relying on stale model names and lets the owner choose supported tiers.
+// Model IDs are supplied explicitly as environment variables to avoid stale defaults.
 const PROVIDERS = {
-  openai: {
-    key: "OPENAI_API_KEY", model: "OPENAI_MODEL",
-    endpoint: "https://api.openai.com/v1/chat/completions"
-  },
-  gemini: {
-    key: "GEMINI_API_KEY", model: "GEMINI_MODEL",
-    endpoint: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
-  },
-  groq: {
-    key: "GROQ_API_KEY", model: "GROQ_MODEL",
-    endpoint: "https://api.groq.com/openai/v1/chat/completions"
-  },
-  openrouter: {
-    key: "OPENROUTER_API_KEY", model: "OPENROUTER_MODEL",
-    endpoint: "https://openrouter.ai/api/v1/chat/completions"
-  },
-  mistral: {
-    key: "MISTRAL_API_KEY", model: "MISTRAL_MODEL",
-    endpoint: "https://api.mistral.ai/v1/chat/completions"
-  }
+  openai: { key: "OPENAI_API_KEY", model: "OPENAI_MODEL", endpoint: "https://api.openai.com/v1/chat/completions" },
+  gemini: { key: "GEMINI_API_KEY", model: "GEMINI_MODEL", endpoint: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions" },
+  groq: { key: "GROQ_API_KEY", model: "GROQ_MODEL", endpoint: "https://api.groq.com/openai/v1/chat/completions" },
+  openrouter: { key: "OPENROUTER_API_KEY", model: "OPENROUTER_MODEL", endpoint: "https://openrouter.ai/api/v1/chat/completions" },
+  mistral: { key: "MISTRAL_API_KEY", model: "MISTRAL_MODEL", endpoint: "https://api.mistral.ai/v1/chat/completions" }
 };
 
 export async function onRequestPost({ request, env }) {
@@ -37,14 +21,33 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "يجب إرسال الطلب بصيغة JSON." }, 415);
   }
 
+  const declaredLength = Number(request.headers.get("content-length"));
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
+    return json({ error: "حجم الطلب أكبر من الحد المسموح." }, 413);
+  }
+
   let raw;
   try {
-    raw = await request.text();
+    const reader = request.body?.getReader();
+    if (!reader) return json({ error: "جسم الطلب فارغ." }, 400);
+    const chunks = [];
+    let totalBytes = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_BODY_BYTES) {
+        await reader.cancel();
+        return json({ error: "حجم الطلب أكبر من الحد المسموح." }, 413);
+      }
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(totalBytes);
+    let offset = 0;
+    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+    raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   } catch {
-    return json({ error: "تعذرت قراءة الطلب." }, 400);
-  }
-  if (new TextEncoder().encode(raw).byteLength > MAX_BODY_BYTES) {
-    return json({ error: "حجم الطلب أكبر من الحد المسموح." }, 413);
+    return json({ error: "تعذرت قراءة الطلب أو ترميزه." }, 400);
   }
 
   let body;
@@ -75,32 +78,25 @@ export async function onRequestPost({ request, env }) {
 
   const failed = [];
   for (const provider of configured) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort("provider timeout"), REQUEST_TIMEOUT_MS);
     try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort("provider timeout"), REQUEST_TIMEOUT_MS);
-      let upstream;
-      try {
-        upstream = await fetch(provider.endpoint, {
-          method: "POST",
-          headers: {
-            "Authorization": "Bearer " + env[provider.key],
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            model: env[provider.model],
-            messages,
-            max_tokens: 800,
-            stream: false
-          }),
-          signal: controller.signal
-        });
-      } finally {
-        clearTimeout(timeout);
-      }
+      const upstream = await fetch(provider.endpoint, {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + env[provider.key],
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: env[provider.model],
+          messages,
+          max_tokens: 800,
+          stream: false
+        }),
+        signal: controller.signal
+      });
 
       if (!upstream.ok) {
-        // Quota, auth, model, and transient errors all move to the next
-        // explicitly configured provider. No key or upstream body is exposed.
         failed.push(provider.id);
         continue;
       }
@@ -125,6 +121,8 @@ export async function onRequestPost({ request, env }) {
       });
     } catch {
       failed.push(provider.id);
+    } finally {
+      clearTimeout(timeout);
     }
   }
 
