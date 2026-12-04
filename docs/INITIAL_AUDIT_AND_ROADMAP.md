@@ -142,3 +142,16 @@ Keep the chat closed until the owner configures and verifies account-level WAF/R
 - No safe chat code change was necessary in this pass: the current branch already has the core fail-closed protections and additional changes would risk altering a disabled integration without a reproducible test run. No model, `AI.run`, Turnstile Siteverify endpoint, Cloudflare account setting, binding, preview, deployment, secret, payment, or production branch was touched.
 - Remaining owner-controlled blockers are unchanged: Cloudflare account-level WAF/Rate Limiting or equivalent protection, verified user authentication/Access identity and per-account quotas, Preview-only Turnstile configuration, a verified Pages Preview, and explicit approval of AI cost limits before any live test.
 - Next independent work remains on the development branch: obtain a reproducible local/CI test result, then continue static accessibility and documentation work. Keep the social and hacking-lab prototypes on their existing branch until the owner explicitly authorizes a branch-integration plan.
+
+
+## Progress update — 2026-12-04 (scheduled chat API regression review)
+
+- Re-checked repository metadata, branch search, current file versions, and the comparison before editing. The repository default branch remains `main`; the target development branch exists. The comparison currently reports `development/phase-1-foundation` as 76 commits ahead and 49 behind `main` (diverged). No branch reset, merge, rebase, synchronization, or production publication was performed.
+- Re-read `chat.html`, `functions/api/chat.js`, `wrangler.toml`, `docs/AI_CHAT_SETUP.md`, the README, all four test files, and the actual workflow file `.github/workflows/chat-safety-tests.yml`.
+- Confirmed `CHAT_ENABLED = "false"` remains in Wrangler and the `[ai]` binding is absent. The API source contains an `env.AI.run` call behind the disabled-by-default gate and Turnstile server-side verification; no model call was executed in this run.
+- Added two mock-only API regression tests: one verifies that GET status responses are non-cacheable and include baseline security headers; the other verifies the OPTIONS response advertises only GET/POST/OPTIONS and includes the expected security headers.
+- Updated the README and AI chat setup guide to accurately inventory 46 checked-in tests: 29 API, 7 chat UI, 6 homepage accessibility, and 4 deployment-safety cases.
+- These are source changes only. No local Node test execution or successful GitHub Actions run was verified during this run; the two new tests are not claimed as passing.
+- No Cloudflare account settings, Turnstile credentials, AI binding, preview, deployment, secret, payment, or production branch were touched.
+- Remaining blockers before any live chat test: verified Cloudflare Pages Preview, Preview-only Turnstile configuration, account-level WAF/Rate Limiting, real server-validated authentication/Access identity and per-account quotas, and explicit owner approval of AI cost limits. The chat must remain closed until these are complete.
+- Next independent safe work: continue source-level accessibility and request/response contract coverage on this branch; obtain an actual local or CI test result before making claims about passing tests.
