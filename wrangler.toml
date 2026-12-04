@@ -2,9 +2,11 @@ name = "wissam-alomari-ai"
 pages_build_output_dir = "."
 compatibility_date = "2026-11-30"
 
-# Paid OpenAI requests remain disabled by default.
+# Master switch for every AI provider. Keep disabled until owner approval.
 [vars]
-OPENAI_ENABLED = "false"
+AI_ENABLED = "false"
+OPENAI_ENABLED = "false" # Legacy compatibility and safety check.
 
-# Store OPENAI_API_KEY as an encrypted Cloudflare secret.
-# Never place the key in this file or in the GitHub repository.
+# Add provider API keys as encrypted Cloudflare Pages Secrets.
+# Add each chosen provider's model ID as a normal environment variable.
+# Never commit API keys, account tokens, or secrets to this repository.
