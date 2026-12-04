@@ -8,7 +8,7 @@ class MigrationTests(unittest.TestCase):
     def setUp(self):
         self.db = sqlite3.connect(":memory:")
         self.db.execute("PRAGMA foreign_keys = ON")
-        for migration in ("0001_identity.sql", "0002_social_wallet.sql"):
+        for migration in ("0001_identity.sql", "0002_social_wallet.sql", "0003_single_owner.sql"):
             self.db.executescript((ROOT / "migrations" / migration).read_text(encoding="utf-8"))
 
     def tearDown(self):
@@ -22,6 +22,13 @@ class MigrationTests(unittest.TestCase):
                     "social_room_members", "points_ledger", "referral_codes", "referrals",
                     "subscriptions", "usage_events"}
         self.assertTrue(expected.issubset(names))
+
+    def test_database_enforces_only_one_owner(self):
+        self.db.execute("INSERT INTO users VALUES ('a','a@example.com','A','hash','salt','owner','active','now','now')")
+        self.db.execute("INSERT INTO users VALUES ('b','b@example.com','B','hash','salt','member','active','now','now')")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("UPDATE users SET role='owner' WHERE id='b'")
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM users WHERE role='owner'").fetchone()[0], 1)
 
     def test_private_messages_require_two_accepted_permissions_at_service_layer(self):
         self.db.execute("INSERT INTO users VALUES ('a','a@example.com','A','hash','salt','member','active','now','now')")
