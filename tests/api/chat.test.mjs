@@ -412,6 +412,18 @@ test("POST rejects malformed UTF-8 without invoking Workers AI", async () => {
 });
 
 
+test("POST success and validation errors include baseline security headers", async () => {
+  const success = await onRequestPost(makePostContext(validPayload));
+  assert.equal(success.status, 200);
+  for (const response of [success, await onRequestPost(makePostContext("{}", { headers: { "Content-Type": "text/plain" } }))]) {
+    assert.equal(response.headers.get("Cache-Control"), "no-store");
+    assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff");
+    assert.equal(response.headers.get("Referrer-Policy"), "no-referrer");
+    assert.equal(response.headers.get("X-Frame-Options"), "DENY");
+    assert.match(response.headers.get("Content-Type"), /application\\/json/i);
+  }
+});
+
 test("GET status responses are not cacheable and include baseline security headers", async () => {
   const response = await onRequestGet({ env: {} });
   assert.equal(response.status, 200);
