@@ -1,0 +1,43 @@
+name: AI PR Post-Review Tests
+
+on:
+  workflow_run:
+    workflows: ["Gemini AI Review"]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  test-reviewed-branch:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.pull_requests[0].head.repo.full_name == github.repository &&
+      startsWith(github.event.workflow_run.pull_requests[0].head.ref, 'ai/task-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      # This workflow has read-only permissions and no API secrets. It is the only
+      # workflow that executes code from the AI-created PR branch.
+      - name: Check out reviewed branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.pull_requests[0].head.ref }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run project tests
+        run: npm test
+
+      - name: Validate platform pages and safe defaults
+        run: python scripts/validate_site.py
