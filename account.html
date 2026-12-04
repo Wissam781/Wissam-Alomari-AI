@@ -94,7 +94,7 @@ function showUser(user){
 async function api(path,body){
  const response=await fetch(path,{method:body?"POST":"GET",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined,credentials:"same-origin",cache:"no-store"});
  const data=await response.json().catch(()=>({}));
- if(!response.ok)throw new Error(data.error||"تعذر إكمال الطلب.");
+ if(!response.ok){if(response.status===404||response.status===405)throw new Error("وظائف الحسابات غير منشورة على هذا النطاق بعد. يلزم نشر Cloudflare Pages Functions وربط قاعدة D1.");throw new Error(data.error||"تعذر إكمال الطلب.")}
  return data;
 }
 loginTab.addEventListener("click",()=>setMode("login"));
