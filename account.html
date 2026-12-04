@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050505">
+<meta name="description" content="تسجيل الدخول وإنشاء حساب في منصة وسام العمري AI.">
+<title>حسابي | WISSAM AL-OMARI AI</title>
+<style>
+:root{--bg:#050505;--panel:#101010;--line:#594522;--gold:#d9ad55;--gold2:#f5dc9c;--text:#f8f3e8;--muted:#b5aa95}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#2a1d0c,transparent 42%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;display:grid;grid-template-rows:auto 1fr auto}
+a{color:inherit;text-decoration:none}header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line);background:#090909}.brand{color:var(--gold2);font-weight:900}.brand small{display:block;direction:ltr;text-align:right;color:var(--muted);font-size:9px;letter-spacing:1.4px;margin-top:5px}.back{border:1px solid var(--line);border-radius:10px;padding:9px 13px;color:var(--gold2);font-size:12px}
+main{width:min(480px,calc(100% - 28px));margin:40px auto;align-self:center}.card{border:1px solid var(--line);border-radius:18px;padding:26px;background:linear-gradient(145deg,#17130d,#090909 72%);box-shadow:0 20px 55px #0009}.eyebrow{text-align:center;color:var(--gold);font-size:11px;letter-spacing:1.8px}.title{text-align:center;color:var(--gold2);font-size:25px;margin:12px 0 8px}.intro{text-align:center;color:var(--muted);font-size:12px;line-height:1.9;margin:0 0 22px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}.tabs button{padding:10px;border-radius:9px;border:1px solid #40351f;background:#0a0a0a;color:#c9b98e}.tabs button.active{border-color:var(--gold);background:#241b0b;color:var(--gold2)}
+label{display:block;color:#e8d6ad;font-size:12px;margin:13px 0 7px}input{width:100%;padding:13px;border:1px solid #4d4028;border-radius:9px;background:#080808;color:#fff;font:inherit;outline:none}input:focus{border-color:var(--gold);box-shadow:0 0 0 2px #d9ad5522}.hint{font-size:10px;color:#9d927d;line-height:1.7;margin-top:6px}
+.primary{width:100%;margin-top:20px;padding:13px;border:1px solid #f2d78e;border-radius:10px;background:linear-gradient(110deg,#9a6c27,#f1d58c,#a77930);color:#171006;font-weight:900;font-size:14px}.primary:disabled{opacity:.55;cursor:wait}.message{min-height:22px;margin-top:13px;font-size:12px;line-height:1.8;color:#e5c77d;text-align:center}.message.error{color:#e7a29a}.state{text-align:center}.avatar{width:64px;height:64px;margin:0 auto 12px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold2);font-size:28px;background:#17130d}.state h2{color:var(--gold2);font-size:21px;margin:8px 0}.state p{color:var(--muted);font-size:12px;line-height:1.9}.state-actions{display:grid;gap:9px;margin-top:20px}.secondary{display:block;text-align:center;padding:11px;border:1px solid var(--line);border-radius:9px;color:var(--gold2);background:#090909;font-size:12px}.secondary[hidden]{display:none}.notice{margin-top:16px;padding:12px;border:1px solid #40351f;border-radius:10px;color:#a99e88;font-size:10px;line-height:1.8;text-align:center}
+footer{text-align:center;border-top:1px solid var(--line);padding:17px;color:#948875;font-size:10px;line-height:2}footer b{color:var(--gold2)}
+@media(max-width:480px){header{padding:13px}.card{padding:21px 17px}main{margin:25px auto}.title{font-size:22px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="index.html">وسام العمري AI<small>WISSAM AL-OMARI AI</small></a><a class="back" href="index.html">العودة للرئيسية ←</a></header>
+<main>
+<section class="card">
+ <div class="eyebrow">YOUR DIGITAL IDENTITY</div>
+ <h1 class="title" id="pageTitle">مرحباً بعودتك</h1>
+ <p class="intro" id="pageIntro">سجّل الدخول لمتابعة تجربتك في منصة وسام العمري AI.</p>
+ <div id="authPanel">
+  <div class="tabs" role="tablist" aria-label="نوع الدخول">
+   <button type="button" class="active" id="loginTab" aria-selected="true">تسجيل الدخول</button>
+   <button type="button" id="registerTab" aria-selected="false">إنشاء حساب</button>
+  </div>
+  <form id="accountForm">
+   <div id="nameField" hidden><label for="displayName">الاسم الظاهر</label><input id="displayName" name="displayName" autocomplete="name" maxlength="50" placeholder="اسمك داخل المنصة"></div>
+   <label for="email">البريد الإلكتروني</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="name@example.com">
+   <label for="password">كلمة المرور</label><input id="password" name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128" required placeholder="12 حرفاً على الأقل">
+   <div class="hint" id="passwordHint">استخدم كلمة مرور قوية لا تقل عن 12 حرفاً.</div>
+   <button class="primary" id="submitButton" type="submit">تسجيل الدخول</button>
+  </form>
+  <div class="message" id="message" role="status" aria-live="polite"></div>
+ </div>
+ <section class="state" id="signedInPanel" hidden>
+  <div class="avatar">♟</div><h2 id="accountName">—</h2><p id="accountRole">—</p>
+  <div class="state-actions">
+   <a class="secondary" href="owner-console.html" id="ownerLink" hidden>فتح مركز قيادة المالك</a>
+   <a class="secondary" href="index.html">العودة إلى المنصة</a>
+   <button class="secondary" id="logoutButton" type="button">تسجيل الخروج</button>
+  </div>
+ </section>
+ <div class="notice" id="backendNotice">حسابات المنصة تحتاج إلى نشر وظائف Cloudflare Pages وربط قاعدة D1. لن تُحفظ كلمة المرور في هذا المتصفح.</div>
+</section>
+</main>
+<footer>© 2026 <b>وسام العمري AI</b> · <b>WISSAM AL-OMARI AI</b><br>تأسيس وملكية: <b>وسام العمري</b></footer>
+<script>
+const form=document.getElementById("accountForm");
+const loginTab=document.getElementById("loginTab");
+const registerTab=document.getElementById("registerTab");
+const nameField=document.getElementById("nameField");
+const nameInput=document.getElementById("displayName");
+const passwordInput=document.getElementById("password");
+const submitButton=document.getElementById("submitButton");
+const message=document.getElementById("message");
+const authPanel=document.getElementById("authPanel");
+const signedInPanel=document.getElementById("signedInPanel");
+const backendNotice=document.getElementById("backendNotice");
+let mode="login";
+
+function setMessage(value,isError=false){message.textContent=value;message.classList.toggle("error",isError)}
+function setMode(next){
+ mode=next;
+ const registering=mode==="register";
+ nameField.hidden=!registering;
+ nameInput.required=registering;
+ passwordInput.autocomplete=registering?"new-password":"current-password";
+ loginTab.classList.toggle("active",!registering);
+ registerTab.classList.toggle("active",registering);
+ loginTab.setAttribute("aria-selected",String(!registering));
+ registerTab.setAttribute("aria-selected",String(registering));
+ document.getElementById("pageTitle").textContent=registering?"إنشاء حساب جديد":"مرحباً بعودتك";
+ document.getElementById("pageIntro").textContent=registering?"أنشئ حسابك للانضمام إلى عالم وسام العمري AI.":"سجّل الدخول لمتابعة تجربتك في منصة وسام العمري AI.";
+ submitButton.textContent=registering?"إنشاء الحساب":"تسجيل الدخول";
+ document.getElementById("passwordHint").textContent=registering?"كلمة المرور يجب أن تتكون من 12 حرفاً على الأقل.":"استخدم كلمة مرور حسابك.";
+ setMessage("");
+}
+function showUser(user){
+ authPanel.hidden=true;signedInPanel.hidden=false;backendNotice.hidden=true;
+ document.getElementById("pageTitle").textContent="تم تسجيل الدخول";
+ document.getElementById("pageIntro").textContent="حسابك متصل بمنصة وسام العمري AI.";
+ document.getElementById("accountName").textContent=user.displayName||user.display_name||"عضو المنصة";
+ const owner=user.role==="owner";
+ document.getElementById("accountRole").textContent=owner?"مالك المنصة":user.role==="moderator"?"مشرف المنصة":"عضو المنصة";
+ document.getElementById("ownerLink").hidden=!owner;
+}
+async function api(path,body){
+ const response=await fetch(path,{method:body?"POST":"GET",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined,credentials:"same-origin",cache:"no-store"});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error||"تعذر إكمال الطلب.");
+ return data;
+}
+loginTab.addEventListener("click",()=>setMode("login"));
+registerTab.addEventListener("click",()=>setMode("register"));
+form.addEventListener("submit",async event=>{
+ event.preventDefault();
+ const email=document.getElementById("email").value.trim();
+ const password=passwordInput.value;
+ if(mode==="register"&&password.length<12){setMessage("كلمة المرور يجب أن تكون 12 حرفاً على الأقل.",true);return}
+ const payload={email,password};
+ if(mode==="register")payload.displayName=nameInput.value.trim();
+ submitButton.disabled=true;setMessage("جارٍ الاتصال بالخادم…");
+ try{
+  const data=await api(mode==="register"?"/api/auth/register":"/api/auth/login",payload);
+  if(data.user)showUser(data.user);else setMessage("تم الطلب، لكن لم تصل بيانات الحساب.",true);
+ }catch(error){setMessage(error.message==="Failed to fetch"?"خدمة الحسابات غير متصلة بعد. يلزم نشر Cloudflare Pages Functions وربط قاعدة البيانات.":error.message,true)}
+ finally{submitButton.disabled=false}
+});
+document.getElementById("logoutButton").addEventListener("click",async()=>{
+ const button=document.getElementById("logoutButton");button.disabled=true;
+ try{await api("/api/auth/logout",{});signedInPanel.hidden=true;authPanel.hidden=false;backendNotice.hidden=false;setMode("login");setMessage("تم تسجيل الخروج.")}catch(error){setMessage(error.message,true)}
+ finally{button.disabled=false}
+});
+(async()=>{
+ try{const data=await api("/api/auth/me");if(data.user)showUser(data.user)}
+ catch(error){if(error.message!=="Failed to fetch")backendNotice.textContent=error.message}
+})();
+</script>
+</body>
+</html>
