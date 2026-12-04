@@ -26,13 +26,23 @@ let diff;
 try {
   diff = execFileSync("git", [
     "diff", "--no-ext-diff", "--unified=4",
-    `origin/${baseRef}...origin/${headRef}`, "--",
-    ".", ":!*.lock", ":!*.min.js", ":!*.min.css"
+    `origin/${baseRef}...${"origin/"}${headRef}`, "--",
+    ".", ":!*.lock", ":!*.min.js", ":!*.min.css",
+    ":!.env", ":!.env.*", ":!**/.env", ":!**/.env.*",
+    ":!**/.dev.vars", ":!**/*secret*", ":!**/*credential*"
   ], { encoding: "utf8", maxBuffer: 8 * 1024 * 1024 });
 } catch {
   fail("Could not create branch diff. Check that both branches exist and are fetchable.");
 }
 if (!diff.trim()) fail("No changes found between the selected branches.");
+
+// Redact common API-key/token formats before any source text leaves GitHub.
+diff = diff
+  .replace(/((?:OPENAI|GEMINI|ANTHROPIC|GROQ|CLOUDFLARE|API)[A-Z0-9_]*(?:KEY|TOKEN|SECRET)\s*[:=]\s*["']?)[^\s"'\x60,;]+/gi, "$1[REDACTED]")
+  .replace(/AIza[0-9A-Za-z_-]{25,}/g, "[REDACTED_GOOGLE_API_KEY]")
+  .replace(/sk-[A-Za-z0-9_-]{20,}/g, "[REDACTED_API_KEY]")
+  .replace(/Bearer\s+[A-Za-z0-9._~+/-]{20,}/gi, "Bearer [REDACTED]");
+
 const maxDiffChars = 55000;
 const truncated = diff.length > maxDiffChars;
 diff = diff.slice(0, maxDiffChars);
