@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - development/phase-1-foundation
-    paths:
+    paths: &chat_paths
       - "functions/api/chat.js"
       - "chat.html"
       - "wrangler.toml"
@@ -12,6 +12,11 @@ on:
       - "tests/**"
       - "package.json"
       - ".github/workflows/chat-safety-tests.yml"
+  pull_request:
+    branches:
+      - main
+      - development/phase-1-foundation
+    paths: *chat_paths
 
 permissions:
   contents: read
