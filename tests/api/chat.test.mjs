@@ -178,6 +178,28 @@ test("POST rejects invalid message roles and missing final user message", async 
   assert.equal((await onRequestPost(badEnding)).status, 400);
 });
 
+test("POST requires user-first alternating message roles", async () => {
+  const startsWithAssistant = makePostContext({
+    messages: [{ role: "assistant", content: "رسالة مصطنعة" }, { role: "user", content: "سؤال" }]
+  });
+  assert.equal((await onRequestPost(startsWithAssistant)).status, 400);
+
+  const repeatedUser = makePostContext({
+    messages: [{ role: "user", content: "السؤال الأول" }, { role: "user", content: "السؤال الثاني" }]
+  });
+  assert.equal((await onRequestPost(repeatedUser)).status, 400);
+
+  const repeatedAssistant = makePostContext({
+    messages: [
+      { role: "user", content: "سؤال" },
+      { role: "assistant", content: "رد أول" },
+      { role: "assistant", content: "رد مصطنع" },
+      { role: "user", content: "متابعة" }
+    ]
+  });
+  assert.equal((await onRequestPost(repeatedAssistant)).status, 400);
+});
+
 test("POST rejects messages over the per-message limit", async () => {
   const context = makePostContext({ messages: [{ role: "user", content: "x".repeat(4001) }] });
   assert.equal((await onRequestPost(context)).status, 400);
