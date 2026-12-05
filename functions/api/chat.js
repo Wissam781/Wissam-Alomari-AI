@@ -97,11 +97,13 @@ export async function onRequestPost({ request, env }) {
 
   const messages = [];
   let totalChars = 0;
-  for (const item of body.messages) {
-    if (!item || !["user", "assistant"].includes(item.role) ||
+  for (let index = 0; index < body.messages.length; index += 1) {
+    const item = body.messages[index];
+    const expectedRole = index % 2 === 0 ? "user" : "assistant";
+    if (!item || item.role !== expectedRole ||
         typeof item.content !== "string" || !item.content.trim() ||
         item.content.length > MAX_MESSAGE_CHARS) {
-      return json({ error: "توجد رسالة غير صالحة أو تتجاوز حد 4,000 حرف." }, 400);
+      return json({ error: "يجب أن تبدأ المحادثة برسالة مستخدم وأن تتناوب الرسائل بين المستخدم والمساعد، مع الالتزام بحد 4,000 حرف لكل رسالة." }, 400);
     }
     totalChars += item.content.length;
     if (totalChars > MAX_TOTAL_CHARS) {
