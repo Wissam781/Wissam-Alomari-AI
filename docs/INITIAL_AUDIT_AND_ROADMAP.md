@@ -155,3 +155,17 @@ Keep the chat closed until the owner configures and verifies account-level WAF/R
 - No Cloudflare account settings, Turnstile credentials, AI binding, preview, deployment, secret, payment, or production branch were touched.
 - Remaining blockers before any live chat test: verified Cloudflare Pages Preview, Preview-only Turnstile configuration, account-level WAF/Rate Limiting, real server-validated authentication/Access identity and per-account quotas, and explicit owner approval of AI cost limits. The chat must remain closed until these are complete.
 - Next independent safe work: continue source-level accessibility and request/response contract coverage on this branch; obtain an actual local or CI test result before making claims about passing tests.
+
+
+## Progress update — 2026-12-05 (scheduled repository and chat safety audit)
+
+- Re-checked repository metadata, branch search, recent repository commits, and the branch comparison before considering edits. The default branch remains `main`; `development/phase-1-foundation` exists. The current comparison reports the development branch as 82 commits ahead and 49 behind `main` (diverged). The observed main tip is `14a90d72ab400599b21ddb07f37d9b52aa04c0f8`. No merge, rebase, reset, synchronization, or write to `main` was attempted.
+- Re-read the development versions of `chat.html`, `functions/api/chat.js`, `wrangler.toml`, `docs/AI_CHAT_SETUP.md`, `package.json`, the API/UI/deployment test files, the README, the chat safety workflow, and this roadmap.
+- Confirmed the checked-in inventory remains 46 tests: 29 API, 7 chat UI, 6 homepage accessibility, and 4 deployment-safety cases. The workflow runs `npm test` on pushes to this development branch with read-only repository contents permission and Node.js 22.
+- Queried workflow runs for the previously documented commit `1a5208c8ca6775921aba7d2bb747cbd8626089ab`; no associated push workflow run was returned. This is not evidence that no other workflow run exists for the current branch tip.
+- Attempted to obtain a fresh local checkout so the mocked suite could be executed. The runtime could not resolve `github.com`, so cloning failed before any files were downloaded and `npm test` could not run. No test pass is claimed.
+- Source review confirmed `CHAT_ENABLED = "false"`, no `[ai]` binding in `wrangler.toml`, and that the browser's API status check keeps the send control disabled while chat is closed. The API contains an `env.AI.run` call, but it remains behind the explicit enablement gate and Turnstile verification; it was not invoked.
+- No safe functional change to the chat code was justified without a reproducible test run. This audit entry records the verified state rather than making an untested behavioral change.
+- No Workers AI inference, Turnstile Siteverify request, Cloudflare account configuration, binding, secret, preview, deployment, payment, or production-branch operation was performed.
+- Live chat remains blocked on owner-controlled Cloudflare account-level WAF/Rate Limiting, server-validated authentication/Access identity and per-account quotas, Preview-only Turnstile setup, verified Pages Preview, and explicit approval of AI cost limits. Do not infer that these prerequisites exist.
+- Next safe action: restore a reproducible local checkout or obtain a successful GitHub Actions result for the current development head, then continue mock-only regression work. Keep all provider activation and public release disabled pending owner approval.
