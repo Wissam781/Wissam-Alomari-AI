@@ -463,3 +463,21 @@ test("OPTIONS preflight advertises only the supported API methods and security h
   assert.equal(response.headers.get("X-Content-Type-Options"), "nosniff");
   assert.equal(response.headers.get("X-Frame-Options"), "DENY");
 });
+
+
+test("POST fails closed when Turnstile Siteverify returns a non-success HTTP status", async () => {
+  const previousFetch = globalThis.fetch;
+  let aiCalls = 0;
+  globalThis.fetch = async () => new Response("temporarily unavailable", { status: 503 });
+  try {
+    const context = makePostContext(validPayload, {
+      run: async () => { aiCalls += 1; return { response: "unused" }; }
+    });
+    const response = await onRequestPost(context);
+    assert.equal(response.status, 503);
+    assert.equal(aiCalls, 0);
+    assert.match((await responseJson(response)).error, /التحقق من اختبار الحماية/);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
