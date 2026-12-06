@@ -231,6 +231,42 @@ test("POST returns 503 when the AI binding is not configured", async () => {
   assert.equal(response.status, 503);
 });
 
+test("invalid Turnstile challenges do not consume the per-IP request quota", async () => {
+  const previousFetch = globalThis.fetch;
+  const ip = nextIp();
+  let aiCalls = 0;
+  try {
+    globalThis.fetch = async () => new Response(JSON.stringify({
+      success: false,
+      "error-codes": ["invalid-input-response"]
+    }), { status: 200 });
+
+    const invalid = makePostContext(validPayload, {
+      ip,
+      run: async () => { aiCalls += 1; return { response: "unused" }; }
+    });
+    assert.equal((await onRequestPost(invalid)).status, 403);
+    assert.equal(aiCalls, 0);
+
+    globalThis.fetch = async () => new Response(JSON.stringify({
+      success: true,
+      hostname: "wissam.example",
+      action: "chat"
+    }), { status: 200 });
+
+    for (let index = 0; index < 5; index += 1) {
+      const valid = makePostContext(validPayload, {
+        ip,
+        run: async () => { aiCalls += 1; return { response: "ok" }; }
+      });
+      assert.equal((await onRequestPost(valid)).status, 200);
+    }
+    assert.equal(aiCalls, 5);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
 test("POST enforces the per-isolate request guard before invoking AI", async () => {
   let calls = 0;
   const ip = nextIp();
