@@ -123,15 +123,6 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "تعذر التحقق من مصدر الاتصال." }, 503);
   }
 
-  const rate = consumeRateLimit(clientIp);
-  if (!rate.allowed) {
-    return json(
-      { error: "تم تجاوز عدد الرسائل المسموح مؤقتاً. حاول بعد قليل." },
-      429,
-      { "Retry-After": String(rate.retryAfter) }
-    );
-  }
-
   if (typeof env?.AI?.run !== "function") {
     return json({ error: "خدمة الذكاء الاصطناعي غير مفعّلة على الخادم بعد. يلزم إعداد AI binding في Cloudflare Pages." }, 503);
   }
@@ -177,6 +168,17 @@ export async function onRequestPost({ request, env }) {
       turnstileResult?.hostname !== expectedHostname ||
       turnstileResult?.action !== "chat") {
     return json({ error: "لم ينجح اختبار الحماية أو انتهت صلاحيته. أعد الاختبار ثم حاول مجدداً." }, 403);
+  }
+
+  // Count only requests that passed the challenge. Invalid or expired
+  // Turnstile tokens must not let an attacker exhaust a visitor's quota.
+  const rate = consumeRateLimit(clientIp);
+  if (!rate.allowed) {
+    return json(
+      { error: "تم تجاوز عدد الرسائل المسموح مؤقتاً. حاول بعد قليل." },
+      429,
+      { "Retry-After": String(rate.retryAfter) }
+    );
   }
 
   try {
