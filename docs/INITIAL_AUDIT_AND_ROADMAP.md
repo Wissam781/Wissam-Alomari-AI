@@ -169,3 +169,15 @@ Keep the chat closed until the owner configures and verifies account-level WAF/R
 - No Workers AI inference, Turnstile Siteverify request, Cloudflare account configuration, binding, secret, preview, deployment, payment, or production-branch operation was performed.
 - Live chat remains blocked on owner-controlled Cloudflare account-level WAF/Rate Limiting, server-validated authentication/Access identity and per-account quotas, Preview-only Turnstile setup, verified Pages Preview, and explicit approval of AI cost limits. Do not infer that these prerequisites exist.
 - Next safe action: restore a reproducible local checkout or obtain a successful GitHub Actions result for the current development head, then continue mock-only regression work. Keep all provider activation and public release disabled pending owner approval.
+
+
+## Progress update — 2026-12-07 (verified CI and branch reconciliation audit)
+
+- Re-checked repository metadata, the current default branch, the development branch, Pull Request #8, the changed-file list, the latest workflow run, and both provider implementations.
+- GitHub Actions workflow run #23 ("Chat safety tests") for development commit `19c9cc2dff9f97d784ed74e5d61bf3421a4b0e75` completed successfully. The `unit-tests` job and its `npm test` step both report `success`. The checked-in README inventory is 49 mocked/static test cases. This is a verified CI result, not a live Cloudflare or model test.
+- Pull Request #8 remains open and unmerged. The current branch comparison reports `development/phase-1-foundation` as 96 commits ahead and 49 commits behind `main`; the branches are divergent. The current observed `main` tip is `14a90d72ab400599b21ddb07f37d9b52aa04c0f8`.
+- Provider mismatch confirmed: `main` contains a disabled-by-default OpenAI Responses API implementation (`OPENAI_ENABLED=false`), while the development branch contains a disabled-by-default Cloudflare Workers AI implementation (`CHAT_ENABLED=false`) and Turnstile verification. Neither branch was live-tested; no model request was made.
+- The development branch still has no configured AI binding in `wrangler.toml`; Turnstile credentials and Cloudflare Pages Preview configuration are owner-controlled and were not verified.
+- No merge, rebase, reset, force-push, deployment, production setting change, secret change, paid API request, or Cloudflare account action was performed.
+- The README was corrected to record the successful CI run. This roadmap entry records the branch/provider divergence so it is not mistaken for a ready-to-launch integration.
+- Next safe step: preserve both branches and obtain an explicit owner decision on which AI provider implementation to carry forward before resolving Pull Request #8 or enabling any preview. Continue only with isolated, non-production work until then.
