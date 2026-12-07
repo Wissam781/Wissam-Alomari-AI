@@ -109,7 +109,10 @@ export async function onRequestPost({ request, env }) {
     if (totalChars > MAX_TOTAL_CHARS) {
       return json({ error: "إجمالي نص المحادثة يتجاوز الحد المسموح." }, 400);
     }
-    messages.push({ role: item.role, content: item.content.trim() });
+    // Browser history is untrusted: validate its shape, but never use client-supplied assistant text as model context.
+    if (item.role === "user") {
+      messages.push({ role: "user", content: item.content.trim() });
+    }
   }
 
   if (messages[messages.length - 1].role !== "user") {
