@@ -40,6 +40,43 @@ class MigrationTests(unittest.TestCase):
         count = self.db.execute("SELECT COUNT(*) FROM dm_permissions WHERE status='accepted' AND ((requester_id='a' AND recipient_id='b') OR (requester_id='b' AND recipient_id='a'))").fetchone()[0]
         self.assertEqual(count, 2)
 
+    def test_blocking_revokes_mutual_dm_permission_and_cannot_be_overwritten_by_request(self):
+        self.db.execute("INSERT INTO users VALUES ('a','a@example.com','A','hash','salt','member','active','now','now')")
+        self.db.execute("INSERT INTO users VALUES ('b','b@example.com','B','hash','salt','member','active','now','now')")
+        self.db.execute("INSERT INTO dm_permissions VALUES ('a','b','accepted','now','now')")
+        self.db.execute("INSERT INTO dm_permissions VALUES ('b','a','accepted','now','now')")
+
+        # Match the block upsert used by the API: the actor's own direction is
+        # changed to blocked, replacing a previous accepted permission.
+        self.db.execute("""
+            INSERT INTO dm_permissions (requester_id, recipient_id, status, created_at, updated_at)
+            VALUES ('a', 'b', 'blocked', 'later', 'later')
+            ON CONFLICT(requester_id, recipient_id)
+            DO UPDATE SET status = 'blocked', updated_at = excluded.updated_at
+        """)
+        accepted = self.db.execute("""
+            SELECT COUNT(*) FROM dm_permissions
+            WHERE status = 'accepted'
+              AND ((requester_id='a' AND recipient_id='b')
+                OR (requester_id='b' AND recipient_id='a'))
+        """).fetchone()[0]
+        self.assertEqual(accepted, 1)
+
+        # The normal request upsert only reopens rejected rows; blocked rows
+        # must remain blocked and therefore cannot restore mutual consent.
+        self.db.execute("""
+            INSERT INTO dm_permissions (requester_id, recipient_id, status, created_at, updated_at)
+            VALUES ('a', 'b', 'pending', 'later2', 'later2')
+            ON CONFLICT(requester_id, recipient_id)
+            DO UPDATE SET status = 'pending', updated_at = excluded.updated_at
+            WHERE status IN ('rejected')
+        """)
+        status = self.db.execute("""
+            SELECT status FROM dm_permissions
+            WHERE requester_id='a' AND recipient_id='b'
+        """).fetchone()[0]
+        self.assertEqual(status, "blocked")
+
     def test_points_ledger_rejects_zero_and_sums_balance(self):
         self.db.execute("INSERT INTO users VALUES ('a','a@example.com','A','hash','salt','member','active','now','now')")
         self.db.execute("INSERT INTO points_ledger (id,user_id,amount,entry_type,created_at) VALUES ('p1','a',25,'award','now')")

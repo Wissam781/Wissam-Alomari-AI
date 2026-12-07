@@ -6,6 +6,8 @@ on:
   pull_request:
     branches:
       - main
+      - backend/account-foundation-2026-12-04
+      - security/owner-bootstrap-guard-2026-12-04
 jobs:
   test:
     runs-on: ubuntu-latest

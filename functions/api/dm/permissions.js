@@ -14,8 +14,13 @@ export async function onRequestPost({ request, env }) {
   if (action === "request") {
     await env.DB.prepare("INSERT INTO dm_permissions (requester_id, recipient_id, status, created_at, updated_at) VALUES (?, ?, 'pending', ?, ?) ON CONFLICT(requester_id, recipient_id) DO UPDATE SET status = 'pending', updated_at = excluded.updated_at WHERE status IN ('rejected')")
       .bind(user.id, targetUserId, now, now).run();
+  } else if (action === "block") {
+    // Store the block in the actor's own direction. This revokes any previous
+    // acceptance and prevents a later request from overwriting the blocked row.
+    await env.DB.prepare("INSERT INTO dm_permissions (requester_id, recipient_id, status, created_at, updated_at) VALUES (?, ?, 'blocked', ?, ?) ON CONFLICT(requester_id, recipient_id) DO UPDATE SET status = 'blocked', updated_at = excluded.updated_at")
+      .bind(user.id, targetUserId, now, now).run();
   } else {
-    const status = action === "accept" ? "accepted" : action === "reject" ? "rejected" : "blocked";
+    const status = action === "accept" ? "accepted" : "rejected";
     const result = await env.DB.prepare("UPDATE dm_permissions SET status = ?, updated_at = ? WHERE requester_id = ? AND recipient_id = ? AND status = 'pending'")
       .bind(status, now, targetUserId, user.id).run();
     if (!result.meta?.changes) return json({ error: "لا يوجد طلب معلّق من هذا الحساب." }, 404);
