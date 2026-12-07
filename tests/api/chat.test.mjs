@@ -209,12 +209,13 @@ test("POST rejects more than twelve messages and excessive aggregate text", asyn
   const tooMany = makePostContext({ messages: Array.from({ length: 13 }, () => ({ role: "user", content: "x" })) });
   assert.equal((await onRequestPost(tooMany)).status, 400);
 
+  // Keep the role sequence valid so this specifically exercises MAX_TOTAL_CHARS.
   const tooMuch = makePostContext({ messages: [
+    { role: "user", content: "x".repeat(4000) },
     { role: "assistant", content: "x".repeat(4000) },
+    { role: "user", content: "x".repeat(4000) },
     { role: "assistant", content: "x".repeat(4000) },
-    { role: "assistant", content: "x".repeat(4000) },
-    { role: "assistant", content: "x".repeat(4000) },
-    { role: "user", content: "x" }
+    { role: "user", content: "x".repeat(4000) }
   ] });
   assert.equal((await onRequestPost(tooMuch)).status, 400);
 });
