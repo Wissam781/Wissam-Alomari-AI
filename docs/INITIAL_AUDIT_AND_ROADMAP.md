@@ -181,3 +181,19 @@ Keep the chat closed until the owner configures and verifies account-level WAF/R
 - No merge, rebase, reset, force-push, deployment, production setting change, secret change, paid API request, or Cloudflare account action was performed.
 - The README was corrected to record the successful CI run. This roadmap entry records the branch/provider divergence so it is not mistaken for a ready-to-launch integration.
 - Next safe step: preserve both branches and obtain an explicit owner decision on which AI provider implementation to carry forward before resolving Pull Request #8 or enabling any preview. Continue only with isolated, non-production work until then.
+
+
+## Progress update — 2026-12-08 (test inventory and CI evidence)
+
+- Re-checked repository metadata, confirmed the repository default branch remains `main`, confirmed the requested working branch exists, reviewed recent repository commit history, and compared the branches. The comparison reports `development/phase-1-foundation` as 98 commits ahead and 49 behind `main` (diverged). No merge, rebase, branch update, or production change was performed.
+- Re-read `chat.html`, `functions/api/chat.js`, `wrangler.toml`, `docs/AI_CHAT_SETUP.md`, README, roadmap, package configuration, workflow, and all four test files before making a documentation correction.
+- Counted test declarations directly in source: 33 API, 7 chat UI, 8 homepage accessibility, and 4 deployment-safety tests, for 52 total. The API source has 33 test declarations; the extra textual match in a raw substring count was the imported `test` identifier, not a test case.
+- Verified GitHub Actions run 47863184980 (run #23, Chat safety tests) completed successfully; its unit-tests job and the `Run local mocked tests only` step both completed with success. The documented commit associated with the previously confirmed 49-test run is `19c9cc2dff9f97d784ed74e5d61bf3421a4b0e75`. This evidence does not establish that all 52 currently present test cases were executed; the 3 additional source tests remain unconfirmed by this CI result.
+- Updated README to report the current 52-test source inventory while clearly separating it from the earlier successful 49-test CI run.
+- Security review: `CHAT_ENABLED = \\\"false\\\"` remains the Wrangler default; no `[ai]` binding exists. No AI model was invoked, no Turnstile live verification was run, and no Cloudflare account setting, preview, deployment, secret, payment, or production branch was touched.
+- Remaining release blockers are unchanged: owner-controlled Cloudflare Pages Preview verification, Turnstile Preview configuration, account-level WAF/Rate Limiting, real user authentication and per-account quotas, cost limits/monitoring, and explicit owner approval. The in-memory per-isolate limiter is not production-grade protection.
+- No test suite was run from this assistant execution environment. Only GitHub Actions results for the recorded prior commit and source-level file/count checks were verified.
+
+### Next safe work
+
+Continue source-level review and mocked test coverage on this development branch. Trigger/verify CI only through ordinary branch changes that do not touch Cloudflare or invoke Workers AI. Keep public chat disabled and do not synchronize the divergent branches without owner approval.
