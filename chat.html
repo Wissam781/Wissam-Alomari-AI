@@ -70,7 +70,8 @@ const statusText=document.getElementById("statusText");
 const history=[];
 function rememberMessage(message){
  history.push(message);
- if(history.length>12)history.splice(0,history.length-12);
+ // Remove the oldest complete user/assistant turn; keep a user-first sequence for the API.
+ if(history.length>12)history.splice(0,2);
 }
 let turnstileToken="";
 let turnstileWidgetId=null;
