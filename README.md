@@ -24,6 +24,7 @@
 ## الإعداد
 راجع [دليل إعداد النظام الخلفي](docs/BACKEND_SETUP_AR.md).
 راجع [دليل تشغيل المحادثة على Cloudflare Pages](docs/AI_CHAT_SETUP.md).
+راجع [دليل إعداد مزودي الذكاء الاصطناعي والتحويل الاحتياطي](docs/AI_PROVIDER_FAILOVER.md).
 راجع [حالة النشر وخطوات Cloudflare](docs/DEPLOYMENT_STATUS_AND_CLOUDFLARE.md).
 
 ## الملكية
