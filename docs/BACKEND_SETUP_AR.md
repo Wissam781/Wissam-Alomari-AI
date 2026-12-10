@@ -31,6 +31,7 @@
 4. نفّذ بالترتيب:
    - `wrangler d1 execute wissam-alomari-db --remote --file=migrations/0001_identity.sql`
    - `wrangler d1 execute wissam-alomari-db --remote --file=migrations/0002_social_wallet.sql`
+   - `wrangler d1 execute wissam-alomari-db --remote --file=migrations/0003_single_owner.sql`
 5. أضف `OWNER_BOOTSTRAP_TOKEN` كـ Secret في Cloudflare Pages بقيمة عشوائية قوية لا تقل عن 32 بايت. لا تضعه في GitHub.
 6. انشر فرع المعاينة على Cloudflare Pages واختبر على رابط المعاينة فقط.
 7. أنشئ حسابك، سجل الدخول، ثم استخدم تهيئة المالك مرة واحدة. احذف السر بعد النجاح.
