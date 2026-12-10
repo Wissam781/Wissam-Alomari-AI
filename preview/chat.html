@@ -94,5 +94,6 @@ const initial=new URLSearchParams(location.search).get("q");
 if(initial){promptBox.value=initial;sendMessage(initial);}
 fetch("/api/chat",{method:"OPTIONS"}).then(response=>{statusText.textContent=response.ok?"مسار المحادثة متاح؛ جاهز للاختبار":"بانتظار تفعيل خادم الذكاء الاصطناعي";}).catch(()=>{statusText.textContent="بانتظار تفعيل خادم الذكاء الاصطناعي";});
 </script>
+<script src="../assets/js/i18n.js" defer></script>
 </body>
 </html>
