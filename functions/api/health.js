@@ -6,7 +6,7 @@ export async function onRequest({ request, env }) {
   return json({
     service: "WISSAM AL-OMARI AI",
     status: "ok",
-    ai_enabled: env.AI_ENABLED === "true" && env.OPENAI_ENABLED !== "false",
+    ai_enabled: env.AI_ENABLED === "true",
     configured_provider_count: providers.filter(provider => provider.configured).length,
     providers,
     checked_at: new Date().toISOString()
