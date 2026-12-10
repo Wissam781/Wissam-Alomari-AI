@@ -125,7 +125,8 @@ export function getConfiguredProviders(env) {
 export function getProviderStatus(env) {
   return Object.entries(PROVIDERS).map(([id, provider]) => ({
     id,
-    configured: typeof env[provider.key] === "string" && env[provider.key].trim().length > 0 &&
+    configured: !(id === "openai" && env.OPENAI_ENABLED === "false") &&
+      typeof env[provider.key] === "string" && env[provider.key].trim().length > 0 &&
       typeof env[provider.model] === "string" && env[provider.model].trim().length > 0
   }));
 }
