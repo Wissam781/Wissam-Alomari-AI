@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 import { onRequestPost } from "../functions/api/chat.js";
 
 const enabledEnv = {
+  AI_ENABLED: "true",
   OPENAI_ENABLED: "true",
-  OPENAI_API_KEY: "test-key-that-is-never-sent"
+  OPENAI_API_KEY: "test-key-that-is-never-sent",
+  OPENAI_MODEL: "test-model"
 };
 
 function request(body, headers = {}) {
@@ -118,7 +120,7 @@ test("returns a mocked AI reply and sends no real network request", async () => 
   let capturedRequest;
   globalThis.fetch = async (url, options) => {
     capturedRequest = { url, options };
-    return Response.json({ output_text: "اختبار ناجح" });
+    return Response.json({ choices: [{ message: { content: "اختبار ناجح" } }] });
   };
 
   try {
@@ -133,8 +135,8 @@ test("returns a mocked AI reply and sends no real network request", async () => 
 
     assert.equal(response.status, 200);
     assert.equal((await response.json()).reply, "اختبار ناجح");
-    assert.equal(capturedRequest.url, "https://api.openai.com/v1/responses");
-    assert.equal(JSON.parse(capturedRequest.options.body).store, false);
+    assert.equal(capturedRequest.url, "https://api.openai.com/v1/chat/completions");
+    assert.equal(JSON.parse(capturedRequest.options.body).model, "test-model");
     assert.match(capturedRequest.options.headers.Authorization, /^Bearer test-key/);
   } finally {
     globalThis.fetch = originalFetch;
