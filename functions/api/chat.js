@@ -13,7 +13,7 @@ const PROVIDERS = {
 };
 
 export async function onRequestPost({ request, env }) {
-  if (env.AI_ENABLED !== "true" || env.OPENAI_ENABLED === "false") {
+  if (env.AI_ENABLED !== "true") {
     return json({ error: "الذكاء الاصطناعي متوقف حالياً لحماية الرصيد. لم يتم الاتصال بأي مزود." }, 503);
   }
   if (!(request.headers.get("content-type") || "").toLowerCase().includes("application/json")) {
@@ -114,7 +114,7 @@ export function getConfiguredProviders(env) {
     ? env.AI_PROVIDER_ORDER.split(",").map(value => value.trim().toLowerCase()).filter(Boolean)
     : Object.keys(PROVIDERS);
   return [...new Set(order)]
-    .filter(id => Object.hasOwn(PROVIDERS, id))
+    .filter(id => Object.hasOwn(PROVIDERS, id) && !(id === "openai" && env.OPENAI_ENABLED === "false"))
     .map(id => ({ id, ...PROVIDERS[id] }))
     .filter(provider =>
       typeof env[provider.key] === "string" && env[provider.key].trim().length > 0 &&
