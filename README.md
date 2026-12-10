@@ -5,6 +5,7 @@
 ## روابط الواجهة المنشورة على GitHub Pages
 - الرئيسية: https://wissam781.github.io/Wissam-Alomari-AI/
 - المحادثة: https://wissam781.github.io/Wissam-Alomari-AI/chat.html
+- الحسابات (واجهة تجريبية): https://wissam781.github.io/Wissam-Alomari-AI/account.html
 - مركز المالك (معاينة): https://wissam781.github.io/Wissam-Alomari-AI/owner-console.html
 - دليل العوالم: https://wissam781.github.io/Wissam-Alomari-AI/worlds.html
 - WISSAM SOCIAL (نموذج محلي تجريبي): https://wissam781.github.io/Wissam-Alomari-AI/social.html
