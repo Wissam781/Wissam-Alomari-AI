@@ -43,7 +43,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
  <button class="menu-toggle" id="menuToggle" aria-label="فتح الأقسام" aria-expanded="false" aria-controls="drawerBackdrop" onclick="toggleDrawer()">☰</button>
  <a class="brand" href="index.html" aria-label="وسام العمري AI الرئيسية"><span><div class="brand-title">وسام العمري AI</div><div class="brand-en">WISSAM AL-OMARI AI</div></span></a>
  <div class="top-slogan">منصة الذكاء الاصطناعي الشاملة ... ابتكر بلا حدود</div>
- <div class="top-actions"><div class="language-wrap"><button class="top-pill language-toggle" id="languageToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="languageMenu">◎ <span id="currentLanguage">العربية</span>　⌄</button><div class="language-menu" id="languageMenu" role="menu" hidden><button type="button" role="menuitem" data-language="ar">العربية</button><button type="button" role="menuitem" data-language="en">English</button></div></div><span class="top-pill" aria-label="الإشعارات">♧</span><a class="user-pill" href="#account"><span>وسام العمري<br><small>عضو مميز</small></span><span class="user-avatar">♟</span></a></div>
+ <div class="top-actions"><span class="top-pill" aria-label="الإشعارات">♧</span><a class="user-pill" href="#account"><span>وسام العمري<br><small>عضو مميز</small></span><span class="user-avatar">♟</span></a></div>
 </header>
 <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true" onclick="if(event.target===this)toggleDrawer()"><nav class="drawer" aria-label="قائمة أقسام المنصة"><div class="drawer-head"><b>أقسام المنصة</b><button onclick="toggleDrawer()" aria-label="إغلاق">✕</button></div><div id="drawerLinks"></div></nav></div>
 <div class="layout">
@@ -101,41 +101,6 @@ function toggleDrawer(){const d=document.getElementById('drawerBackdrop'),b=docu
 const links=[...document.querySelectorAll('.sidebar .side-link')];document.getElementById('drawerLinks').innerHTML=links.map(a=>a.outerHTML).join('');document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('drawerBackdrop').classList.contains('open'))toggleDrawer()});
 document.querySelectorAll('#drawerLinks a').forEach(a=>a.addEventListener('click',()=>toggleDrawer()));
 
-const languageToggle=document.getElementById('languageToggle');
-const languageMenu=document.getElementById('languageMenu');
-const currentLanguage=document.getElementById('currentLanguage');
-const translations={
-'منصة الذكاء الاصطناعي الشاملة ... ابتكر بلا حدود':'Your all-in-one AI platform ... Create without limits',
-'فتح الأقسام':'Open sections','قائمة أقسام المنصة':'Platform sections','أقسام المنصة':'Platform sections','إغلاق':'Close',
-'القائمة الرئيسية':'Main menu','الرئيسية':'Home','المحادثة الذكية':'AI Chat','إنشاء الصور':'Image Generation','صناعة الفيديو':'Video Creation','الموسيقى والأغاني':'Music & Songs','الأمن السيبراني':'Cybersecurity','المجتمع العالمي':'Global Community','البرمجة والتطوير':'Coding & Development','الكتابة والمحتوى':'Writing & Content','التعليم والتعلم':'Education & Learning','تحليل الملفات':'File Analysis','المزيد من الأدوات':'More Tools','ترقية إلى الباقة الاحترافية':'Upgrade to Pro','مزايا أكثر ... حدود أعلى':'More benefits ... Higher limits','معرفة التفاصيل':'Learn more',
-'منصة عالمية للذكاء والأمن الرقمي':'A global platform for AI and digital security','منصة الذكاء الاصطناعي الشاملة':'The complete AI platform','محادثات ذكية • أدوات احترافية • أمان وسيبراني متقدم':'Smart chats • Pro tools • Advanced cyber security','ابدأ الآن　➜':'Get started　➜','اكتشف قدرات المنصة':'Explore the platform',
-'أمن سيبراني':'Cybersecurity','بمستوى عالمي':'World-class','أدوات متقدمة':'Advanced tools','للإبداع والإنتاج':'For creativity and productivity','ذكاء اصطناعي':'Artificial Intelligence','مساعدك الرقمي':'Your digital assistant','دعم متعدد اللغات':'Multilingual support','تجربة عالمية':'A global experience','أقسام واضحة ... أدواتك في مكان واحد':'Clear sections ... all your tools in one place',
-'مساعدك الذكي دائماً معك للإجابة والإنجاز.':'Your smart assistant is always here to help.','محادثة مجانية ←':'Free chat ←','حوّل أفكارك إلى صور ومشاهد إبداعية.':'Turn your ideas into creative images and scenes.','استكشف الأدوات ←':'Explore tools ←','أدوات صناعة الفيديو والمحتوى المرئي.':'Tools for video and visual content creation.','مساحة للأفكار الصوتية والإبداع الموسيقي.':'A space for audio ideas and musical creativity.','تعلم الحماية والوعي الأمني الرقمي.':'Learn digital protection and security awareness.','ساعد نفسك في بناء المواقع والتطبيقات.':'Build websites and apps with guided help.','كتابة الأفكار والنصوص وصناعة المحتوى.':'Write ideas, texts, and create content.','تعلم مهارات جديدة خطوة بخطوة.':'Learn new skills step by step.','مساحة لفهم المستندات والملفات.':'A space to understand documents and files.','تواصل وتشارك المعرفة مع الأعضاء.':'Connect and share knowledge with members.','تعلم الأمن السيبراني والاختبار الأخلاقي.':'Learn cybersecurity and ethical testing.','اكتشف بقية العوالم والخدمات الرقمية.':'Discover more digital tools and services.','دخول القسم ←':'Enter section ←','ابدأ التعلم ←':'Start learning ←','اكتشف المجتمع ←':'Explore community ←','اكتشف المختبر ←':'Explore the lab ←','كل العوالم ←':'All tools ←',
-'حالة الواجهة الرئيسية':'Homepage status','متاحة':'Available','واجهة متاحة':'Interface available','الخدمات الأخرى':'Other services','تُفتح حسب جاهزية كل خدمة':'Available as each service is ready','مركز المنصة':'Platform status','ابتكار بلا حدود · معرفة للجميع':'Innovation without limits · Knowledge for everyone','الأمان والإبداع في عالم واحد':'Security and creativity in one place','عرض جميع الأقسام':'View all sections','جميع الحقوق محفوظة.':'All rights reserved.','تأسيس وملكية:':'Founded and owned by:','عضو مميز':'Premium member'
-};
-const originalTextNodes=[];
-const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
-while(walker.nextNode()) originalTextNodes.push({node:walker.currentNode,original:walker.currentNode.nodeValue});
-function applyLanguage(lang){
- const english=lang==='en';
- for(const item of originalTextNodes){
-  const raw=item.original;
-  const key=raw.trim();
-  if(english&&translations[key]) item.node.nodeValue=raw.replace(key,translations[key]);
-  else item.node.nodeValue=raw;
- }
- document.documentElement.lang=lang;
- document.documentElement.dir=english?'ltr':'rtl';
- currentLanguage.textContent=english?'English':'العربية';
- languageToggle.setAttribute('aria-label',english?'Change language':'تغيير اللغة');
- languageMenu.querySelectorAll('[data-language]').forEach(option=>option.setAttribute('aria-checked',String(option.dataset.language===lang)));
- try{localStorage.setItem('wissam-platform-language',lang)}catch(e){}
-}
-languageToggle.addEventListener('click',()=>{const open=languageMenu.hidden;languageMenu.hidden=!open;languageToggle.setAttribute('aria-expanded',String(open))});
-languageMenu.querySelectorAll('[data-language]').forEach(option=>option.addEventListener('click',()=>{applyLanguage(option.dataset.language);languageMenu.hidden=true;languageToggle.setAttribute('aria-expanded','false')}));
-document.addEventListener('click',event=>{if(!event.target.closest('.language-wrap')){languageMenu.hidden=true;languageToggle.setAttribute('aria-expanded','false')}});
-document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!languageMenu.hidden){languageMenu.hidden=true;languageToggle.setAttribute('aria-expanded','false');languageToggle.focus()}});
-let savedLanguage='ar';try{savedLanguage=localStorage.getItem('wissam-platform-language')||'ar'}catch(e){}
-applyLanguage(savedLanguage==='en'?'en':'ar');
 </script>
+<script src="assets/js/i18n.js" defer></script>
 </body></html>
