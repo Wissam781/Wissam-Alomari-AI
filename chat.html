@@ -171,7 +171,6 @@ body{height:100dvh}
 </header>
 
 <main id="messages" class="chat" aria-live="polite">
-  <div class="msg assistant"><div class="meta">وسام العمري AI · WISSAM AL-OMARI AI</div>تفضل، أنا مساعدك اليوم. أنا الذكاء الاصطناعي لمنصة WISSAM AL-OMARI AI. كيف أستطيع مساعدتك؟</div>
 </main>
 <form id="form" class="composer">
 <label class="back" for="attachment">📎</label><input id="attachment" type="file" hidden>
@@ -202,6 +201,16 @@ const emojiToggle=document.getElementById("emojiToggle");
 const voiceToggle=document.getElementById("voiceToggle");
 let voiceMode=false;
 let recognition=null;
+function preferredLanguage(){
+ try{return localStorage.getItem("wissam-platform-language")==="en"?"en":"ar";}catch{return "ar";}
+}
+function welcomeOnEntry(){
+ const lang=preferredLanguage();
+ const greeting=lang==="en"
+  ?"Welcome! I’m the WISSAM AL-OMARI AI assistant. How can I help you today?"
+  :"أهلاً بك! أنا مساعد منصة وسام العمري AI. كيف أستطيع مساعدتك اليوم؟";
+ addMessage("assistant",greeting);
+}
 document.getElementById("attachment").addEventListener("change",event=>{const file=event.target.files&&event.target.files[0];if(file){addMessage("user","📎 تم اختيار الملف: "+file.name+" (معاينة محلية فقط؛ رفع الملفات إلى الخادم غير مفعّل بعد)");event.target.value="";}});
 emojiToggle.addEventListener("click",()=>{const opening=emojiPanel.hidden;emojiPanel.hidden=!opening;emojiToggle.setAttribute("aria-expanded",String(opening));if(opening)document.querySelector("#emojiGrid button")?.focus();});
 document.getElementById("emojiGrid").addEventListener("click",event=>{const button=event.target.closest("[data-emoji]");if(!button)return;const start=promptBox.selectionStart,end=promptBox.selectionEnd;promptBox.setRangeText(button.dataset.emoji,start,end,"end");promptBox.focus();});
@@ -266,7 +275,8 @@ async function sendMessage(text){
  addMessage("user",text);history.push({role:"user",content:text});
  sendButton.disabled=true;sendButton.textContent="…";
  try{
-  const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history.slice(-12)})});
+  const language=preferredLanguage();
+   const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json","Accept-Language":language},body:JSON.stringify({messages:history.slice(-12),language})});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||"تعذر الاتصال بالخادم.");
   const answer=typeof data.reply==="string"?data.reply:"لم يصل رد مفهوم من الخادم.";
@@ -302,6 +312,7 @@ promptBox.addEventListener("keydown",event=>{
 });
 
 form.addEventListener("submit",event=>{event.preventDefault();const value=promptBox.value.trim();if(!value)return;promptBox.value="";sendMessage(value);});
+welcomeOnEntry();
 const initial=new URLSearchParams(location.search).get("q");
 if(initial){promptBox.value=initial;sendMessage(initial);}
 async function checkBackendStatus(){
