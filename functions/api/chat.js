@@ -60,7 +60,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   const language = body.language === "en" ? "en" : "ar";
-  const messages = [{ role: "system", content: SYSTEM_INSTRUCTIONS + "\\n" + LANGUAGE_INSTRUCTIONS[language] }];
+  const messages = [{ role: "system", content: SYSTEM_INSTRUCTIONS + "\n" + LANGUAGE_INSTRUCTIONS[language] }];
   for (const item of body.messages) {
     if (!item || !["user", "assistant"].includes(item.role) ||
         typeof item.content !== "string" || !item.content.trim() ||
