@@ -4,8 +4,11 @@ export async function onRequestGet({ request, env }) {
   if (!env.DB) return json({ error: "قاعدة البيانات غير مربوطة بعد." }, 503);
   const actor = await currentUser(request, env);
   if (!actor || actor.role !== "owner") return json({ error: "هذه الخدمة متاحة لمالك المنصة فقط." }, 403);
-  const result = await env.DB.prepare("SELECT id, email, display_name, role, status, created_at FROM users ORDER BY created_at DESC LIMIT 100").all();
-  return json({ users: result.results || [] });
+  const [result, count] = await Promise.all([
+    env.DB.prepare("SELECT id, email, display_name, role, status, created_at FROM users ORDER BY created_at DESC LIMIT 100").all(),
+    env.DB.prepare("SELECT COUNT(*) AS total FROM users").first()
+  ]);
+  return json({ users: result.results || [], totalCount: count?.total || 0 });
 }
 
 export async function onRequestPatch({ request, env }) {

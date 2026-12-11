@@ -8,17 +8,31 @@
 :root{--gold:#d9b66c;--gold2:#f2d99d;--line:#594522;--muted:#aaa08d;--panel:#11100d}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#382912 0,transparent 42%),#050505;color:#f5f0e5;font-family:Tahoma,Arial,sans-serif}
 a{color:inherit;text-decoration:none}button,textarea{font:inherit}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid #71572b;background:#0b0a08}.brand{color:var(--gold2);font-weight:bold}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:1.3px;margin-top:4px;direction:ltr}.back,.btn{border:1px solid var(--line);border-radius:10px;padding:9px 13px;background:#15120c;color:var(--gold2);cursor:pointer}.wrap{max-width:1120px;margin:auto;padding:22px}.hero{text-align:center;padding:26px 10px}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--gold)}h1{font-size:clamp(28px,5vw,42px);color:var(--gold2);margin:10px 0}.hero p{max-width:680px;margin:auto;color:#c4b99f;font-size:13px;line-height:2}.notice{margin:14px 0 20px;padding:13px 15px;border:1px solid #765a2b;border-radius:12px;background:#171108;color:#e1c98e;font-size:12px;line-height:1.9}.layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px}.panel,.side-card{border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#19150e,#0a0a0a);padding:17px;margin-bottom:14px}.panel h2,.side-card h2{font-size:16px;color:var(--gold2);margin:0 0 13px}.composer textarea{width:100%;min-height:95px;resize:vertical;border:1px solid #4c3b20;border-radius:11px;background:#080808;color:#fff;padding:12px;outline:none}.composer textarea:focus{border-color:var(--gold)}.composer-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}.hint{font-size:10px;color:var(--muted)}.primary{background:linear-gradient(120deg,#a8792a,#f0d797);color:#171006;border:0;font-weight:bold}.post{border-top:1px solid #3d301b;padding:15px 0}.post:first-of-type{border-top:0}.post-head{display:flex;align-items:center;gap:10px;margin-bottom:9px}.avatar{width:38px;height:38px;border:1px solid #987333;border-radius:50%;display:grid;place-items:center;background:#1c170d;color:var(--gold2)}.post-head strong{display:block;font-size:12px;color:#f1dfb5}.post-head small{display:block;color:#8f8879;font-size:10px;margin-top:4px}.post p{font-size:13px;line-height:1.9;color:#e3ddcf;white-space:pre-wrap;overflow-wrap:anywhere}.post-actions{display:flex;gap:8px;flex-wrap:wrap}.post-actions button{background:#14110b;border:1px solid #49391f;color:#d8c18d;border-radius:20px;padding:6px 11px;font-size:11px;cursor:pointer}.empty{text-align:center;color:#99917f;padding:20px;font-size:12px}.group{padding:10px 0;border-top:1px solid #382d1b}.group:first-of-type{border-top:0}.group strong{display:block;font-size:12px;color:#e8d4a6}.group small{color:#968d7b;font-size:10px;display:block;margin-top:5px;line-height:1.7}.tag{display:inline-block;border:1px solid #584522;border-radius:20px;padding:5px 8px;color:#cbb47c;font-size:10px;margin:3px 2px}.footer{text-align:center;color:#817968;border-top:1px solid #3d301b;margin-top:25px;padding:18px;font-size:10px;line-height:2}
-@media(max-width:760px){.wrap{padding:12px}.layout{grid-template-columns:1fr}.top{padding:12px}.hero{padding:20px 4px}.panel{padding:13px}}
+.dm-panel input,.dm-panel textarea{width:100%;box-sizing:border-box;background:#100f0d;color:#f5ead4;border:1px solid #554321;border-radius:10px;padding:12px;font:inherit;margin:8px 0}.dm-list{display:grid;gap:8px;margin:10px 0}.dm-item{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #44371f;border-radius:10px;padding:10px}.dm-item button{background:#9c7837;color:#fff;border:0;border-radius:8px;padding:8px 12px}.dm-messages{max-height:300px;overflow:auto;display:grid;gap:8px;padding:10px;background:#0b0b0b;border-radius:10px}.dm-message{border:1px solid #47391f;border-radius:10px;padding:9px}.dm-message small{color:#b8a47c}.dm-message p{white-space:pre-wrap;margin:6px 0}.dm-message details{font-size:12px;color:#cbb47c}.dm-message details p{color:#bdb6a8}.dm-panel h3{color:#e5c783;margin-top:16px;font-size:15px}.dm-panel .hint{color:#a99d85;font-size:12px}@media(max-width:760px){.wrap{padding:12px}.layout{grid-template-columns:1fr}.top{padding:12px}.hero{padding:20px 4px}.panel{padding:13px}}
 </style>
 </head>
 <body>
 <header class="top"><a class="brand" href="index.html">وسام العمري AI<small>WISSAM AL-OMARI AI</small></a><a class="back" href="worlds.html">العودة إلى العوالم ←</a></header>
 <main class="wrap">
 <section class="hero"><div class="eyebrow">CONNECT · SHARE · GROW</div><h1>WISSAM SOCIAL</h1><p>مساحة تجمع أعضاء المنصة للتعارف المعرفي، تبادل الخبرات، متابعة الاهتمامات والمشاركة في الفعاليات.</p></section>
-<div class="notice"><strong>نسخة تجريبية محلية:</strong> يمكنك تجربة كتابة منشور والتفاعل معه على هذا الجهاز فقط. لا توجد حالياً حسابات أعضاء أو خادم أو مزامنة بين المستخدمين؛ لا تنشر معلومات شخصية أو حساسة هنا. الرسائل الخاصة والمجموعات الحقيقية ستُفعّل بعد تجهيز قاعدة البيانات والحماية.</div>
+<div class="notice"><strong>حالة المجتمع:</strong> المنشورات العامة ما زالت محلية على هذا الجهاز. قسم الرسائل الخاصة يستخدم واجهات الخادم ويتطلب نشر Cloudflare Pages وربط قاعدة D1 وتسجيل الدخول؛ لا ترسل معلومات حساسة.</div>
 <div class="layout">
 <section>
 <div class="panel composer"><h2>شارك فكرة أو معرفة</h2><textarea id="postText" maxlength="1200" placeholder="اكتب شيئاً مفيداً لمجتمع المنصة..."></textarea><div class="composer-foot"><span class="hint">حتى 1200 حرف · يظهر محلياً على هذا الجهاز</span><button class="btn primary" id="publish">نشر تجريبي</button></div></div>
+<div class="panel dm-panel">
+ <h2>الرسائل الخاصة بين الأعضاء</h2>
+ <p class="hint">ابحث عن عضو بالاسم، ثم أرسل طلب تواصل. لا تُفتح المحادثة إلا بعد الموافقة المتبادلة من الطرفين.</p>
+ <div class="composer-foot"><input id="dmSearch" type="search" maxlength="60" placeholder="ابحث عن عضو بالاسم..."><button class="btn primary" id="dmSearchButton">بحث</button></div>
+ <div id="dmSearchResults" class="dm-list"></div>
+ <h3>طلبات التواصل والمحادثات</h3><div id="dmContacts" class="dm-list"><span class="hint">سجّل الدخول لعرض الطلبات.</span></div>
+ <section id="dmConversation" hidden>
+  <h3 id="dmConversationTitle">المحادثة</h3>
+  <div id="dmMessages" class="dm-messages"></div>
+  <textarea id="dmMessageText" maxlength="2000" placeholder="اكتب رسالتك..."></textarea>
+  <div class="composer-foot"><span class="hint">تُحفظ الرسالة الأصلية، وتظهر ترجمتها إذا كان مزود الترجمة مفعّلاً.</span><button class="btn primary" id="dmSendButton">إرسال</button></div>
+ </section>
+ <p id="dmStatus" class="hint" role="status" aria-live="polite"></p>
+</div>
 <div class="panel"><h2>منشورات المجتمع</h2><div id="feed"><div class="empty">لا توجد منشورات بعد. ابدأ بمشاركة أول فكرة.</div></div></div>
 </section>
 <aside>
@@ -40,6 +54,86 @@ function savePosts(posts){try{localStorage.setItem(KEY,JSON.stringify(posts.slic
 function render(){const posts=readPosts();if(!posts.length){feed.innerHTML='<div class="empty">لا توجد منشورات بعد. ابدأ بمشاركة أول فكرة.</div>';return}
 feed.innerHTML='';posts.forEach(post=>{const el=document.createElement('article');el.className='post';const head=document.createElement('div');head.className='post-head';head.innerHTML='<span class="avatar">و</span><div><strong>عضو تجريبي</strong><small>منشور محفوظ على هذا الجهاز</small></div>';const body=document.createElement('p');body.textContent=post.text;const actions=document.createElement('div');actions.className='post-actions';const like=document.createElement('button');like.textContent='♡ إعجاب ('+(Number(post.likes)||0)+')';like.addEventListener('click',()=>{const all=readPosts(),i=all.findIndex(x=>x.id===post.id);if(i<0)return;all[i].likes=(Number(all[i].likes)||0)+1;if(savePosts(all))render()});const remove=document.createElement('button');remove.textContent='حذف من جهازي';remove.addEventListener('click',()=>{if(savePosts(readPosts().filter(x=>x.id!==post.id)))render()});actions.append(like,remove);el.append(head,body,actions);feed.append(el)})}
 document.getElementById('publish').addEventListener('click',()=>{const text=input.value.trim();if(!text){input.focus();return}const posts=readPosts();posts.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),text,likes:0});if(!savePosts(posts)){alert('تعذر الحفظ على هذا الجهاز. تحقق من مساحة التخزين وإعدادات المتصفح.');return}input.value='';render()});render();
+
+const dmSearchInput=document.getElementById("dmSearch");
+const dmSearchResults=document.getElementById("dmSearchResults");
+const dmContacts=document.getElementById("dmContacts");
+const dmStatus=document.getElementById("dmStatus");
+const dmConversation=document.getElementById("dmConversation");
+const dmMessages=document.getElementById("dmMessages");
+const dmText=document.getElementById("dmMessageText");
+let activeConversation="";
+let activeContact="";
+const dmLanguage=()=>{try{return localStorage.getItem("wissam-platform-language")==="en"?"en":"ar"}catch{return"ar"}};
+async function dmApi(url,method="GET",body){
+ const response=await fetch(url,{method,credentials:"same-origin",cache:"no-store",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error||"تعذر الاتصال بخدمة الرسائل.");
+ return data;
+}
+function dmButton(label,handler){const b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",handler);return b}
+async function searchDmMembers(){
+ const q=dmSearchInput.value.trim();dmSearchResults.textContent="";
+ if(q.length<2){dmStatus.textContent="اكتب حرفين على الأقل للبحث.";return}
+ try{
+  const data=await dmApi("/api/dm/users?q="+encodeURIComponent(q));
+  if(!data.users.length){dmSearchResults.textContent="لم يتم العثور على أعضاء.";return}
+  data.users.forEach(member=>{const row=document.createElement("div");row.className="dm-item";const label=document.createElement("span");label.textContent=member.display_name+" · "+member.id.slice(0,8);row.append(label,dmButton("إرسال طلب تواصل",async()=>{try{await dmApi("/api/dm/permissions","POST",{targetUserId:member.id,action:"request"});dmStatus.textContent="تم إرسال طلب التواصل.";await refreshDmContacts()}catch(e){dmStatus.textContent=e.message}}));dmSearchResults.append(row)});
+  dmStatus.textContent="اختر عضواً لإرسال طلب التواصل.";
+ }catch(e){dmStatus.textContent=e.message}
+}
+async function refreshDmContacts(){
+ try{
+  const data=await dmApi("/api/dm/permissions");dmContacts.textContent="";
+  if(!data.requests.length){dmContacts.textContent="لا توجد طلبات أو محادثات بعد.";return}
+  data.requests.forEach(item=>{
+   const row=document.createElement("div");row.className="dm-item";const label=document.createElement("span");label.textContent=item.other_display_name+" · "+(item.direction==="incoming"?"طلب وارد":"طلب صادر")+" · "+item.status;row.append(label);
+   if(item.direction==="incoming"&&item.status==="pending"){
+    row.append(dmButton("قبول",async()=>{try{await dmApi("/api/dm/permissions","POST",{targetUserId:item.other_user_id,action:"accept"});await refreshDmContacts()}catch(e){dmStatus.textContent=e.message}}));
+    row.append(dmButton("رفض",async()=>{try{await dmApi("/api/dm/permissions","POST",{targetUserId:item.other_user_id,action:"reject"});await refreshDmContacts()}catch(e){dmStatus.textContent=e.message}}));
+   }else if(item.status==="accepted"){
+    row.append(dmButton("فتح المحادثة",()=>openDmConversation(item.other_user_id,item.other_display_name)));
+   }
+   dmContacts.append(row);
+  });
+ }catch(e){dmContacts.textContent=e.message}
+}
+async function openDmConversation(targetId,name){
+ try{
+  const data=await dmApi("/api/dm/conversations","POST",{targetUserId:targetId});
+  activeConversation=data.conversationId;activeContact=name;dmConversation.hidden=false;
+  document.getElementById("dmConversationTitle").textContent="المحادثة مع "+name;
+  await loadDmMessages();
+ }catch(e){dmStatus.textContent=e.message+" تأكد أن كلاً من الطرفين وافق على طلب الآخر."}
+}
+async function loadDmMessages(){
+ if(!activeConversation)return;
+ try{
+  const data=await dmApi("/api/dm/messages?conversationId="+encodeURIComponent(activeConversation)+"&language="+dmLanguage());
+  dmMessages.textContent="";
+  data.messages.forEach(message=>{
+   const item=document.createElement("article");item.className="dm-message";
+   const sender=document.createElement("small");sender.textContent=message.sender_name+" · "+new Date(message.created_at).toLocaleString(dmLanguage()==="en"?"en":"ar");
+   const shown=document.createElement("p");shown.textContent=message.display_text;
+   item.append(sender,shown);
+   if(message.translated_language){const details=document.createElement("details");const summary=document.createElement("summary");summary.textContent="عرض النص الأصلي";const original=document.createElement("p");original.textContent=message.original_text;details.append(summary,original);item.append(details)}
+   dmMessages.append(item);
+  });
+  dmMessages.scrollTop=dmMessages.scrollHeight;
+ }catch(e){dmStatus.textContent=e.message}
+}
+async function sendDmMessage(){
+ const text=dmText.value.trim();if(!text||!activeConversation)return;
+ const button=document.getElementById("dmSendButton");button.disabled=true;
+ try{await dmApi("/api/dm/messages","POST",{conversationId:activeConversation,text});dmText.value="";await loadDmMessages();dmStatus.textContent="تم إرسال الرسالة. ستظهر ترجمتها عند توفر مزود الترجمة."}
+ catch(e){dmStatus.textContent=e.message}
+ finally{button.disabled=false}
+}
+document.getElementById("dmSearchButton").addEventListener("click",searchDmMembers);
+dmSearchInput.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchDmMembers()}});
+document.getElementById("dmSendButton").addEventListener("click",sendDmMessage);
+refreshDmContacts();
+
 </script>
-<script src="assets/js/i18n.js?v=20261211c" defer></script>
+<script src="assets/js/i18n.js?v=20261211f" defer></script>
 </body></html>

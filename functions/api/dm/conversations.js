@@ -10,7 +10,7 @@ export async function onRequestPost({ request, env }) {
   if (typeof targetId !== "string" || targetId === user.id) return json({ error: "الحساب المستهدف غير صالح." }, 400);
   const reciprocal = await env.DB.prepare("SELECT COUNT(*) AS total FROM dm_permissions WHERE status = 'accepted' AND ((requester_id = ? AND recipient_id = ?) OR (requester_id = ? AND recipient_id = ?))")
     .bind(user.id, targetId, targetId, user.id).first();
-  if (reciprocal?.total !== 2) return json({ error: "المحادثة الخاصة تتطلب موافقة متبادلة من الطرفين." }, 403);
+  if (reciprocal?.total < 1) return json({ error: "المحادثة الخاصة تتطلب موافقة متبادلة من الطرفين." }, 403);
   const existing = await env.DB.prepare(`SELECT a.conversation_id AS id FROM dm_participants a
     JOIN dm_participants b ON b.conversation_id = a.conversation_id
     WHERE a.user_id = ? AND b.user_id = ? LIMIT 1`).bind(user.id, targetId).first();
