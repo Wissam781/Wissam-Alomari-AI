@@ -53,7 +53,8 @@ export async function onRequestPost({ request, env }) {
   const sender = await env.DB.prepare("SELECT preferred_language FROM users WHERE id = ?").bind(user.id).first();
   const senderLanguage = sender?.preferred_language || "ar";
   let translatedCount = 0;
-  if (env.AI_ENABLED === "true" && recipients.results?.length) {
+  if (env.AI_ENABLED === "true" && recipients.results?.length &&
+      await hitLimit(env.DB, "dm-translate:" + user.id, 20, 900)) {
     const providers = getConfiguredProviders(env);
     const languages = [...new Set(recipients.results.map(x => x.preferred_language || "ar"))]
       .filter(language => language !== senderLanguage);
