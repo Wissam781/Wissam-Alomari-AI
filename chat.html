@@ -227,7 +227,7 @@ function startVoiceListening(){
 }
 if(SpeechRecognition){
  recognition=new SpeechRecognition();
- recognition.lang="ar";
+ recognition.lang=preferredLanguage()==="en"?"en-US":"ar";
  recognition.interimResults=false;
  recognition.continuous=false;
  recognition.onresult=event=>{
@@ -284,7 +284,7 @@ async function sendMessage(text){
   if(voiceMode&&"speechSynthesis" in window){
    window.speechSynthesis.cancel();
    const utterance=new SpeechSynthesisUtterance(answer);
-   utterance.lang="ar";
+   utterance.lang=preferredLanguage()==="en"?"en-US":"ar";
    utterance.onend=()=>{if(voiceMode)startVoiceListening();};
    utterance.onerror=()=>{if(voiceMode)startVoiceListening();};
    window.speechSynthesis.speak(utterance);
