@@ -2,7 +2,11 @@ const MAX_BODY_BYTES = 24000;
 const MAX_MESSAGES = 12;
 const MAX_MESSAGE_CHARS = 4000;
 const REQUEST_TIMEOUT_MS = 20000;
-const SYSTEM_INSTRUCTIONS = "أنت المساعد الذكي لمنصة WISSAM AL-OMARI AI. أجب بلغة المستخدم بوضوح وصدق. لا تدّع تنفيذ إجراءات أو الوصول إلى بيانات غير متاحة. في الأمن السيبراني التزم بالتعليم الدفاعي والاختبارات المصرح بها فقط.";
+const SYSTEM_INSTRUCTIONS = "أنت المساعد الذكي لمنصة WISSAM AL-OMARI AI. أجب بوضوح وصدق. لا تدّع تنفيذ إجراءات أو الوصول إلى بيانات غير متاحة. في الأمن السيبراني التزم بالتعليم الدفاعي والاختبارات المصرح بها فقط.";
+const LANGUAGE_INSTRUCTIONS = {
+  ar: "أجب باللغة العربية فقط، ما لم يطلب المستخدم صراحة لغة أخرى.",
+  en: "Reply in English only, unless the user explicitly asks for another language."
+};
 
 const PROVIDERS = {
   openai: { key: "OPENAI_API_KEY", model: "OPENAI_MODEL", endpoint: "https://api.openai.com/v1/chat/completions" },
@@ -55,7 +59,8 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "أرسل من رسالة واحدة إلى 12 رسالة كحد أقصى." }, 400);
   }
 
-  const messages = [{ role: "system", content: SYSTEM_INSTRUCTIONS }];
+  const language = body.language === "en" ? "en" : "ar";
+  const messages = [{ role: "system", content: SYSTEM_INSTRUCTIONS + "\\n" + LANGUAGE_INSTRUCTIONS[language] }];
   for (const item of body.messages) {
     if (!item || !["user", "assistant"].includes(item.role) ||
         typeof item.content !== "string" || !item.content.trim() ||
