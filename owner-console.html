@@ -35,6 +35,15 @@
  <div class="notice"><b>تنبيه مهم:</b> هذه لوحة معاينة للقراءة فقط. فحص الاتصال أدناه يقرأ حالة واجهة الصحة إن كانت منشورة، ولا توجد حالياً مصادقة مالك أو صلاحيات إدارية أو تنفيذ أوامر أو إدارة أعضاء ومدفوعات.</div>
 
  <section class="tab active" id="overview">
+  <div class="panel" id="ownerLivePanel">
+   <h2>اتصال الإدارة الفعلي</h2>
+   <p class="sub" id="ownerDataMessage">سجّل الدخول بحساب المالك لعرض بيانات الأعضاء وسجل التدقيق من الخادم.</p>
+   <div class="grid">
+    <div class="metric"><small>عدد الأعضاء</small><strong id="ownerMemberCount">—</strong><em>بيانات من قاعدة البيانات</em></div>
+    <div class="metric"><small>آخر العمليات</small><strong id="ownerAuditCount">—</strong><em>سجل التدقيق المحمي</em></div>
+   </div>
+   <p><a class="btn" href="account.html">عرض الحساب / تسجيل الدخول</a></p>
+  </div>
   <div class="grid">
    <div class="metric"><small>حالة خادم المنصة</small><strong id="serverHealthValue">جارٍ الفحص</strong><em id="serverHealthDetail">يتم فحص /api/health</em></div>
    <div class="metric"><small>حالة الذكاء الاصطناعي</small><strong id="aiHealthValue">جارٍ الفحص</strong><em id="aiHealthDetail">حالة التشغيل من إعداد الخادم</em></div>
@@ -136,7 +145,31 @@ async function refreshLiveHealth(){
   tag.textContent="الخادم غير متصل أو لم يُنشر على هذا النطاق";
  }
 }
+async function refreshOwnerData(){
+ const message=document.getElementById("ownerDataMessage");
+ const members=document.getElementById("ownerMemberCount");
+ const auditCount=document.getElementById("ownerAuditCount");
+ try{
+  const meResponse=await fetch("/api/auth/me",{credentials:"same-origin",cache:"no-store"});
+  if(!meResponse.ok)throw new Error("تعذر التحقق من جلسة الحساب.");
+  const me=await meResponse.json();
+  if(!me.user){message.textContent="سجّل الدخول بحساب المالك لعرض بيانات الإدارة.";return;}
+  if(me.user.role!=="owner"){message.textContent="لا تملك صلاحية المالك. هذه البيانات متاحة لمالك المنصة فقط.";return;}
+  const [usersResponse,auditResponse]=await Promise.all([
+   fetch("/api/admin/users",{credentials:"same-origin",cache:"no-store"}),
+   fetch("/api/admin/audit",{credentials:"same-origin",cache:"no-store"})
+  ]);
+  const [users,audit]=await Promise.all([usersResponse.json(),auditResponse.json()]);
+  if(!usersResponse.ok||!auditResponse.ok)throw new Error(users.error||audit.error||"تعذر تحميل بيانات الإدارة.");
+  members.textContent=String((users.users||[]).length);
+  auditCount.textContent=String((audit.entries||[]).length);
+  message.textContent="تم تحميل بيانات الإدارة من الخادم بنجاح.";
+ }catch(error){
+  message.textContent=error.message==="Failed to fetch"?"خادم الإدارة غير منشور بعد. يلزم ربط Cloudflare Pages وD1.":error.message;
+ }
+}
 refreshLiveHealth();
+refreshOwnerData();
 </script>
 <script src="assets/js/i18n.js?v=20261211c" defer></script>
 </body>
