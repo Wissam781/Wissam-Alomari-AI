@@ -161,7 +161,7 @@ async function refreshOwnerData(){
   ]);
   const [users,audit]=await Promise.all([usersResponse.json(),auditResponse.json()]);
   if(!usersResponse.ok||!auditResponse.ok)throw new Error(users.error||audit.error||"تعذر تحميل بيانات الإدارة.");
-  members.textContent=String((users.users||[]).length);
+  members.textContent=String(users.totalCount ?? (users.users||[]).length);
   auditCount.textContent=String((audit.entries||[]).length);
   message.textContent="تم تحميل بيانات الإدارة من الخادم بنجاح.";
  }catch(error){
