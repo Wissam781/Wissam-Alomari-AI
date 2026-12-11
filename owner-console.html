@@ -25,14 +25,14 @@
   <button data-tab="services">◇ الخدمات</button>
   <button data-tab="audit">▣ سجل العمليات</button>
  </div>
- <div class="side-note">هذه معاينة أولية لواجهة مركز المالك. لا توجد حالياً مصادقة مالك أو اتصال بخادم أو تنفيذ أوامر إدارية حقيقية.</div>
+ <div class="side-note">تتصل هذه اللوحة بواجهات الإدارة المحمية عند نشر خادم Cloudflare وربط قاعدة D1 وتسجيل الدخول بحساب المالك.</div>
 </aside>
 <main class="main">
  <header class="top">
   <div><h1 id="pageTitle">مركز قيادة المالك</h1><p>إدارة المنصة ومراقبة سلامتها من مكان واحد</p></div>
   <span class="tag" id="liveConnectionTag">معاينة — جارٍ فحص اتصال الخادم</span>
  </header>
- <div class="notice"><b>تنبيه مهم:</b> هذه لوحة معاينة للقراءة فقط. فحص الاتصال أدناه يقرأ حالة واجهة الصحة إن كانت منشورة، ولا توجد حالياً مصادقة مالك أو صلاحيات إدارية أو تنفيذ أوامر أو إدارة أعضاء ومدفوعات.</div>
+ <div class="notice"><b>تنبيه مهم:</b> تعرض هذه اللوحة حالة الخادم وبيانات الأعضاء وسجل التدقيق عند توفر الخادم وتسجيل الدخول بحساب المالك. إدارة الأعضاء والمدفوعات وتنفيذ الأوامر لم تكتمل بعد.</div>
 
  <section class="tab active" id="overview">
   <div class="panel" id="ownerLivePanel">
@@ -171,6 +171,6 @@ async function refreshOwnerData(){
 refreshLiveHealth();
 refreshOwnerData();
 </script>
-<script src="assets/js/i18n.js?v=20261211f" defer></script>
+<script src="assets/js/i18n.js?v=20261211g" defer></script>
 </body>
 </html>
