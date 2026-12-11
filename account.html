@@ -47,6 +47,14 @@ footer{text-align:center;border-top:1px solid var(--line);padding:17px;color:#94
    <button class="secondary" id="logoutButton" type="button">تسجيل الخروج</button>
   </div>
  </section>
+ <section class="state" id="ownerClaimPanel" hidden>
+  <h2>تفعيل حساب المالك لأول مرة</h2>
+  <p>يُنشأ رمز التهيئة السري داخل Cloudflare ويُستخدم مرة واحدة فقط. لا تشاركه مع أي شخص.</p>
+  <label for="ownerBootstrapToken">رمز التهيئة السري</label>
+  <input id="ownerBootstrapToken" type="password" autocomplete="off" minlength="32" maxlength="256" placeholder="ألصق الرمز هنا">
+  <button class="primary" id="claimOwnerButton" type="button">تفعيل صلاحية المالك</button>
+  <div class="message" id="ownerClaimMessage" role="status" aria-live="polite"></div>
+ </section>
  <div class="notice" id="backendNotice">حسابات المنصة تحتاج إلى نشر وظائف Cloudflare Pages وربط قاعدة D1. لن تُحفظ كلمة المرور في هذا المتصفح.</div>
 </section>
 </main>
@@ -63,6 +71,7 @@ const message=document.getElementById("message");
 const authPanel=document.getElementById("authPanel");
 const signedInPanel=document.getElementById("signedInPanel");
 const backendNotice=document.getElementById("backendNotice");
+const ownerClaimPanel=document.getElementById("ownerClaimPanel");
 let mode="login";
 
 function setMessage(value,isError=false){message.textContent=value;message.classList.toggle("error",isError)}
@@ -90,6 +99,7 @@ function showUser(user){
  const owner=user.role==="owner";
  document.getElementById("accountRole").textContent=owner?"مالك المنصة":user.role==="moderator"?"مشرف المنصة":"عضو المنصة";
  document.getElementById("ownerLink").hidden=!owner;
+ ownerClaimPanel.hidden=owner;
 }
 async function api(path,body){
  const response=await fetch(path,{method:body?"POST":"GET",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined,credentials:"same-origin",cache:"no-store"});
@@ -112,6 +122,21 @@ form.addEventListener("submit",async event=>{
   if(data.user)showUser(data.user);else setMessage("تم الطلب، لكن لم تصل بيانات الحساب.",true);
  }catch(error){setMessage(error.message==="Failed to fetch"?"خدمة الحسابات غير متصلة بعد. يلزم نشر Cloudflare Pages Functions وربط قاعدة البيانات.":error.message,true)}
  finally{submitButton.disabled=false}
+});
+document.getElementById("claimOwnerButton").addEventListener("click",async()=>{
+ const token=document.getElementById("ownerBootstrapToken").value.trim();
+ const button=document.getElementById("claimOwnerButton");
+ const output=document.getElementById("ownerClaimMessage");
+ if(token.length<32){output.textContent="أدخل رمز التهيئة الصحيح.";return}
+ button.disabled=true;output.textContent="جارٍ تفعيل صلاحية المالك…";
+ try{
+  const result=await api("/api/auth/claim-owner",{token});
+  document.getElementById("ownerBootstrapToken").value="";
+  const current=await api("/api/auth/me");
+  if(current.user)showUser(current.user);
+  output.textContent=result.message||"تم تفعيل حساب المالك.";
+ }catch(error){output.textContent=error.message}
+ finally{button.disabled=false}
 });
 document.getElementById("logoutButton").addEventListener("click",async()=>{
  const button=document.getElementById("logoutButton");button.disabled=true;
