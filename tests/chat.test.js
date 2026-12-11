@@ -142,3 +142,27 @@ test("returns a mocked AI reply and sends no real network request", async () => 
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("passes the selected English language to the assistant system prompt", async () => {
+  const originalFetch = globalThis.fetch;
+  let capturedMessages;
+  globalThis.fetch = async (_url, options) => {
+    capturedMessages = JSON.parse(options.body).messages;
+    return Response.json({ choices: [{ message: { content: "Hello!" } }] });
+  };
+
+  try {
+    const response = await onRequestPost({
+      request: request(JSON.stringify({
+        language: "en",
+        messages: [{ role: "user", content: "Hello" }]
+      })),
+      env: enabledEnv
+    });
+    assert.equal(response.status, 200);
+    assert.match(capturedMessages[0].content, /Reply in English only/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
