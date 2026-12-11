@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const BRAND=/WISSAM\s+AL-OMARI\s+AI|وسام العمري/i;
-const dict={"دخول المالك ♛":"Owner Sign In ♛","دخول المالك":"Owner Sign In",
+const dict={"♛ دخول المالك":"Owner Sign In ♛","دخول المالك ♛":"Owner Sign In ♛","دخول المالك":"Owner Sign In",
 'العودة للرئيسية ←':'Back to Home ←','العودة إلى المنصة ←':'Back to Platform ←','العودة إلى المنصة':'Back to Platform','العودة إلى العوالم ←':'Back to Worlds ←','العودة للرئيسية':'Back to Home',
 'مرحباً بعودتك':'Welcome back','سجّل الدخول لمتابعة تجربتك في منصة وسام العمري AI.':'Sign in to continue your experience on the platform.',
 'تسجيل الدخول':'Sign in','إنشاء حساب':'Create account','الاسم الظاهر':'Display name','البريد الإلكتروني':'Email address','كلمة المرور':'Password','استخدم كلمة مرور قوية لا تقل عن 12 حرفاً.':'Use a strong password of at least 12 characters.','معاينة مركز قيادة المالك':'Preview Owner Console','تسجيل الخروج':'Sign out','حسابات المنصة تحتاج إلى نشر وظائف Cloudflare Pages وربط قاعدة D1. لن تُحفظ كلمة المرور في هذا المتصفح.':'Platform accounts require Cloudflare Pages Functions and a D1 database. Your password will not be saved in this browser.','تأسيس وملكية:':'Founded and owned by:',
