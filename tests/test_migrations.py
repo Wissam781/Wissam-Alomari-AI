@@ -30,15 +30,15 @@ class MigrationTests(unittest.TestCase):
         self.assertIn("dm_message_translations", names)
 
     def test_database_enforces_only_one_owner(self):
-        self.db.execute("INSERT INTO users VALUES ('a','a@example.com','A','hash','salt','owner','active','now','now')")
-        self.db.execute("INSERT INTO users VALUES ('b','b@example.com','B','hash','salt','member','active','now','now')")
+        self.db.execute("INSERT INTO users (id,email,display_name,password_hash,password_salt,role,status,created_at,updated_at) VALUES ('a','a@example.com','A','hash','salt','owner','active','now','now')")
+        self.db.execute("INSERT INTO users (id,email,display_name,password_hash,password_salt,role,status,created_at,updated_at) VALUES ('b','b@example.com','B','hash','salt','member','active','now','now')")
         with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute("UPDATE users SET role='owner' WHERE id='b'")
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM users WHERE role='owner'").fetchone()[0], 1)
 
-    def test_private_messages_require_two_accepted_permissions_at_service_layer(self):
-        self.db.execute("INSERT INTO users VALUES ('a','a@example.com','A','hash','salt','member','active','now','now')")
-        self.db.execute("INSERT INTO users VALUES ('b','b@example.com','B','hash','salt','member','active','now','now')")
+    def test_mutual_consent_records_are_stored(self):
+        self.db.execute("INSERT INTO users (id,email,display_name,password_hash,password_salt,role,status,created_at,updated_at) VALUES ('a','a@example.com','A','hash','salt','member','active','now','now')")
+        self.db.execute("INSERT INTO users (id,email,display_name,password_hash,password_salt,role,status,created_at,updated_at) VALUES ('b','b@example.com','B','hash','salt','member','active','now','now')")
         self.db.execute("INSERT INTO dm_permissions VALUES ('a','b','accepted','now','now')")
         count = self.db.execute("SELECT COUNT(*) FROM dm_permissions WHERE status='accepted' AND ((requester_id='a' AND recipient_id='b') OR (requester_id='b' AND recipient_id='a'))").fetchone()[0]
         self.assertEqual(count, 1)
@@ -47,7 +47,7 @@ class MigrationTests(unittest.TestCase):
         self.assertEqual(count, 2)
 
     def test_points_ledger_rejects_zero_and_sums_balance(self):
-        self.db.execute("INSERT INTO users VALUES ('a','a@example.com','A','hash','salt','member','active','now','now')")
+        self.db.execute("INSERT INTO users (id,email,display_name,password_hash,password_salt,role,status,created_at,updated_at) VALUES ('a','a@example.com','A','hash','salt','member','active','now','now')")
         self.db.execute("INSERT INTO points_ledger (id,user_id,amount,entry_type,created_at) VALUES ('p1','a',25,'award','now')")
         self.db.execute("INSERT INTO points_ledger (id,user_id,amount,entry_type,created_at) VALUES ('p2','a',-5,'spend','now')")
         self.assertEqual(self.db.execute("SELECT SUM(amount) FROM points_ledger WHERE user_id='a'").fetchone()[0], 20)
