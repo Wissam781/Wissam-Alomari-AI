@@ -223,6 +223,7 @@ function updateVoiceButton(active){
 }
 function startVoiceListening(){
  if(!recognition||!voiceMode)return;
+ recognition.lang=preferredLanguage()==="en"?"en-US":"ar";
  try{recognition.start();}catch(error){}
 }
 if(SpeechRecognition){
