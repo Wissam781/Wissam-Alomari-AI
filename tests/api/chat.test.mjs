@@ -545,3 +545,33 @@ test("POST fails closed when Turnstile Siteverify returns a non-success HTTP sta
     globalThis.fetch = previousFetch;
   }
 });
+
+
+test("POST rejects an oversized Cloudflare client IP header before verification or AI", async () => {
+  const previousFetch = globalThis.fetch;
+  let verificationCalls = 0;
+  let aiCalls = 0;
+  globalThis.fetch = async () => {
+    verificationCalls += 1;
+    return new Response(JSON.stringify({
+      success: true,
+      hostname: "wissam.example",
+      action: "chat"
+    }), { status: 200 });
+  };
+  try {
+    const context = makePostContext(validPayload, {
+      headers: { "CF-Connecting-IP": "1".repeat(65) },
+      run: async () => {
+        aiCalls += 1;
+        return { response: "must not run" };
+      }
+    });
+    const response = await onRequestPost(context);
+    assert.equal(response.status, 503);
+    assert.equal(verificationCalls, 0);
+    assert.equal(aiCalls, 0);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
