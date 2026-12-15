@@ -454,6 +454,27 @@ test("POST rejects a Turnstile hostname or action mismatch", async () => {
   }
 });
 
+test("POST applies a bounded timeout to Turnstile Siteverify", async () => {
+  const previousFetch = globalThis.fetch;
+  let verificationSignal;
+  globalThis.fetch = async (_url, init) => {
+    verificationSignal = init.signal;
+    return new Response(JSON.stringify({
+      success: true,
+      hostname: "wissam.example",
+      action: "chat"
+    }), { status: 200 });
+  };
+  try {
+    const response = await onRequestPost(makePostContext(validPayload));
+    assert.equal(response.status, 200);
+    assert.ok(verificationSignal instanceof AbortSignal);
+    assert.equal(verificationSignal.aborted, false);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
 test("POST fails closed when Turnstile Siteverify is unavailable", async () => {
   const previousFetch = globalThis.fetch;
   let aiCalls = 0;
