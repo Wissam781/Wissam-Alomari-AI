@@ -35,6 +35,7 @@
 - التحقق الإلزامي من Turnstile على الخادم عبر Siteverify قبل احتساب الطلب في محدد المعدل أو استدعاء النموذج؛ الرموز غير الصالحة لا تستهلك حصة الزائر.
 - رفض الرمز المفقود أو الأطول من 2,048 حرفاً، والتحقق من `success` واسم المضيف و`action="chat"`.
 - رفض الطلب إذا لم تُضبط مفاتيح Turnstile أو تعذّر الوصول إلى Siteverify.
+- يحدد الخادم مهلة 8 ثوانٍ لطلب Turnstile Siteverify عبر `AbortSignal.timeout`؛ إذا انتهت المهلة يُرفض الطلب مغلقاً برسالة خدمة مؤقتة، ولا يُستدعى النموذج.
 - حد أقصى 600 token لإجابة النموذج، ورسائل أخطاء عامة لا تكشف تفاصيل المزود.
 - تضيف ردود API ترويسات `Cache-Control: no-store` و`X-Content-Type-Options: nosniff` و`Referrer-Policy: no-referrer` و`X-Frame-Options: DENY`.
 
