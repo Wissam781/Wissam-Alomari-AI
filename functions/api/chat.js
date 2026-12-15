@@ -8,6 +8,7 @@ const RATE_WINDOW_MS = 60_000;
 const MAX_RATE_LIMIT_KEYS = 2000;
 const MAX_TURNSTILE_TOKEN_CHARS = 2048;
 const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+const TURNSTILE_TIMEOUT_MS = 8000;
 
 // Best-effort, per-isolate guard only. Public access still needs account-level
 // WAF/rate limiting, authenticated user quotas, and the verified challenge below.
@@ -156,7 +157,10 @@ export async function onRequestPost({ request, env }) {
         secret: turnstileSecret,
         response: turnstileToken,
         remoteip: clientIp
-      })
+      }),
+      // Bound the external challenge check so a stalled upstream cannot hold
+      // the request open indefinitely. Failure remains closed below.
+      signal: AbortSignal.timeout(TURNSTILE_TIMEOUT_MS)
     });
     if (!verificationResponse.ok) {
       return json({ error: "تعذر التحقق من اختبار الحماية حالياً. حاول بعد قليل." }, 503);
