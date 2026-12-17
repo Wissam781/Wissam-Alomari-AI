@@ -1,0 +1,48 @@
+name: Gemini AI Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: ai-team-gemini-review
+  cancel-in-progress: false
+
+jobs:
+  review-and-bounded-fix:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == 'Wissam781' && contains(github.event.pull_request.body, '[WISSAM_AI_AUTOMATED_TASK]') && startsWith(github.event.pull_request.head.ref, 'ai/task-') && github.event.pull_request.base.ref == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      # IMPORTANT: check out the trusted base commit only. Never execute PR code in this
+      # secret-bearing job; the review script reads PR diffs through the GitHub API.
+      - name: Check out trusted base
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check automation Python syntax
+        run: python -c "import ast, pathlib; [ast.parse(p.read_text(encoding='utf-8'), filename=str(p)) for p in pathlib.Path('ai-team/scripts').glob('*.py') ]"
+
+      - name: Review with Gemini and apply at most two bounded fixes
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-6-luna' }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python -B ai-team/scripts/review_pr.py

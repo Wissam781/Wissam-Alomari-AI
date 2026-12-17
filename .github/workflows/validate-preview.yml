@@ -25,6 +25,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.x"
+      - name: Validate AI orchestration Python syntax
+        run: python -c "import ast, pathlib; [ast.parse(p.read_text(encoding='utf-8'), filename=str(p)) for p in pathlib.Path('ai-team/scripts').glob('*.py') ]"
       - name: Validate platform pages and safe defaults
         run: python scripts/validate_site.py
       - name: Set up Node.js
