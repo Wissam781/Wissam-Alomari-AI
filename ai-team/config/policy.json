@@ -1,0 +1,34 @@
+{
+  "project": "WISSAM AL-OMARI AI",
+  "owner": "وسام العمري",
+  "workflow_mode": "manual",
+  "providers": {
+    "gemini_review": {
+      "enabled_by_workflow_dispatch": true,
+      "model_default": "gemini-2.5-flash",
+      "secret_name": "GEMINI_API_KEY"
+    },
+    "chatgpt": {
+      "role": "planning, implementation, test design, and interpretation of review reports",
+      "github_api_secret_required": false
+    }
+  },
+  "guardrails": {
+    "read_only_review": true,
+    "automatic_commits": false,
+    "automatic_pull_request_merge": false,
+    "automatic_production_deploy": false,
+    "automatic_paid_provider_activation": false,
+    "maximum_automated_fix_attempts": 2,
+    "secrets_in_repository": false,
+    "human_approval_required_for": [
+      "merging_into_main",
+      "production_deployment",
+      "paid_ai_activation",
+      "billing_or_payment_changes",
+      "destructive_data_changes",
+      "secret_rotation_or_replacement"
+    ]
+  },
+  "report_retention_days": 14
+}
