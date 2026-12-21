@@ -81,12 +81,22 @@ test("GET reports whether the AI binding is configured without running a model",
   assert.equal(unconfiguredData.status, "disabled");
 
   const configuredButClosed = await onRequestGet({
-    env: { AI: { run: async () => ({ response: "unused" }) } }
+    env: {
+      AI: { run: async () => ({ response: "unused" }) },
+      TURNSTILE_SITE_KEY: "private-preview-metadata",
+      TURNSTILE_SECRET_KEY: "mock-only-secret"
+    }
   });
-  const closedData = await responseJson(configuredButClosed);
-  assert.equal(closedData.aiBindingConfigured, true);
-  assert.equal(closedData.chatEnabled, false);
-  assert.equal(closedData.status, "disabled");
+  const closedResponseBody = await configuredButClosed.text();
+  const closedData = JSON.parse(closedResponseBody);
+  assert.deepEqual(closedData, {
+    status: "disabled",
+    aiBindingConfigured: false,
+    chatEnabled: false,
+    turnstileConfigured: false,
+    turnstileSiteKey: null
+  });
+  assert.doesNotMatch(closedResponseBody, /private-preview-metadata|mock-only-secret/);
 
   const protectedPreview = await onRequestGet({
     env: {
