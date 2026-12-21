@@ -15,19 +15,29 @@ const TURNSTILE_TIMEOUT_MS = 8000;
 const rateLimitBuckets = new Map();
 
 export async function onRequestGet({ env }) {
-  const aiBindingConfigured = typeof env?.AI?.run === "function";
   const chatEnabled = env?.CHAT_ENABLED === "true";
+  // While the feature is closed, do not disclose whether provider bindings or
+  // challenge credentials have been configured in this environment.
+  if (!chatEnabled) {
+    return json({
+      status: "disabled",
+      aiBindingConfigured: false,
+      chatEnabled: false,
+      turnstileConfigured: false,
+      turnstileSiteKey: null
+    });
+  }
+
+  const aiBindingConfigured = typeof env?.AI?.run === "function";
   const turnstileSiteKey = typeof env?.TURNSTILE_SITE_KEY === "string"
     ? env.TURNSTILE_SITE_KEY.trim()
     : "";
   const turnstileSecretConfigured = typeof env?.TURNSTILE_SECRET_KEY === "string" &&
     Boolean(env.TURNSTILE_SECRET_KEY.trim());
   const turnstileConfigured = Boolean(turnstileSiteKey && turnstileSecretConfigured);
-  const status = !chatEnabled
-    ? "disabled"
-    : aiBindingConfigured && turnstileConfigured
-      ? "provider_and_challenge_configured"
-      : "needs_configuration";
+  const status = aiBindingConfigured && turnstileConfigured
+    ? "provider_and_challenge_configured"
+    : "needs_configuration";
   return json({
     status,
     aiBindingConfigured,
