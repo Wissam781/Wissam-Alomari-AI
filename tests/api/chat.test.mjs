@@ -385,6 +385,7 @@ test("POST hides internal Workers AI exception details", async () => {
 test("GET exposes only the public Turnstile site key and never the secret", async () => {
   const response = await onRequestGet({
     env: {
+      CHAT_ENABLED: "true",
       TURNSTILE_SITE_KEY: "public-site-key",
       TURNSTILE_SECRET_KEY: "do-not-return-this-secret"
     }
