@@ -59,7 +59,7 @@
 - لموقع HTML ثابت: اترك Build command فارغاً واجعل مجلد الإخراج `.`، وتأكد أن `functions/api/chat.js` موجود في جذر المشروع.
 - وثائق Cloudflare Pages Functions المحدّثة في 30 نوفمبر 2026 تسمح بإعداد Workers AI binding إما في ملف Wrangler أو من لوحة Cloudflare.
 - من لوحة Cloudflare: Pages project > Settings > Preview environment > Bindings > Add > Workers AI، ثم اسم المتغير `AI` وإعادة نشر المعاينة.
-- صيغة Wrangler المدعومة عند موافقة المالك لاحقاً هي قسم `[ai]` مع `binding = "AI"`. هذا الفرع يتعمد إبقاء القسم غائباً وعدم تفعيل الربط حتى الموافقة على الميزانية وضوابط الحماية.
+- توضح وثائق Cloudflare الخاصة بـ Workers AI أن ربط AI داخل Pages Functions يُعدّ من لوحة Cloudflare (Settings > Bindings > Add > Workers AI)، ثم يلزم إعادة نشر بيئة Pages حتى يظهر `env.AI`. توجد صفحة Pages العامة التي تذكر أيضاً إمكان تعريف الربط في Wrangler؛ وبسبب هذا الاختلاف بين صفحات Cloudflare الرسمية، نعتمد مسار لوحة Pages الموثق خصيصاً لـ Workers AI ولا نضيف `[ai]` إلى هذا الفرع الآن. لا تُجرِ إعادة نشر أو تفعيل قبل موافقة المالك.
 - تحذّر Cloudflare من أن استخدام Workers AI يصل إلى حسابك ويترتب عليه استهلاك/رسوم حتى أثناء التطوير المحلي. لذلك لا تستخدم `wrangler pages dev --ai=AI` ولا تشغّل نموذجاً حقيقياً محلياً أو سحابياً قبل موافقة المالك على التكلفة والحدود.
 
 مراجع Cloudflare الرسمية:
