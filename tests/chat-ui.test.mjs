@@ -52,6 +52,25 @@ test("browser history retains complete turns and never starts with an assistant 
   assert.ok(functionSource.includes("history.splice(0,2)"));
 });
 
+test("Turnstile errors do not permanently disable a recoverable chat challenge", () => {
+  const errorStart = html.indexOf('"error-callback"(){');
+  assert.notEqual(errorStart, -1, "Turnstile error callback should be present");
+  const errorEnd = html.indexOf("\\n  }", errorStart);
+  assert.notEqual(errorEnd, -1, "Turnstile error callback should close");
+  const errorCallback = html.slice(errorStart, errorEnd);
+  assert.ok(errorCallback.includes('turnstileToken=""'));
+  assert.ok(!errorCallback.includes("chatReady=false"), "challenge failure must not clear server/configuration readiness");
+  assert.ok(errorCallback.includes("updateSendAvailability()"), "empty token must keep sending disabled");
+
+  const successStart = html.indexOf("callback(token){");
+  const successEnd = html.indexOf("\\n  },", successStart);
+  assert.notEqual(successStart, -1);
+  assert.notEqual(successEnd, -1);
+  const successCallback = html.slice(successStart, successEnd);
+  assert.ok(successCallback.includes("turnstileToken=token"), "a recovered challenge should restore a fresh token");
+  assert.ok(successCallback.includes("updateSendAvailability()"));
+});
+
 test("chat status is announced and the page is labelled as a preview, not a private account", () => {
   assert.match(html, /id="connection" role="status" aria-live="polite" aria-atomic="true"/);
   assert.match(html, /CHAT PREVIEW • API DISABLED BY DEFAULT/);
