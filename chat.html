@@ -120,8 +120,10 @@ async function enableTurnstile(siteKey){
   },
   "error-callback"(){
    turnstileToken="";
-   chatReady=false;
-   statusText.textContent="تعذر إكمال اختبار الحماية؛ المحادثة متوقفة مؤقتاً";
+   // Keep the server/configuration readiness separate from challenge state.
+   // A failed challenge must disable sending via the empty token, but should
+   // not permanently lock the UI if Turnstile recovers or is retried.
+   statusText.textContent="تعذر إكمال اختبار الحماية؛ أعد المحاولة عند جاهزية التحدي";
    updateSendAvailability();
   }
  });
