@@ -1,61 +1,59 @@
-# Chat safety audit — 2026-12-26
+# تدقيق المحادثة الذكية — 26 ديسمبر 2026
 
-Repository: `Wissam781/Wissam-Alomari-AI`
-Working branch: `development/phase-1-foundation`
-Verified starting head: `db44c39eb732713e3dd2ee052855062d460a9589`
-Updated head: `d878ef4fff6aa600eb3f0b55ec41661725bf98bb`
+## حالة المستودع
+- المستودع: `Wissam781/Wissam-Alomari-AI`
+- الفرع الوحيد الذي جرى فحصه وتحديثه: `development/phase-1-foundation`
+- رأس التطوير المثبت في تقرير التدقيق: `d878ef4fff6aa600eb3f0b55ec41661725bf98bb`
+- مقارنة GitHub المباشرة مع `main`: متباعدان؛ التطوير متقدم بـ153 التزاماً ومتأخر بـ105، ونقطة الالتقاء `677a02e37f6646c54599a9e8a1ec438e7bc40688`.
+- PR #8 ما زال مفتوحاً ويستهدف `main`. لم يحدث دمج أو rebase أو تعديل لـ`main`.
 
-## Repository and PR state
+## الملفات التي تمت مراجعتها من فرع التطوير
+- `chat.html`: واجهة RTL بهوية سوداء وذهبية وصقر؛ الطلبات تمر عبر `/api/chat` ولا يُستدعى النموذج من المتصفح.
+- `functions/api/chat.js`: Pages Function تستخدم `env.AI.run` بعد بوابة الإغلاق والتحقق من Origin وJSON وحجم الطلب وتسلسل الرسائل وIP وTurnstile.
+- `wrangler.toml`: `CHAT_ENABLED = "false"` ولا يوجد AI binding.
+- `docs/AI_CHAT_SETUP.md`: يشرح النموذج، الإعدادات، الحماية، وحدود التشغيل.
+- `tests/chat-ui.test.mjs` و`package.json`: تم فحص إصلاح اختبار حدود callbacks وأمر الاختبارات.
+- جرى فحص قائمة فروع المستودع وطلبات الدمج المفتوحة ذات الصلة.
 
-- Default branch is `main`; this run did not write to it.
-- The development branch exists and was the only branch updated.
-- The branch comparison against `main` reported 151 commits ahead and 105 behind (diverged). No merge, rebase, or synchronization was attempted.
-- Pull request #8 remains open, targets `main`, and points to this development branch. GitHub reported it as not mergeable at the time of inspection; no merge was attempted.
-- GitHub's branch response reported the development branch as unprotected. No repository or branch settings were changed.
+## إصلاح اختبار Turnstile ونتيجة CI
+- الالتزام الذي أصلح الاختبار: `d878ef4fff6aa600eb3f0b55ec41661725bf98bb`.
+- الملف: `tests/chat-ui.test.mjs`.
+- التغيير: استبدال البحث عن تسلسل backslash-n الحرفي ببحث عن newline فعلي عند تحديد نهاية Turnstile callbacks. لم يتغير كود تشغيل المحادثة.
+- Workflow: Chat safety tests، التشغيل #45، المعرّف `51903976960`.
+- الحدث: push على الالتزام أعلاه.
+- النتيجة النهائية: `unit-tests` نجحت، وخطوة `Run local mocked tests only` نجحت.
+- هذا نجاح لاختبارات Node المحلية الوهمية فقط؛ لا يثبت اتصال Workers AI أو نجاح معاينة Cloudflare.
+- لم نشغّل اختباراً جديداً في هذه الجولة؛ قرأنا نتيجة GitHub Actions المكتملة وسجل المهمة.
 
-## Findings and repair
+## حالة التكامل والحماية
+- Pages Function موجودة في المسار الصحيح `functions/api/chat.js`.
+- النموذج المحدد: `@cf/meta/llama-3.1-8b-instruct-fast`؛ لم يتم استدعاؤه.
+- بوابة `CHAT_ENABLED` مغلقة.
+- لا يوجد AI binding في `wrangler.toml`.
+- توجد حدود حجم ورسائل، وفحص Origin، وTurnstile server-side، ومحدد معدل مؤقت داخل isolate.
+- سجل المحادثة لا يزال قادماً من المتصفح؛ الخادم يتعمد حذف نصوص assistant التي يرسلها العميل، ولذلك لا توجد ذاكرة حوار خادمية موثوقة بعد.
+- محدد المعدل المحلي ليس موزعاً؛ يلزم WAF/Rate Limiting مركزي وحصص حسابات قبل فتح عام.
+- لا توجد في هذه الجولة معاينة Pages منشورة أو استجابة نموذج حقيقي تم التحقق منها.
 
-The latest recorded Chat safety workflow run #44 (commit `80adff830815458d84d38e3f31cb4d3935c6fafb`) failed in test #47, not in the chat API. The log showed 54 passing tests and one failing UI test. The failure was caused by the test searching for the literal backslash-n sequence (`\\n`) instead of a newline when locating the end of the Turnstile callback source. The callback itself was present in `chat.html`.
+## مراجعة Cloudflare العامة بتاريخ 26 ديسمبر 2026
+- وثائق Pages Bindings المحدثة 24 ديسمبر تذكر إعداد Workers AI من Wrangler أو لوحة التحكم: https://developers.cloudflare.com/pages/functions/bindings/
+- وثائق Workers AI المحدثة 24 ديسمبر تذكر أن Pages Functions تضبط الربط من لوحة Pages: https://developers.cloudflare.com/workers-ai/configuration/bindings/
+- بسبب اختلاف مستوى التفصيل، يبقى إعداد لوحة Pages في بيئة Preview هو المسار المحافظ، بعد موافقة المالك فقط.
+- وثائق Cloudflare تحذر أن استدلال Workers AI يستهلك موارد حتى أثناء التطوير المحلي؛ لم يتم تشغيل أي استدلال.
+- سجل Cloudflare يدرج نسخة `@cf/meta/llama-3.1-8b-instruct-fast` ضمن نسخ Fast النشطة في سجل إزالة النماذج: https://developers.cloudflare.com/changelog/product/workers-ai/2/
 
-Updated only `tests/chat-ui.test.mjs` so both callback-boundary searches use actual newline escapes. This is a test-harness correction; no runtime chat behavior was changed.
+## ما لم يُنفّذ
+- لم يُعدّل `main` ولم يحدث دمج أو نشر إنتاجي.
+- لم يُفعّل `CHAT_ENABLED` أو AI binding أو Turnstile.
+- لم تُنشأ أسرار أو مفاتيح ولم تتغير صلاحيات أو ملكية أو إعدادات حساب.
+- لم تُشغّل معاينة Cloudflare أو نموذجاً حقيقياً أو اختباراً يستهلك رصيداً.
+- لم تُعدّل ملفات التطبيق في هذه الجولة؛ التغيير الوحيد هو توثيق نتيجة CI النهائية في هذا التقرير.
 
-- Updated commit: `d878ef4fff6aa600eb3f0b55ec41661725bf98bb`
-- Updated file blob: `0fd9ba4c165c1faf36789b8533af11ba9be3dafc`
-- The updated file was fetched again from the development branch and the corrected anchor was verified.
+## ما يمنع تجربة حية آمنة
+1. مصادقة جلسات مستخدمين موثوقة وربط كل سجل محادثة بمالكه في تخزين خادمي.
+2. اختبارات تمنع الوصول إلى محادثات مستخدم آخر، مع الاحتفاظ برفض رسائل assistant المزيفة القادمة من المتصفح.
+3. حصص استخدام مركزية وWAF/Rate Limiting ومراقبة تكلفة وخطة إيقاف.
+4. إعداد Turnstile في Preview.
+5. موافقة المالك على AI binding باسم `AI` في Preview، ثم إعادة نشر المعاينة واختبار استجابة حقيقية بعد الموافقة على الاستهلاك.
 
-## CI and verification
-
-- The new push-triggered GitHub Actions run #45 was observed in progress for commit `d878ef4fff6aa600eb3f0b55ec41661725bf98bb`.
-- Its final result was not available when this report was written. No passing result is claimed.
-- No local test command was run in this environment.
-- The workflow's test step is `npm test`; the workflow file was read and contains only the repository's Node test runner. Its test suite uses mocks for AI and Turnstile. No live AI inference was requested or performed.
-
-## Cloudflare documentation check
-
-Official Cloudflare Pages Bindings documentation was updated 2026-12-24 and states Workers AI bindings can be configured through Wrangler or the dashboard. The Workers AI binding documentation separately says that for Pages Functions the binding must be configured through the Cloudflare dashboard. Because the official pages are not fully aligned, this branch continues to leave the binding absent and requires owner review before any configuration change.
-
-The same current documentation explicitly warns that Workers AI has no local simulation and that inference calls during local development execute remotely and incur usage charges. No Wrangler preview, local AI binding, or model invocation was run.
-
-References:
-- https://developers.cloudflare.com/pages/functions/bindings/
-- https://developers.cloudflare.com/workers-ai/configuration/bindings/
-- https://developers.cloudflare.com/workers-ai/models/
-- https://developers.cloudflare.com/changelog/product/workers-ai/2/
-
-## Safety state retained
-
-- `CHAT_ENABLED = "false"` remains in `wrangler.toml`.
-- No AI binding was added.
-- No `AI.run` call was executed.
-- No secrets, API keys, paid resources, account settings, permissions, or ownership were changed.
-- No Cloudflare deployment or preview was run.
-- The chat remains unsuitable for public access until account-level abuse controls, real authentication, per-account quotas, and cost controls are owner-configured and reviewed.
-
-## Next safe steps
-
-1. Confirm the result of workflow run #45; if it fails, inspect its exact failing test before changing anything.
-2. Continue only mock-based tests and source-level review on the development branch.
-3. Keep authentication/session persistence as a design task until the owner selects and approves the backend and data store.
-4. Do not open public chat or configure Cloudflare resources without explicit owner approval.
-
-Brand and ownership requirements remain unchanged: black-and-gold identity, falcon mark, full name **WISSAM AL-OMARI AI**, and ownership credit **وسام العمري**.
+الهوية السوداء والذهبية والصقر والاسم الكامل **WISSAM AL-OMARI AI** وحقوق **وسام العمري** محفوظة.
