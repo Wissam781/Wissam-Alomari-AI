@@ -55,7 +55,7 @@ test("browser history retains complete turns and never starts with an assistant 
 test("Turnstile errors do not permanently disable a recoverable chat challenge", () => {
   const errorStart = html.indexOf('"error-callback"(){');
   assert.notEqual(errorStart, -1, "Turnstile error callback should be present");
-  const errorEnd = html.indexOf("\\n  }", errorStart);
+  const errorEnd = html.indexOf("\n  }", errorStart);
   assert.notEqual(errorEnd, -1, "Turnstile error callback should close");
   const errorCallback = html.slice(errorStart, errorEnd);
   assert.ok(errorCallback.includes('turnstileToken=""'));
@@ -63,7 +63,7 @@ test("Turnstile errors do not permanently disable a recoverable chat challenge",
   assert.ok(errorCallback.includes("updateSendAvailability()"), "empty token must keep sending disabled");
 
   const successStart = html.indexOf("callback(token){");
-  const successEnd = html.indexOf("\\n  },", successStart);
+  const successEnd = html.indexOf("\n  },", successStart);
   assert.notEqual(successStart, -1);
   assert.notEqual(successEnd, -1);
   const successCallback = html.slice(successStart, successEnd);
