@@ -6,7 +6,7 @@
 ## فحص المستودع والفروع
 
 - تأكدت من وجود فرع `development/phase-1-foundation` وفرع `main` ضمن قائمة الفروع.
-- مقارنة GitHub المباشرة بين `main` و`development/phase-1-foundation`: الحالة `diverged`، وفرع التطوير متقدم 166 التزاماً ومتأخر 105 التزامات.
+- مقارنة GitHub المباشرة بين `main` و`development/phase-1-foundation`: الحالة `diverged`، وفرع التطوير متقدم 167 التزاماً ومتأخر 105 التزامات.
 - لم أجرِ دمجاً أو إعادة تأسيس أو مزامنة أو تغييراً على `main`.
 - البحث المباشر أعاد 18 طلب دمج مفتوحاً. طلب #8 ما زال مفتوحاً، وآخر تحديث ظاهر له 2027-01-01 17:14:45 UTC.
 - من الطلبات المفتوحة ذات الصلة: #41 (توجيه متعدد المزودين)، #38 (حماية تهيئة المالك)، #40 (واجهة الحسابات)، #42 (توثيق الجاهزية)، و#43 (صلاحيات الرسائل الخاصة). هذه الطلبات لم تُدمج في هذه الجولة ولم أتعامل مع فروعها كأنها جزء من فرع العمل.
@@ -63,3 +63,16 @@
 - Cloudflare Workers AI bindings: https://developers.cloudflare.com/workers-ai/configuration/bindings/
 - Cloudflare Workers local development: https://developers.cloudflare.com/workers/local-development/
 - Cloudflare Pages Functions bindings: https://developers.cloudflare.com/pages/functions/bindings/
+
+
+## تحديث التحقق — 2 يناير 2027 (بعد الإضافات الأخيرة)
+
+- تمت مراجعة ملفات المسار البديل الموجود في الفرع: `api/chat.js` و`docs/VERCEL_AI_SETUP.md` و`tests/api/vercel-chat.test.mjs`. هذا مسار Vercel منفصل أضيف سابقاً، لكنه لم يُنشر ولم تُربط به واجهة `chat.html`؛ لذلك ليس تكاملاً حياً ولا بديلاً مفعلاً للمحادثة.
+- آخر التزام تحققت منه في فرع التطوير: `fad4477b9c07cf29a1eb087b209d99b74b0ae5ff`.
+- تحققت من تشغيل GitHub Actions المرتبط بهذا الالتزام: Workflow `Chat safety tests`، Run ID `53171321029`، والوظيفة `unit-tests` انتهت `success`. خطوة `Run local mocked tests only` نجحت. هذا تشغيل اختبارات محلية وهمية، وليس اختبار اتصال حي بخدمة AI.
+- العدّ المباشر لتعريفات `test()` في ملفات الاختبار الستة أعطى 59 حالة: 36 API لـ Cloudflare، واختبار قفل Cloudflare واحد، واختباران لخادم Vercel، و4 لاختبارات سلامة النشر، و8 للواجهة، و8 لإتاحة الصفحة الرئيسية.
+- ما زال `wrangler.toml` مضبوطاً على `CHAT_ENABLED = "false"` ولا يحتوي على `[ai]` binding. لم أضف binding ولم أشغّل `AI.run`، التزاماً بمنع استهلاك الرصيد أو التكلفة دون موافقة إعداد منفصلة.
+- راجعت توثيق Cloudflare الحالي: صفحة Pages bindings (آخر تحديث ظاهر 24 ديسمبر 2026) تذكر إمكان إعداد Workers AI من Wrangler أو لوحة Cloudflare، بينما صفحة Workers AI الخاصة بـ Pages Functions توجّه إلى إعداد الربط من لوحة Cloudflare ثم إعادة نشر المشروع. لم أغيّر الإعداد اعتماداً على هذا الاختلاف. راجع:
+  - https://developers.cloudflare.com/pages/functions/bindings/
+  - https://developers.cloudflare.com/workers-ai/configuration/bindings/
+- لم يتم ربط Vercel أو Cloudflare، ولم يتم نشر معاينة، ولم يتم اختبار استجابة نموذج حقيقية. لا تزال المحادثة غير متصلة فعلياً.
